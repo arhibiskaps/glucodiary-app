@@ -19,6 +19,19 @@
 		A1000000000000000000000B /* ReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000D; };
 		A1000000000000000000000C /* Assets in Resources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000E; };
 		A1000000000000000000000D /* MedicationChecklist.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000F; };
+		A20000000000000000000001 /* GlucoseSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001; };
+		A20000000000000000000002 /* SensorReadingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002; };
+		A20000000000000000000003 /* SensorManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003; };
+		A20000000000000000000004 /* SensorViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004; };
+		A20000000000000000000005 /* PreLibre2.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000005; };
+		A20000000000000000000006 /* LibreCRC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000006; };
+		A20000000000000000000007 /* LibreSensorType.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007; };
+		A20000000000000000000008 /* LibreSensorSerialNumber.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000008; };
+		A20000000000000000000009 /* LibreAlgorithm.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000009; };
+		A2000000000000000000000A /* Libre2Protocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000A; };
+		A2000000000000000000000B /* Libre2NFCReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000B; };
+		A2000000000000000000000C /* Libre2PlusEUSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000C; };
+		A2000000000000000000000D /* Libre2Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000D; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -37,6 +50,21 @@
 		B1000000000000000000000D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderManager.swift; sourceTree = "<group>"; };
 		B1000000000000000000000E = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B1000000000000000000000F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationChecklist.swift; sourceTree = "<group>"; };
+		B20000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseSource.swift; sourceTree = "<group>"; };
+		B20000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorReadingStore.swift; sourceTree = "<group>"; };
+		B20000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorManager.swift; sourceTree = "<group>"; };
+		B20000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorViews.swift; sourceTree = "<group>"; };
+		B20000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreLibre2.swift; sourceTree = "<group>"; };
+		B20000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibreCRC.swift; sourceTree = "<group>"; };
+		B20000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibreSensorType.swift; sourceTree = "<group>"; };
+		B20000000000000000000008 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibreSensorSerialNumber.swift; sourceTree = "<group>"; };
+		B20000000000000000000009 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibreAlgorithm.swift; sourceTree = "<group>"; };
+		B2000000000000000000000A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Libre2Protocol.swift; sourceTree = "<group>"; };
+		B2000000000000000000000B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Libre2NFCReader.swift; sourceTree = "<group>"; };
+		B2000000000000000000000C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Libre2PlusEUSource.swift; sourceTree = "<group>"; };
+		B2000000000000000000000D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Libre2Tests.swift; sourceTree = "<group>"; };
+		B2000000000000000000000E = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GlucoDiary.entitlements; sourceTree = "<group>"; };
+		B2000000000000000000000F = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXContainerItemProxy section */
@@ -70,13 +98,14 @@
 				B1000000000000000000000A,
 				B1000000000000000000000D, B1000000000000000000000E,
 				B1000000000000000000000F,
+				D20000000000000000000001, B2000000000000000000000E, B2000000000000000000000F,
 			);
 			path = GlucoDiary;
 			sourceTree = "<group>";
 		};
 		D10000000000000000000003 = {
 			isa = PBXGroup;
-			children = (B10000000000000000000009);
+			children = (B10000000000000000000009, B2000000000000000000000D);
 			path = GlucoDiaryTests;
 			sourceTree = "<group>";
 		};
@@ -84,6 +113,18 @@
 			isa = PBXGroup;
 			children = (B1000000000000000000000B, B1000000000000000000000C);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		D20000000000000000000001 = {
+			isa = PBXGroup;
+			children = (B20000000000000000000001, B20000000000000000000002, B20000000000000000000003, B20000000000000000000004, D20000000000000000000002);
+			path = Sensor;
+			sourceTree = "<group>";
+		};
+		D20000000000000000000002 = {
+			isa = PBXGroup;
+			children = (B20000000000000000000005, B20000000000000000000006, B20000000000000000000007, B20000000000000000000008, B20000000000000000000009, B2000000000000000000000A, B2000000000000000000000B, B2000000000000000000000C);
+			path = Libre2;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -154,10 +195,11 @@
 				A10000000000000000000007, A10000000000000000000008,
 				A1000000000000000000000B,
 				A1000000000000000000000D,
+				A20000000000000000000001, A20000000000000000000002, A20000000000000000000003, A20000000000000000000004, A20000000000000000000005, A20000000000000000000006, A20000000000000000000007, A20000000000000000000008, A20000000000000000000009, A2000000000000000000000A, A2000000000000000000000B, A2000000000000000000000C,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		C30000000000000000000002 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000009); runOnlyForDeploymentPostprocessing = 0; };
+		C30000000000000000000002 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000009, A2000000000000000000000D); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -201,17 +243,22 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CURRENT_PROJECT_VERSION = 4;
+				CODE_SIGN_ENTITLEMENTS = GlucoDiary/GlucoDiary.entitlements;
+				CURRENT_PROJECT_VERSION = 5;
+				DEVELOPMENT_TEAM = VA36V9Z94Y;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GlucoDiary/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = GlucoDiary;
+				INFOPLIST_KEY_NFCReaderUsageDescription = "GlucoDiary считывает сенсор FreeStyle Libre 2 Plus по NFC, чтобы подключить его по Bluetooth.";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "GlucoDiary получает показания глюкозы напрямую от вашего сенсора FreeStyle Libre 2 Plus по Bluetooth. Данные остаются на этом iPhone.";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
-				MARKETING_VERSION = 1.3;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.GlucoDiary;
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.myprivatediary.glucodiary2026;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -226,17 +273,22 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CURRENT_PROJECT_VERSION = 4;
+				CODE_SIGN_ENTITLEMENTS = GlucoDiary/GlucoDiary.entitlements;
+				CURRENT_PROJECT_VERSION = 5;
+				DEVELOPMENT_TEAM = VA36V9Z94Y;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GlucoDiary/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = GlucoDiary;
+				INFOPLIST_KEY_NFCReaderUsageDescription = "GlucoDiary считывает сенсор FreeStyle Libre 2 Plus по NFC, чтобы подключить его по Bluetooth.";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "GlucoDiary получает показания глюкозы напрямую от вашего сенсора FreeStyle Libre 2 Plus по Bluetooth. Данные остаются на этом iPhone.";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
-				MARKETING_VERSION = 1.3;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.GlucoDiary;
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.myprivatediary.glucodiary2026;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -253,7 +305,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks");
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.GlucoDiaryTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.myprivatediary.glucodiary2026.tests;
+				DEVELOPMENT_TEAM = VA36V9Z94Y;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -268,7 +321,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks");
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.GlucoDiaryTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.myprivatediary.glucodiary2026.tests;
+				DEVELOPMENT_TEAM = VA36V9Z94Y;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;

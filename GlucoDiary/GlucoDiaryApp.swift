@@ -3,7 +3,9 @@ import SwiftUI
 @main
 @MainActor
 struct GlucoDiaryApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
+    @ObservedObject private var sensor = SensorManager.shared
     @StateObject private var store = DiaryStore()
     @StateObject private var reminders = ReminderManager()
     @StateObject private var medications = MedicationStore()
@@ -14,6 +16,8 @@ struct GlucoDiaryApp: App {
                 .environmentObject(store)
                 .environmentObject(reminders)
                 .environmentObject(medications)
+                .environmentObject(sensor)
+                .environmentObject(sensor.store)
                 .environment(\.locale, Locale(identifier: "ru_RU"))
                 .tint(Theme.blue)
                 .onChange(of: store.entries, initial: true) { _, entries in
