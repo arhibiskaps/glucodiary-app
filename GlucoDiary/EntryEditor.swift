@@ -1,0 +1,223 @@
+import SwiftUI
+import UIKit
+
+@MainActor
+struct EntryEditor: View {
+    @EnvironmentObject private var store: DiaryStore
+    @Environment(\.dismiss) private var dismiss
+    let existing: DiaryEntry?
+    @State private var date: Date
+    @State private var glucose: String
+    @State private var breadUnits: String
+    @State private var insulin: String
+    @State private var kind: InsulinKind
+    @State private var context: MealContext
+    @State private var note: String
+    @State private var error: String?
+    @State private var showDiscard = false
+    @State private var showDelete = false
+
+    init(existing: DiaryEntry? = nil, initialDate: Date) {
+        self.existing = existing
+        _date = State(initialValue: existing?.date ?? initialDate)
+        _glucose = State(initialValue: NumberInput.editable(existing?.glucose))
+        _breadUnits = State(initialValue: NumberInput.editable(existing?.breadUnits))
+        _insulin = State(initialValue: NumberInput.editable(existing?.insulin))
+        _kind = State(initialValue: existing?.insulinKind ?? .rapid)
+        _context = State(initialValue: existing?.context ?? .unspecified)
+        _note = State(initialValue: existing?.note ?? "")
+    }
+
+    private var hasChanges: Bool {
+        glucose != NumberInput.editable(existing?.glucose)
+        || breadUnits != NumberInput.editable(existing?.breadUnits)
+        || insulin != NumberInput.editable(existing?.insulin)
+        || note != (existing?.note ?? "")
+        || context != (existing?.context ?? .unspecified)
+        || kind != (existing?.insulinKind ?? .rapid)
+        || (existing.map { date != $0.date } ?? false)
+    }
+
+    private var validationError: String? {
+        let fields: [(String, String)] = [
+            ("Глюкоза", glucose), ("ХЕ", breadUnits), ("Инсулин", insulin)
+        ]
+        let filled = fields.filter { !$0.1.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        guard !filled.isEmpty else { return "Заполните хотя бы один показатель." }
+        for (name, text) in filled {
+            guard let value = NumberInput.parse(text) else {
+                return "\(name): введите неотрицательное число, например 5,5. Не больше 6 знаков после запятой."
+            }
+            if value > NumberInput.maximum {
+                return "\(name): превышен технический предел ввода 1 000 000. Проверьте число."
+            }
+            if name == "Глюкоза", value == 0 { return "Глюкоза должна быть больше нуля." }
+        }
+        if date > .now { return "Нельзя записать уже выполненное действие будущим временем." }
+        return nil
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    numericField("Глюкоза", unit: "ммоль/л", placeholder: "5,5",
+                                 value: $glucose, identifier: "entry.glucose")
+                    numericField("Съедено", unit: "ХЕ", placeholder: "2,0",
+                                 value: $breadUnits, identifier: "entry.breadUnits")
+                    numericField("Инсулин введён", unit: "ед.", placeholder: "1,5",
+                                 value: $insulin, identifier: "entry.insulin")
+                } header: { Text("Показатели") } footer: {
+                    Text("Можно заполнить одно, два или три поля. Пустое поле означает «не указано», а не ноль. Допустимы запятая и точка, до 6 знаков после разделителя.")
+                }
+                if !insulin.isEmpty {
+                    Section("Инсулин") {
+                        Picker("Тип", selection: $kind) {
+                            ForEach(InsulinKind.allCases) { value in Text(value.rawValue).tag(value) }
+                        }
+                        Text("Укажите фактически введённую дозу. Приложение не рекомендует и не рассчитывает дозировки.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                Section("Подробности") {
+                    DatePicker("Дата и время", selection: $date, in: ...Date.now)
+                    Picker("Контекст", selection: $context) {
+                        ForEach(MealContext.allCases) { value in Text(value.rawValue).tag(value) }
+                    }
+                    TextField("Заметка: еда, активность, самочувствие",
+                              text: $note, axis: .vertical)
+                        .lineLimit(3...6)
+                }
+                Section {
+                    if let validationError {
+                        Text(validationError).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    Button {
+                        save()
+                    } label: {
+                        Text(existing == nil ? "Сохранить запись" : "Сохранить изменения")
+                            .font(.headline).frame(maxWidth: .infinity, minHeight: 36)
+                    }
+                    .disabled(validationError != nil)
+                }
+                if existing != nil {
+                    Section {
+                        Button("Удалить запись", role: .destructive) { showDelete = true }
+                    }
+                }
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .navigationTitle(existing == nil ? "Быстрая запись" : "Изменить запись")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Отмена") {
+                        if hasChanges { showDiscard = true } else { dismiss() }
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Готово") { save() }.disabled(validationError != nil)
+                }
+            }
+            .interactiveDismissDisabled(hasChanges)
+            .confirmationDialog("Не сохранять изменения?", isPresented: $showDiscard,
+                                titleVisibility: .visible) {
+                Button("Не сохранять", role: .destructive) { dismiss() }
+            }
+            .confirmationDialog("Удалить запись без возможности отмены?", isPresented: $showDelete,
+                                titleVisibility: .visible) {
+                Button("Удалить", role: .destructive) {
+                    guard let existing else { return }
+                    do {
+                        try store.delete(existing)
+                        dismiss()
+                    } catch { self.error = error.localizedDescription }
+                }
+            }
+            .alert("Не удалось сохранить изменения",
+                   isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(error ?? "") }
+        }
+    }
+
+    private func numericField(_ title: String, unit: String, placeholder: String,
+                              value: Binding<String>, identifier: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.subheadline).foregroundStyle(.secondary)
+            HStack(alignment: .center) {
+                NativeDecimalField(text: value, placeholder: placeholder,
+                                   label: "\(title), \(unit)", identifier: identifier)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .id(identifier)
+                Text(unit).font(.body).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private func save() {
+        guard validationError == nil else { return }
+        let entry = DiaryEntry(
+            id: existing?.id ?? UUID(), date: date,
+            glucose: NumberInput.parse(glucose),
+            breadUnits: NumberInput.parse(breadUnits),
+            insulin: NumberInput.parse(insulin),
+            insulinKind: kind, context: context,
+            note: note.trimmingCharacters(in: .whitespacesAndNewlines)
+        )
+        do {
+            try store.save(entry)
+            dismiss()
+        } catch { self.error = error.localizedDescription }
+    }
+}
+
+/// Each row owns an independent UITextField and Binding. Input is not filtered
+/// while typing (e.g. "2," is a valid editing state); validation happens above.
+@MainActor
+struct NativeDecimalField: UIViewRepresentable {
+    @Binding var text: String
+    let placeholder: String
+    let label: String
+    let identifier: String
+
+    func makeCoordinator() -> Coordinator { Coordinator(text: $text) }
+
+    func makeUIView(context: Context) -> UITextField {
+        let field = UITextField()
+        field.keyboardType = .decimalPad
+        field.borderStyle = .none
+        field.font = UIFont.preferredFont(forTextStyle: .title1)
+        field.adjustsFontForContentSizeCategory = true
+        field.textColor = .label
+        field.tintColor = .systemBlue
+        field.autocorrectionType = .no
+        field.spellCheckingType = .no
+        field.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        field.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)),
+                        for: .editingChanged)
+        configure(field)
+        return field
+    }
+
+    func updateUIView(_ field: UITextField, context: Context) {
+        context.coordinator.text = $text
+        configure(field)
+    }
+
+    private func configure(_ field: UITextField) {
+        if field.text != text { field.text = text }
+        field.placeholder = placeholder
+        field.accessibilityLabel = label
+        field.accessibilityIdentifier = identifier
+    }
+
+    @MainActor
+    final class Coordinator: NSObject {
+        var text: Binding<String>
+        init(text: Binding<String>) { self.text = text }
+        @objc func changed(_ sender: UITextField) { text.wrappedValue = sender.text ?? "" }
+    }
+}

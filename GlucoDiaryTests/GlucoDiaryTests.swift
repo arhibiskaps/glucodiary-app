@@ -1,0 +1,364 @@
+import XCTest
+import SwiftUI
+import UIKit
+import UserNotifications
+@testable import GlucoDiary
+
+final class GlucoDiaryTests: XCTestCase {
+    private func entry(glucose: Double? = 5.5, carbs: Double? = nil,
+                       insulin: Double? = nil, date: Date = .now,
+                       note: String = "") -> DiaryEntry {
+        DiaryEntry(date: date, glucose: glucose, breadUnits: carbs, insulin: insulin,
+                   insulinKind: .rapid, context: .unspecified, note: note)
+    }
+
+    func testDecimalCommaAndPoint() {
+        XCTAssertEqual(NumberInput.parse(" 5,5 "), 5.5)
+        XCTAssertEqual(NumberInput.parse("5.5"), 5.5)
+        XCTAssertEqual(NumberInput.parse("0"), 0)
+        XCTAssertEqual(NumberInput.parse(NumberInput.editable(0.000001)), 0.000001)
+        XCTAssertEqual(NumberInput.display(0.025), "0,025")
+        XCTAssertNil(NumberInput.parse("0,0000001"))
+        for text in ["", "-2", "1,2.3", "NaN", "inf", "1e6", "2,", "a", "1 000"] {
+            XCTAssertNil(NumberInput.parse(text), text)
+        }
+    }
+
+    func testMissingAndZeroAreDifferent() {
+        XCTAssertFalse(entry(glucose: nil).isValid)
+        XCTAssertFalse(entry(glucose: 0).isValid)
+        XCTAssertFalse(entry(glucose: .infinity).isValid)
+        XCTAssertFalse(entry(glucose: 1_000_001).isValid)
+        XCTAssertFalse(entry(insulin: -1).isValid)
+        XCTAssertTrue(entry(glucose: nil, carbs: 0).isValid)
+        XCTAssertTrue(entry(glucose: nil, insulin: 0).isValid)
+        XCTAssertNil(DiaryStats.mean([entry(glucose: nil, carbs: 2)]))
+    }
+
+    func testMeanExcludesMissingValues() {
+        let records = [entry(glucose: 4), entry(glucose: 8), entry(glucose: nil, carbs: 2)]
+        XCTAssertEqual(DiaryStats.mean(records), 6)
+    }
+
+    func testMeanBreadUnitsCountsOnlyMeals() {
+        let records = [
+            entry(glucose: nil, carbs: 2),
+            entry(glucose: nil, carbs: 4),
+            entry(glucose: 6),
+            entry(glucose: nil, insulin: 3),
+            entry(glucose: nil, carbs: 0)
+        ]
+        XCTAssertEqual(DiaryStats.meanBreadUnits(records), 3)
+        XCTAssertNil(DiaryStats.meanBreadUnits([entry(), entry(carbs: 0)]))
+    }
+
+    func testStreakCountsDistinctDaysAndAllowsTodayPending() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 9, day: 25, hour: 12)))
+        let yesterday = try XCTUnwrap(calendar.date(byAdding: .day, value: -1, to: now))
+        let earlier = try XCTUnwrap(calendar.date(byAdding: .day, value: -2, to: now))
+        let future = now.addingTimeInterval(86_400)
+        let pending = [entry(date: yesterday), entry(date: yesterday), entry(date: earlier)]
+        XCTAssertEqual(DiaryStats.streak(pending, now: now, calendar: calendar), 2)
+        XCTAssertEqual(DiaryStats.streak(pending + [entry(date: now)], now: now, calendar: calendar), 3)
+        XCTAssertEqual(DiaryStats.streak([entry(date: earlier)], now: now, calendar: calendar), 0)
+        XCTAssertEqual(DiaryStats.streak([entry(date: future)], now: now, calendar: calendar), 0)
+        XCTAssertEqual(DiaryStats.streak([], now: now, calendar: calendar), 0)
+    }
+
+    func testStreakUsesCalendarDaysAcrossDST() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Amsterdam"))
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 30, hour: 12)))
+        let dates = try (0...2).map { offset in
+            try XCTUnwrap(calendar.date(byAdding: .day, value: -offset, to: now))
+        }
+        let records = dates.map { entry(date: $0) }
+        XCTAssertEqual(DiaryStats.streak(records, now: now, calendar: calendar), 3)
+    }
+
+    func testElapsedAndLatestEntry() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertEqual(DiaryStats.elapsed(since: now.addingTimeInterval(-10_801), now: now), "03:00:01")
+        XCTAssertEqual(DiaryStats.elapsed(since: now.addingTimeInterval(-90_061), now: now), "1 дн. 01:01:01")
+        XCTAssertEqual(DiaryStats.elapsed(since: now.addingTimeInterval(60), now: now), "00:00:00")
+        let records = [entry(date: now.addingTimeInterval(-7200)),
+                       entry(date: now.addingTimeInterval(-60)),
+                       entry(date: now.addingTimeInterval(60))]
+        XCTAssertEqual(DiaryStats.latestDate(records, now: now), now.addingTimeInterval(-60))
+        XCTAssertNil(DiaryStats.latestDate([], now: now))
+    }
+
+    func testReminderIsExactlyThreeHoursAfterLatestRecord() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertEqual(ReminderPlan.interval, 10_800)
+        XCTAssertEqual(ReminderPlan.nextDate(lastEntryDate: now, now: now),
+                       now.addingTimeInterval(10_800))
+        XCTAssertEqual(ReminderPlan.nextDate(lastEntryDate: now.addingTimeInterval(-7_200), now: now),
+                       now.addingTimeInterval(3_600))
+    }
+
+    func testReminderDoesNotReplayExpiredOrFutureRecords() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertNil(ReminderPlan.nextDate(lastEntryDate: nil, now: now))
+        XCTAssertNil(ReminderPlan.nextDate(lastEntryDate: now.addingTimeInterval(-10_800), now: now))
+        XCTAssertNil(ReminderPlan.nextDate(lastEntryDate: now.addingTimeInterval(-20_000), now: now))
+        XCTAssertNil(ReminderPlan.nextDate(lastEntryDate: now.addingTimeInterval(60), now: now))
+    }
+
+    func testReminderFollowsMostRecentEventNotHistoricalInsertion() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let latest = entry(date: now.addingTimeInterval(-100))
+        let historical = entry(date: now.addingTimeInterval(-8_000))
+        let first = DiaryStats.latestDate([latest], now: now)
+        let second = DiaryStats.latestDate([latest, historical], now: now)
+        XCTAssertEqual(ReminderPlan.nextDate(lastEntryDate: first, now: now),
+                       ReminderPlan.nextDate(lastEntryDate: second, now: now))
+        let newer = entry(date: now)
+        XCTAssertEqual(ReminderPlan.nextDate(lastEntryDate:
+            DiaryStats.latestDate([latest, historical, newer], now: now), now: now),
+                       now.addingTimeInterval(10_800))
+    }
+
+    func testReminderDeletionRevertsToRemainingRecordOrCancels() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let remaining = entry(date: now.addingTimeInterval(-9_000))
+        XCTAssertEqual(ReminderPlan.nextDate(lastEntryDate:
+            DiaryStats.latestDate([remaining], now: now), now: now), now.addingTimeInterval(1_800))
+        XCTAssertNil(ReminderPlan.nextDate(lastEntryDate:
+            DiaryStats.latestDate([], now: now), now: now))
+    }
+
+    @MainActor
+    func testNotificationIsOneShotPrivateAndUsesStableIdentifier() throws {
+        let due = Date(timeIntervalSince1970: 1_800_000_000)
+        let request = ReminderManager.request(due: due, delay: 10_800)
+        let replacement = ReminderManager.request(due: due.addingTimeInterval(60), delay: 10_860)
+        XCTAssertEqual(request.identifier, replacement.identifier)
+        XCTAssertEqual(request.identifier, ReminderPlan.identifier)
+        let trigger = try XCTUnwrap(request.trigger as? UNTimeIntervalNotificationTrigger)
+        XCTAssertFalse(trigger.repeats)
+        XCTAssertEqual(trigger.timeInterval, 10_800)
+        XCTAssertEqual(request.content.title, "Прошло 3 часа")
+        XCTAssertEqual(request.content.userInfo.count, 1)
+        XCTAssertEqual(request.content.userInfo["dueAt"] as? Double, due.timeIntervalSince1970)
+        XCTAssertNotNil(request.content.sound)
+        XCTAssertNil(request.content.badge)
+    }
+
+    func testOutsideRangeIncludesLowAndHighButNotBoundaries() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
+        let date = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 9, day: 25, hour: 13)))
+        let records = [3.8, 3.9, 10.0, 10.1, 12.0].map { entry(glucose: $0, date: date) }
+        let result = DiaryStats.outsideRange(records, low: 3.9, high: 10, calendar: calendar)
+        XCTAssertEqual(result.count, 8)
+        XCTAssertEqual(result[4].below, 1)
+        XCTAssertEqual(result[4].above, 2)
+        XCTAssertEqual(result[0].below, 0)
+        XCTAssertEqual(result[0].above, 0)
+    }
+
+    @MainActor
+    func testNativeNumericBindingsAreIndependent() {
+        var glucose = ""
+        var carbs = ""
+        var insulin = ""
+        let g = NativeDecimalField(text: Binding(get: { glucose }, set: { glucose = $0 }),
+                                   placeholder: "", label: "Глюкоза", identifier: "entry.glucose")
+            .makeCoordinator()
+        let c = NativeDecimalField(text: Binding(get: { carbs }, set: { carbs = $0 }),
+                                   placeholder: "", label: "ХЕ", identifier: "entry.breadUnits")
+            .makeCoordinator()
+        let i = NativeDecimalField(text: Binding(get: { insulin }, set: { insulin = $0 }),
+                                   placeholder: "", label: "Инсулин", identifier: "entry.insulin")
+            .makeCoordinator()
+        let field = UITextField()
+        field.text = "5,5"
+        g.changed(field)
+        field.text = "2,"
+        c.changed(field)
+        XCTAssertEqual(carbs, "2,") // Editing state must not be rejected.
+        field.text = "2,5"
+        c.changed(field)
+        field.text = "0,025"
+        i.changed(field)
+        XCTAssertEqual(glucose, "5,5")
+        XCTAssertEqual(carbs, "2,5")
+        XCTAssertEqual(insulin, "0,025")
+        field.text = ""
+        c.changed(field)
+        XCTAssertEqual(carbs, "")
+        XCTAssertEqual(insulin, "0,025")
+    }
+
+    func testRangeBoundariesAreInclusive() {
+        let records = [3.8, 3.9, 10.0, 10.1].map { entry(glucose: $0) }
+        let result = DiaryStats.distribution(records, low: 3.9, high: 10)
+        XCTAssertEqual(result.map(\.count), [1, 2, 1])
+        XCTAssertEqual(result.map(\.percent), [25, 50, 25])
+    }
+
+    func testPeriodAndCoverage() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
+        let end = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 9, day: 25, hour: 12)))
+        let start = DiaryStats.periodStart(ending: end, days: 7, calendar: calendar)
+        XCTAssertEqual(calendar.component(.day, from: start), 19)
+        let nextDay = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: end)))
+        let records = [entry(date: start), entry(date: start.addingTimeInterval(-1)),
+                       entry(date: end), entry(date: nextDay)]
+        let filtered = DiaryStats.entries(records, ending: end, days: 7, calendar: calendar)
+        XCTAssertEqual(filtered.count, 2)
+        XCTAssertEqual(DiaryStats.coverage(filtered, calendar: calendar), 2)
+    }
+
+    func testBucketsKeepMissingIntervalsEmpty() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
+        let date = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 9, day: 25, hour: 13)))
+        let result = DiaryStats.buckets([entry(glucose: 6, date: date)], calendar: calendar)
+        XCTAssertEqual(result.count, 8)
+        XCTAssertEqual(result[4].mean, 6)
+        XCTAssertNil(result[0].mean)
+    }
+
+    func testCSVPreservesMultilineAndGuardsFormulas() {
+        XCTAssertEqual(CSVExport.cell("=1+1"), "\"'=1+1\"")
+        XCTAssertEqual(CSVExport.cell("  @test"), "\"'  @test\"")
+        XCTAssertEqual(CSVExport.cell("a\"b;\nc"), "\"a\"\"b;\nc\"")
+        let csv = CSVExport.make([entry(glucose: nil, carbs: 2, note: "Заметка")])
+        XCTAssertTrue(csv.hasPrefix("\u{FEFF}"))
+        XCTAssertTrue(csv.contains("Заметка"))
+    }
+
+    func testMedicationDateKeyAndValidation() throws {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
+        var local = utc
+        local.timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 7_200))
+        let date = try XCTUnwrap(utc.date(from: DateComponents(year: 2026, month: 10, day: 2, hour: 23)))
+        XCTAssertEqual(MedicationDay.key(for: date, calendar: utc), "2026-10-02")
+        XCTAssertEqual(MedicationDay.key(for: date, calendar: local), "2026-10-03")
+        XCTAssertTrue(MedicationDay(dayKey: "2026-10-02").isValid)
+        XCTAssertFalse(MedicationDay(dayKey: "2026-02-30").isValid)
+        XCTAssertFalse(MedicationDay(dayKey: "2026-13-01").isValid)
+        XCTAssertFalse(MedicationDay(dayKey: "not-a-date").isValid)
+    }
+
+    @MainActor
+    func testMedicationSlotsAndDaysPersistIndependently() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("medication-v1.json")
+        let store = MedicationStore(fileURL: url)
+        let now = Date.now
+        let yesterday = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -1, to: now))
+        try store.setTaken(true, slot: .daytime, date: now, now: now)
+        XCTAssertEqual(store.day(for: now)?.daytimeMarkedAt, now)
+        XCTAssertNil(store.day(for: now)?.bedtimeMarkedAt)
+        try store.setTaken(true, slot: .bedtime, date: now, now: now)
+        try store.setTaken(true, slot: .bedtime, date: yesterday, now: now)
+        let loaded = MedicationStore(fileURL: url)
+        XCTAssertNil(loaded.loadError)
+        XCTAssertEqual(loaded.days.count, 2)
+        XCTAssertEqual(loaded.day(for: now)?.bedtimeMarkedAt, now)
+        XCTAssertNil(loaded.day(for: yesterday)?.daytimeMarkedAt)
+        XCTAssertEqual(loaded.day(for: yesterday)?.bedtimeMarkedAt, now)
+    }
+
+    @MainActor
+    func testMedicationDoubleMarkIsIdempotentAndUnmarkPersists() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("medication-v1.json")
+        let store = MedicationStore(fileURL: url)
+        let now = Date.now
+        try store.setTaken(true, slot: .daytime, date: now, now: now)
+        try store.setTaken(true, slot: .daytime, date: now, now: now.addingTimeInterval(60))
+        XCTAssertEqual(store.days.count, 1)
+        XCTAssertEqual(store.day(for: now)?.daytimeMarkedAt, now)
+        try store.setTaken(true, slot: .bedtime, date: now, now: now)
+        try store.setTaken(false, slot: .daytime, date: now, now: now)
+        XCTAssertNil(MedicationStore(fileURL: url).day(for: now)?.daytimeMarkedAt)
+        XCTAssertNotNil(MedicationStore(fileURL: url).day(for: now)?.bedtimeMarkedAt)
+        try store.setTaken(false, slot: .bedtime, date: now, now: now)
+        XCTAssertTrue(MedicationStore(fileURL: url).days.isEmpty)
+    }
+
+    @MainActor
+    func testMedicationCorruptArchiveIsNotOverwritten() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent("medication-v1.json")
+        let original = Data("invalid".utf8)
+        try original.write(to: url)
+        let store = MedicationStore(fileURL: url)
+        XCTAssertNotNil(store.loadError)
+        XCTAssertThrowsError(try store.setTaken(true, slot: .daytime, date: .now))
+        XCTAssertEqual(try Data(contentsOf: url), original)
+    }
+
+    @MainActor
+    func testMedicationRejectsFutureDays() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = MedicationStore(fileURL: folder.appendingPathComponent("medication-v1.json"))
+        let now = Date.now
+        let tomorrow = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 1, to: now))
+        XCTAssertThrowsError(try store.setTaken(true, slot: .bedtime, date: tomorrow, now: now))
+        XCTAssertTrue(store.days.isEmpty)
+    }
+
+    @MainActor
+    func testMedicationDoesNotChangeDiaryOrReminderDate() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let diaryURL = folder.appendingPathComponent("diary-v1.json")
+        let diary = DiaryStore(fileURL: diaryURL)
+        let medications = MedicationStore(fileURL: folder.appendingPathComponent("medication-v1.json"))
+        let now = Date.now
+        let record = entry(date: now.addingTimeInterval(-60))
+        try diary.save(record)
+        let original = try Data(contentsOf: diaryURL)
+        let due = ReminderPlan.nextDate(lastEntryDate: DiaryStats.latestDate(diary.entries, now: now), now: now)
+        try medications.setTaken(true, slot: .daytime, date: now, now: now)
+        XCTAssertEqual(try Data(contentsOf: diaryURL), original)
+        XCTAssertEqual(DiaryStore(fileURL: diaryURL).entries, [record])
+        XCTAssertEqual(ReminderPlan.nextDate(lastEntryDate:
+            DiaryStats.latestDate(diary.entries, now: now), now: now), due)
+    }
+
+    @MainActor
+    func testStorePersistsEditsAndDeletion() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("diary.json")
+        let store = DiaryStore(fileURL: url)
+        var record = entry()
+        try store.save(record)
+        XCTAssertEqual(DiaryStore(fileURL: url).entries, [record])
+        record.glucose = 7
+        try store.save(record)
+        XCTAssertEqual(store.entries.count, 1)
+        XCTAssertEqual(DiaryStore(fileURL: url).entries.first?.glucose, 7)
+        try store.delete(record)
+        XCTAssertTrue(DiaryStore(fileURL: url).entries.isEmpty)
+    }
+
+    @MainActor
+    func testCorruptArchiveIsNeverOverwritten() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent("diary.json")
+        let original = Data("invalid json".utf8)
+        try original.write(to: url)
+        let store = DiaryStore(fileURL: url)
+        XCTAssertNotNil(store.loadError)
+        XCTAssertThrowsError(try store.save(entry()))
+        XCTAssertEqual(try Data(contentsOf: url), original)
+    }
+}

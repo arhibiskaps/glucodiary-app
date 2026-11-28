@@ -1,0 +1,230 @@
+import Foundation
+
+enum InsulinKind: String, Codable, CaseIterable, Identifiable {
+    case rapid = "Быстрый / короткий"
+    case basal = "Базальный / длительный"
+    case other = "Другой"
+    var id: String { rawValue }
+}
+
+enum MealContext: String, Codable, CaseIterable, Identifiable {
+    case unspecified = "Без отметки"
+    case fasting = "Натощак"
+    case beforeMeal = "До еды"
+    case afterMeal = "После еды"
+    case bedtime = "Перед сном"
+    var id: String { rawValue }
+}
+
+struct DiaryEntry: Identifiable, Codable, Equatable {
+    var id = UUID()
+    var date: Date
+    var glucose: Double?
+    var breadUnits: Double?
+    var insulin: Double?
+    var insulinKind: InsulinKind
+    var context: MealContext
+    var note: String
+
+    var isValid: Bool {
+        let values = [glucose, breadUnits, insulin].compactMap { $0 }
+        guard date.timeIntervalSince1970.isFinite,
+              !values.isEmpty,
+              values.allSatisfy({ $0.isFinite && $0 >= 0 && $0 <= NumberInput.maximum }) else {
+            return false
+        }
+        return glucose.map { $0 > 0 } ?? true
+    }
+}
+
+enum NumberInput {
+    // Technical bound against pathological input and arithmetic overflow,
+    // not a medically acceptable range.
+    static let maximum = 1_000_000.0
+    /// No exponent, grouping separator, sign or mixed decimal separators.
+    /// Both the Russian decimal comma and decimal point are accepted.
+    static func parse(_ text: String) -> Double? {
+        let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard value.range(of: #"^[0-9]+([.,][0-9]{1,6})?$"#,
+                          options: .regularExpression) != nil,
+              let number = Double(value.replacingOccurrences(of: ",", with: ".")),
+              number.isFinite else { return nil }
+        return number
+    }
+
+    static func display(_ value: Double?, digits: Int = 6) -> String {
+        guard let value else { return "—" }
+        return value.formatted(.number.locale(Locale(identifier: "ru_RU"))
+            .precision(.fractionLength(0...digits)))
+    }
+
+    static func editable(_ value: Double?) -> String {
+        guard let value else { return "" }
+        return value.formatted(.number.locale(Locale(identifier: "ru_RU"))
+            .grouping(.never).precision(.fractionLength(0...6)))
+    }
+}
+
+struct TimeBucket: Identifiable {
+    let hour: Int
+    let values: [Double]
+    var id: Int { hour }
+    var label: String { String(format: "%02d–%02d", hour, hour + 3) }
+    var mean: Double? {
+        values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
+    }
+    var minimum: Double? { values.min() }
+    var maximum: Double? { values.max() }
+}
+
+struct RangeCount: Identifiable {
+    let id: Int
+    let label: String
+    let count: Int
+    let total: Int
+    var percent: Double { total == 0 ? 0 : Double(count) / Double(total) * 100 }
+}
+
+struct OutsideRangeBucket: Identifiable {
+    let hour: Int
+    let below: Int
+    let above: Int
+    var id: Int { hour }
+    var label: String { String(format: "%02d–%02d", hour, hour + 3) }
+}
+
+enum ReminderPlan {
+    static let interval: TimeInterval = 3 * 60 * 60
+    static let identifier = "GlucoDiary.three-hour-reminder"
+
+    /// Uses the same event timestamp as the diary timer. Past-due reminders
+    /// are not replayed when opening the app or enabling notifications.
+    static func nextDate(lastEntryDate: Date?, now: Date = .now) -> Date? {
+        guard let lastEntryDate, lastEntryDate <= now else { return nil }
+        let due = lastEntryDate.addingTimeInterval(interval)
+        return due > now ? due : nil
+    }
+}
+
+enum DiaryStats {
+    /// One positive-XE entry represents one meal. Missing/zero XE is not a meal.
+    static func meanBreadUnits(_ entries: [DiaryEntry]) -> Double? {
+        let meals = entries.compactMap(\.breadUnits).filter { $0 > 0 }
+        return meals.isEmpty ? nil : meals.reduce(0, +) / Double(meals.count)
+    }
+
+    /// A streak remains active through today if yesterday had a record.
+    /// Multiple records in one day count once. Historical edits recalculate it.
+    static func streak(_ entries: [DiaryEntry], now: Date = .now,
+                       calendar: Calendar = .current) -> Int {
+        let days = Set(entries.filter { $0.date <= now }
+            .map { calendar.startOfDay(for: $0.date) })
+        var cursor = calendar.startOfDay(for: now)
+        if !days.contains(cursor) {
+            guard let yesterday = calendar.date(byAdding: .day, value: -1, to: cursor) else { return 0 }
+            cursor = yesterday
+        }
+        var count = 0
+        while days.contains(cursor) {
+            count += 1
+            guard let previous = calendar.date(byAdding: .day, value: -1, to: cursor) else { break }
+            cursor = previous
+        }
+        return count
+    }
+
+    static func latestDate(_ entries: [DiaryEntry], now: Date = .now) -> Date? {
+        entries.lazy.map(\.date).filter { $0 <= now }.max()
+    }
+
+    static func elapsed(since date: Date, now: Date) -> String {
+        let seconds = Int(max(0, now.timeIntervalSince(date)))
+        let days = seconds / 86_400
+        let clock = String(format: "%02d:%02d:%02d",
+                           (seconds % 86_400) / 3_600, (seconds % 3_600) / 60, seconds % 60)
+        return days > 0 ? "\(days) дн. \(clock)" : clock
+    }
+
+    static func outsideRange(_ entries: [DiaryEntry], low: Double, high: Double,
+                             calendar: Calendar = .current) -> [OutsideRangeBucket] {
+        buckets(entries, calendar: calendar).map {
+            OutsideRangeBucket(hour: $0.hour,
+                               below: $0.values.filter { $0 < low }.count,
+                               above: $0.values.filter { $0 > high }.count)
+        }
+    }
+
+    static func periodStart(ending date: Date, days: Int,
+                            calendar: Calendar = .current) -> Date {
+        calendar.date(byAdding: .day, value: -(max(1, days) - 1),
+                      to: calendar.startOfDay(for: date))!
+    }
+
+    static func entries(_ entries: [DiaryEntry], ending date: Date,
+                        days: Int, calendar: Calendar = .current) -> [DiaryEntry] {
+        let start = periodStart(ending: date, days: days, calendar: calendar)
+        let end = calendar.date(byAdding: .day, value: 1,
+                                to: calendar.startOfDay(for: date))!
+        return entries.filter { $0.date >= start && $0.date < end }
+    }
+
+    static func mean(_ entries: [DiaryEntry]) -> Double? {
+        let values = entries.compactMap(\.glucose)
+        return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
+    }
+
+    static func coverage(_ entries: [DiaryEntry], calendar: Calendar = .current) -> Int {
+        Set(entries.filter { $0.glucose != nil }
+            .map { calendar.startOfDay(for: $0.date) }).count
+    }
+
+    static func buckets(_ entries: [DiaryEntry],
+                        calendar: Calendar = .current) -> [TimeBucket] {
+        stride(from: 0, to: 24, by: 3).map { hour in
+            let values = entries.compactMap { entry -> Double? in
+                let h = calendar.component(.hour, from: entry.date)
+                return h >= hour && h < hour + 3 ? entry.glucose : nil
+            }
+            return TimeBucket(hour: hour, values: values)
+        }
+    }
+
+    static func distribution(_ entries: [DiaryEntry], low: Double, high: Double) -> [RangeCount] {
+        let values = entries.compactMap(\.glucose)
+        return [
+            RangeCount(id: 0, label: "Ниже \(NumberInput.display(low))",
+                       count: values.filter { $0 < low }.count, total: values.count),
+            RangeCount(id: 1, label: "\(NumberInput.display(low))–\(NumberInput.display(high))",
+                       count: values.filter { $0 >= low && $0 <= high }.count, total: values.count),
+            RangeCount(id: 2, label: "Выше \(NumberInput.display(high))",
+                       count: values.filter { $0 > high }.count, total: values.count)
+        ]
+    }
+}
+
+enum CSVExport {
+    static func cell(_ text: String) -> String {
+        // Prevent notes from being interpreted as spreadsheet formulas.
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let guarded = ["=", "+", "-", "@"].contains(String(trimmed.prefix(1)))
+            || text.hasPrefix("\t") || text.hasPrefix("\r")
+            ? "'" + text : text
+        return "\"" + guarded.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+    }
+
+    static func make(_ entries: [DiaryEntry]) -> String {
+        let formatter = ISO8601DateFormatter()
+        var rows = ["ID;Дата UTC (ISO 8601);Глюкоза (ммоль/л);ХЕ;Инсулин (ед.);Тип инсулина;Контекст;Заметка"]
+        rows += entries.sorted { $0.date < $1.date }.map { entry in
+            [
+                entry.id.uuidString, formatter.string(from: entry.date),
+                entry.glucose.map { String($0) } ?? "",
+                entry.breadUnits.map { String($0) } ?? "",
+                entry.insulin.map { String($0) } ?? "",
+                entry.insulin == nil ? "" : entry.insulinKind.rawValue,
+                entry.context.rawValue, entry.note
+            ].map(cell).joined(separator: ";")
+        }
+        return "\u{FEFF}" + rows.joined(separator: "\r\n")
+    }
+}

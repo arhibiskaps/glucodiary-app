@@ -1,0 +1,85 @@
+import SwiftUI
+
+enum Theme {
+    static let blue = Color(red: 0.04, green: 0.40, blue: 0.76)
+    static let background = Color(uiColor: .systemGroupedBackground)
+    static let surface = Color(uiColor: .secondarySystemGroupedBackground)
+
+    static func glucoseColor(_ value: Double, low: Double, high: Double) -> Color {
+        value < low ? .red : value > high ? .orange : .green
+    }
+
+    static func glucoseLabel(_ value: Double, low: Double, high: Double) -> String {
+        value < low ? "Ниже диапазона" : value > high ? "Выше диапазона" : "В диапазоне"
+    }
+}
+
+struct Panel<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) { content }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20))
+    }
+}
+
+struct InfoNote: View {
+    let text: String
+    var body: some View {
+        Label(text, systemImage: "info.circle")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+struct DaySelector: View {
+    @Binding var date: Date
+    private var canGoForward: Bool {
+        Calendar.current.startOfDay(for: date) < Calendar.current.startOfDay(for: .now)
+    }
+    var body: some View {
+        HStack(spacing: 8) {
+            Button {
+                move(-1)
+            } label: {
+                Image(systemName: "chevron.left").frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("Предыдущий день")
+            DatePicker("Дата", selection: $date, in: ...Date.now, displayedComponents: .date)
+                .labelsHidden()
+                .frame(maxWidth: .infinity)
+            Button {
+                move(1)
+            } label: {
+                Image(systemName: "chevron.right").frame(width: 44, height: 44)
+            }
+            .disabled(!canGoForward)
+            .accessibilityLabel("Следующий день")
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 4)
+        .background(Color(uiColor: .tertiarySystemFill))
+    }
+    private func move(_ amount: Int) {
+        if let newDate = Calendar.current.date(byAdding: .day, value: amount, to: date) {
+            date = min(newDate, .now)
+        }
+    }
+}
+
+struct MetricValue: View {
+    let title: String
+    let value: String
+    let unit: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(value).font(.title2.weight(.semibold)).monospacedDigit()
+            Text(unit).font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
