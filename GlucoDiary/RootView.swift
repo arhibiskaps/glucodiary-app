@@ -60,6 +60,7 @@ struct DiaryView: View {
                 DaySelector(date: $date)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
+                        SensorCurrentPanel()
                         DiaryActivityPanel(entries: store.entries)
                         Panel {
                             HStack {
@@ -254,7 +255,14 @@ private struct DiaryEntryRow: View {
 
     @ViewBuilder private var metrics: some View {
         if let glucose = entry.glucose {
-            Text("\(NumberInput.display(glucose)) ммоль/л").font(.subheadline.weight(.medium))
+            HStack(spacing: 4) {
+                Text("\(NumberInput.display(glucose)) ммоль/л").font(.subheadline.weight(.medium))
+                if entry.glucoseOrigin == .sensor {
+                    Image(systemName: "sensor.tag.radiowaves.forward").font(.caption)
+                        .foregroundStyle(Theme.sensor)
+                        .accessibilityLabel("с сенсора")
+                }
+            }
         }
         if let carbs = entry.breadUnits {
             Text("\(NumberInput.display(carbs)) ХЕ").font(.subheadline)

@@ -4,6 +4,8 @@ import UIKit
 @MainActor
 struct EntryEditor: View {
     @EnvironmentObject private var store: DiaryStore
+    @EnvironmentObject private var sensorReadings: SensorReadingStore
+    @AppStorage(SensorSettings.autofillKey) private var autofillEnabled = true
     @Environment(\.dismiss) private var dismiss
     let existing: DiaryEntry?
     @State private var date: Date
@@ -24,6 +26,13 @@ struct EntryEditor: View {
     @State private var correctionIsNegative: Bool
     /// Set only by "Подставить"; saved with the entry as a record.
     @State private var applied: InsulinCalculation?
+    /// `.sensor` only while "Глюкоза" still holds the value taken from the sensor.
+    @State private var glucoseOrigin: GlucoseOrigin?
+    /// The text autofill put into "Глюкоза" (to notice a manual change).
+    @State private var autofilledText: String?
+    @State private var autofilledAt: Date?
+    @State private var autofillNote: String?
+    @State private var didAutofill = false
 
     init(existing: DiaryEntry? = nil, initialDate: Date) {
         self.existing = existing
@@ -43,6 +52,49 @@ struct EntryEditor: View {
         _correction = State(initialValue: NumberInput.editable(saved?.correction.map(abs)))
         _correctionIsNegative = State(initialValue: (saved?.correction ?? 0) < 0)
         _applied = State(initialValue: saved)
+        _glucoseOrigin = State(initialValue: existing?.glucoseOrigin)
+        _autofilledText = State(initialValue: existing?.glucoseOrigin == .sensor
+                                ? NumberInput.editable(existing?.glucose) : nil)
+    }
+
+    /// Sensor values within 5 minutes of the entry time, inside the range a
+    /// Libre reader displays as a number. Never used for anything but "Глюкоза".
+    private func sensorValue(near date: Date) -> SensorReading? {
+        guard let reading = sensorReadings.nearest(to: date, within: 5 * 60),
+              SensorUnits.displayRange.contains(reading.mgdl) else { return nil }
+        return reading
+    }
+
+    /// New entries only, once, and only into an empty field.
+    private func autofillIfNeeded() {
+        guard !didAutofill else { return }
+        didAutofill = true
+        guard existing == nil, autofillEnabled, glucose.isEmpty,
+              let reading = sensorValue(near: date) else { return }
+        fill(from: reading)
+    }
+
+    private func fill(from reading: SensorReading) {
+        let text = NumberInput.editable(SensorStats.roundedMmol(reading))
+        glucose = text
+        autofilledText = text
+        autofilledAt = reading.date
+        glucoseOrigin = .sensor
+        autofillNote = nil
+    }
+
+    /// When the time changes, a sensor value follows it (if the user has not edited it).
+    private func followDate(_ newDate: Date) {
+        guard glucoseOrigin == .sensor, glucose == autofilledText else { return }
+        if let reading = sensorValue(near: newDate) {
+            fill(from: reading)
+        } else {
+            glucose = ""
+            autofilledText = nil
+            autofilledAt = nil
+            glucoseOrigin = nil
+            autofillNote = "Около этого времени нет показаний сенсора. Введите глюкозу вручную."
+        }
     }
 
     private var liveCalculation: Result<InsulinCalculation, CalculatorError>? {
@@ -58,13 +110,14 @@ struct EntryEditor: View {
     }
 
     private var hasChanges: Bool {
-        glucose != NumberInput.editable(existing?.glucose)
+        glucose != (existing.map { NumberInput.editable($0.glucose) } ?? autofilledText ?? "")
         || breadUnits != NumberInput.editable(existing?.breadUnits)
         || insulin != NumberInput.editable(existing?.insulin)
         || note != (existing?.note ?? "")
         || context != (existing?.context ?? .unspecified)
         || kind != (existing?.insulinKind ?? .rapid)
         || savedCalculation != existing?.calculation
+        || (existing != nil && glucoseOrigin != existing?.glucoseOrigin)
         || (existing.map { date != $0.date } ?? false)
     }
 
@@ -93,6 +146,15 @@ struct EntryEditor: View {
                 Section {
                     numericField("Глюкоза", unit: "ммоль/л", placeholder: "5,5",
                                  value: $glucose, identifier: "entry.glucose")
+                    if glucoseOrigin == .sensor {
+                        Label(autofilledAt.map { "С сенсора, \($0.formatted(date: .omitted, time: .shortened)). Не проверено глюкометром; можно изменить." }
+                              ?? "С сенсора. Не проверено глюкометром; можно изменить.",
+                              systemImage: "sensor.tag.radiowaves.forward")
+                            .font(.footnote).foregroundStyle(Theme.sensor)
+                            .accessibilityIdentifier("entry.glucoseFromSensor")
+                    } else if let autofillNote {
+                        Text(autofillNote).font(.footnote).foregroundStyle(.secondary)
+                    }
                     numericField("Съедено", unit: "ХЕ", placeholder: "2,0",
                                  value: $breadUnits, identifier: "entry.breadUnits")
                     numericField("Инсулин введён", unit: "ед.", placeholder: "1,5",
@@ -144,6 +206,11 @@ struct EntryEditor: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            .onAppear(perform: autofillIfNeeded)
+            .onChange(of: glucose) { _, newValue in
+                if glucoseOrigin == .sensor, newValue != autofilledText { glucoseOrigin = nil }
+            }
+            .onChange(of: date) { _, newValue in followDate(newValue) }
             .navigationTitle(existing == nil ? "Быстрая запись" : "Изменить запись")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -263,7 +330,8 @@ struct EntryEditor: View {
             insulin: NumberInput.parse(insulin),
             insulinKind: kind, context: context,
             note: note.trimmingCharacters(in: .whitespacesAndNewlines),
-            calculation: savedCalculation
+            calculation: savedCalculation,
+            glucoseOrigin: NumberInput.parse(glucose) == nil ? nil : glucoseOrigin
         )
         if !confirmed, let warning = Plausibility.warning(for: entry) {
             plausibilityWarning = warning

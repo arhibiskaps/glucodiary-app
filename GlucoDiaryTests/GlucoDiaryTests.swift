@@ -635,4 +635,22 @@ final class GlucoDiaryTests: XCTestCase {
         XCTAssertTrue(csv.contains(";Расчёт инсулина"))
         XCTAssertTrue(csv.contains("\"4 ХЕ × 1,5 + 1 = 7 ед.\""))
     }
+
+    // MARK: Glucose origin (sensor autofill)
+
+    func testGlucoseOriginIsOptionalAndOnlyWrittenForSensorValues() throws {
+        let manual = entry(glucose: 6.1)
+        XCTAssertFalse(String(decoding: try DiaryStore.encode([manual]), as: UTF8.self).contains("glucoseOrigin"))
+
+        var fromSensor = entry(glucose: 7.2)
+        fromSensor.glucoseOrigin = .sensor
+        let data = try DiaryStore.encode([fromSensor])
+        XCTAssertTrue(String(decoding: data, as: UTF8.self).contains("\"glucoseOrigin\" : \"sensor\""))
+        XCTAssertEqual(try DiaryStore.decode(data).first?.glucoseOrigin, .sensor)
+
+        let csv = CSVExport.make([manual, fromSensor, entry(glucose: nil, carbs: 2)])
+        XCTAssertTrue(csv.contains(";Источник глюкозы"))
+        XCTAssertTrue(csv.contains("\"вручную\""))
+        XCTAssertTrue(csv.contains("\"сенсор\""))
+    }
 }

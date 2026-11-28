@@ -87,6 +87,9 @@ struct DiaryEntry: Identifiable, Codable, Equatable {
     /// Optional and omitted from the file when nil, so entries written
     /// without it (all entries up to 1.3) stay byte-for-byte compatible.
     var calculation: InsulinCalculation? = nil
+    /// Where "Глюкоза" came from. nil means typed by hand (all entries up to
+    /// 1.3); only `.sensor` is ever written, so manual entries keep the old format.
+    var glucoseOrigin: GlucoseOrigin? = nil
 
     var isValid: Bool {
         let values = [glucose, breadUnits, insulin].compactMap { $0 }
@@ -98,6 +101,11 @@ struct DiaryEntry: Identifiable, Codable, Equatable {
         }
         return glucose.map { $0 > 0 } ?? true
     }
+}
+
+enum GlucoseOrigin: String, Codable, Equatable {
+    /// Taken from the sensor value by autofill and not changed by the user.
+    case sensor
 }
 
 /// What the calculator showed when "Подставить" was pressed: the user's own
@@ -419,7 +427,7 @@ enum CSVExport {
 
     static func make(_ entries: [DiaryEntry]) -> String {
         let formatter = ISO8601DateFormatter()
-        var rows = ["ID;Дата UTC (ISO 8601);Глюкоза (ммоль/л);ХЕ;Инсулин (ед.);Тип инсулина;Контекст;Заметка;Расчёт инсулина"]
+        var rows = ["ID;Дата UTC (ISO 8601);Глюкоза (ммоль/л);ХЕ;Инсулин (ед.);Тип инсулина;Контекст;Заметка;Расчёт инсулина;Источник глюкозы"]
         rows += entries.sorted { $0.date < $1.date }.map { entry in
             [
                 entry.id.uuidString, formatter.string(from: entry.date),
@@ -430,7 +438,8 @@ enum CSVExport {
                 NumberInput.editable(entry.insulin),
                 entry.insulin == nil ? "" : entry.insulinKind.title,
                 entry.context.title, entry.note,
-                entry.calculation?.formula ?? ""
+                entry.calculation?.formula ?? "",
+                entry.glucose == nil ? "" : entry.glucoseOrigin == .sensor ? "сенсор" : "вручную"
             ].map(cell).joined(separator: ";")
         }
         return "\u{FEFF}" + rows.joined(separator: "\r\n")

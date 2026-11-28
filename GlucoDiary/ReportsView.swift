@@ -11,9 +11,19 @@ private enum ReportKind: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+private enum ReportSource: String, CaseIterable, Identifiable {
+    case manual = "Ручные"
+    case sensor = "Сенсор"
+    var id: String { rawValue }
+}
+
 @MainActor
 struct ReportsView: View {
     @EnvironmentObject private var store: DiaryStore
+    @EnvironmentObject private var sensorReadings: SensorReadingStore
+    @State private var source: ReportSource = .manual
+    /// Sensor values of the selected period, as entries for the shared statistics.
+    @State private var sensorEntries: [DiaryEntry] = []
     @AppStorage(RangeSettings.lowKey) private var low = RangeSettings.defaultLow
     @AppStorage(RangeSettings.highKey) private var high = RangeSettings.defaultHigh
     @State private var report: ReportKind = .daily
@@ -21,9 +31,34 @@ struct ReportsView: View {
     @State private var days = 7
 
     private var selectedDays: Int { report == .daily ? 1 : days }
-    private var entries: [DiaryEntry] {
-        DiaryStats.entries(store.entries, ending: date, days: selectedDays)
+    private var showsSourcePicker: Bool {
+        sensorReadings.hasAnyReadings && report != .daily && report != .a1c
     }
+    private var usesSensor: Bool { source == .sensor && showsSourcePicker }
+    private var entries: [DiaryEntry] {
+        usesSensor ? sensorEntries : DiaryStats.entries(store.entries, ending: date, days: selectedDays)
+    }
+    private var dayStart: Date { Calendar.current.startOfDay(for: date) }
+    private var dayEnd: Date { Calendar.current.date(byAdding: .day, value: 1, to: dayStart)! }
+    private var daySensorReadings: [SensorReading] {
+        sensorReadings.readings(from: dayStart, to: dayEnd)
+    }
+    private var sensorKey: String {
+        "\(dayStart.timeIntervalSince1970)-\(days)-\(sensorReadings.revision)-\(usesSensor)"
+    }
+
+    /// Statistics-only view of sensor values. These entries are never saved
+    /// to the diary.
+    private func loadSensorEntries() {
+        guard usesSensor else { sensorEntries = []; return }
+        let start = DiaryStats.periodStart(ending: date, days: days)
+        sensorEntries = sensorReadings.readings(from: start, to: dayEnd).map {
+            DiaryEntry(date: $0.date, glucose: $0.mmol, breadUnits: nil, insulin: nil,
+                       insulinKind: .rapid, context: .unspecified, note: "")
+        }
+    }
+
+    private var unitName: String { usesSensor ? "показ." : "зам." }
     private var measurements: [DiaryEntry] {
         entries.filter { $0.glucose != nil }.sorted { $0.date < $1.date }
     }
@@ -49,6 +84,14 @@ struct ReportsView: View {
                 }
                 .accessibilityLabel("Тип отчёта: \(report.rawValue)")
                 DaySelector(date: $date)
+                if showsSourcePicker {
+                    Picker("Данные", selection: $source) {
+                        ForEach(ReportSource.allCases) { Text($0.rawValue).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal, 16).padding(.top, 8)
+                    .accessibilityIdentifier("reports.source")
+                }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         if report != .daily && report != .a1c {
@@ -56,9 +99,9 @@ struct ReportsView: View {
                         }
                         if report == .a1c {
                             a1cExplanation
-                        } else if measurements.isEmpty {
+                        } else if measurements.isEmpty && (report != .daily || daySensorReadings.isEmpty) {
                             ContentUnavailableView(
-                                "Нет замеров глюкозы",
+                                usesSensor ? "Нет показаний сенсора" : "Нет замеров глюкозы",
                                 systemImage: "chart.xyaxis.line",
                                 description: Text("Выберите другую дату или добавьте показатель в дневнике. Пропуски не считаются нулём.")
                             )
@@ -71,13 +114,15 @@ struct ReportsView: View {
                                                     value: NumberInput.display(DiaryStats.mean(entries), digits: 2),
                                                     unit: "ммоль/л")
                                     }
-                                    MetricValue(title: "Замеров",
+                                    MetricValue(title: usesSensor ? "Показаний сенсора" : "Замеров",
                                                 value: String(measurements.count),
                                                 unit: "за выбранный период")
                                 }
-                                Text("Дни с замерами: \(DiaryStats.coverage(entries)) из \(selectedDays)")
+                                Text("Дни с \(usesSensor ? "показаниями сенсора" : "замерами"): \(DiaryStats.coverage(entries)) из \(selectedDays)")
                                     .font(.subheadline).foregroundStyle(.secondary)
-                                InfoNote(text: "Отчёты описывают только введённые значения. Это не данные непрерывного мониторинга и не рекомендации по лечению.")
+                                InfoNote(text: usesSensor
+                                         ? "Отчёт по показаниям сенсора. \(SensorTexts.unverified) Это не рекомендации по лечению."
+                                         : "Отчёты описывают только введённые значения, без показаний сенсора. Это не рекомендации по лечению.")
                             }
                         }
                     }
@@ -96,6 +141,7 @@ struct ReportsView: View {
             .navigationTitle("Отчёты")
             .navigationBarTitleDisplayMode(.inline)
             .followsToday($date)
+            .onChange(of: sensorKey, initial: true) { _, _ in loadSensorEntries() }
         }
     }
 
@@ -126,8 +172,17 @@ struct ReportsView: View {
     private var dailyReport: some View {
         Panel {
             Text("Глюкоза · ммоль/л").font(.headline)
-            DailyGlucoseChart(entries: measurements, date: date, low: low, high: high)
-            InfoNote(text: "Каждая точка — отдельный ручной замер. Между точками нет данных. Зелёная область показывает диапазон из настроек.")
+            DailyGlucoseChart(entries: measurements, sensor: daySensorReadings, date: date, low: low, high: high)
+            if !daySensorReadings.isEmpty {
+                HStack(spacing: 16) {
+                    Label("Ручной замер", systemImage: "circle.fill").foregroundStyle(.primary)
+                    Label("Сенсор", systemImage: "line.diagonal").foregroundStyle(Theme.sensor)
+                }
+                .font(.caption)
+            }
+            InfoNote(text: daySensorReadings.isEmpty
+                     ? "Каждая точка — отдельный ручной замер. Между точками нет данных. Зелёная область показывает диапазон из настроек."
+                     : "Точки — ручные замеры (основные данные). Фиолетовая линия — показания сенсора, не проверены; разрыв линии — нет данных более 15 минут. Зелёная область — диапазон из настроек.")
             DisclosureGroup("Значения и время") {
                 ForEach(measurements) { entry in
                     HStack {
@@ -158,7 +213,9 @@ struct ReportsView: View {
             .chartYAxisLabel("ммоль/л")
             .frame(height: 280)
             .accessibilityHidden(true)
-            InfoNote(text: "Линия: минимум–максимум; точка: среднее в трёхчасовом интервале. Это профиль ручных замеров, не AGP и не процентили датчика.")
+            InfoNote(text: usesSensor
+                     ? "Линия: минимум–максимум; точка: среднее в трёхчасовом интервале по показаниям сенсора (не проверены). Это не AGP."
+                     : "Линия: минимум–максимум; точка: среднее в трёхчасовом интервале. Это профиль ручных замеров, не AGP и не процентили датчика.")
             bucketTable(showRange: true)
         }
     }
@@ -176,7 +233,9 @@ struct ReportsView: View {
             .chartYAxisLabel("ммоль/л")
             .frame(height: 280)
             .accessibilityHidden(true)
-            InfoNote(text: "Среднее арифметическое ручных замеров в каждом трёхчасовом интервале. Отсутствующие значения не включены.")
+            InfoNote(text: usesSensor
+                     ? "Среднее арифметическое показаний сенсора в каждом трёхчасовом интервале. Показания не проверены."
+                     : "Среднее арифметическое ручных замеров в каждом трёхчасовом интервале. Отсутствующие значения не включены.")
             bucketTable(showRange: false)
         }
     }
@@ -199,12 +258,14 @@ struct ReportsView: View {
                 HStack {
                     Text("\(item.label) ммоль/л")
                     Spacer()
-                    Text("\(NumberInput.display(item.percent, digits: 1))% · \(item.count) зам.")
+                    Text("\(NumberInput.display(item.percent, digits: 1))% · \(item.count) \(unitName)")
                         .monospacedDigit()
                 }
                 .font(.subheadline)
             }
-            InfoNote(text: "Это доля замеров, а не время в диапазоне (TIR). Каждое измерение имеет одинаковый вес. Границы диапазона включены в среднюю категорию.")
+            InfoNote(text: usesSensor
+                     ? "Доля показаний сенсора (примерно доля времени, если данные без больших пропусков). Показания не проверены. Границы диапазона включены в среднюю категорию."
+                     : "Это доля замеров, а не время в диапазоне (TIR). Каждое измерение имеет одинаковый вес. Границы диапазона включены в среднюю категорию.")
         }
     }
 
@@ -262,7 +323,7 @@ struct ReportsView: View {
             Text("В этой версии нет расчётного A1c из референса: дневник хранит отдельные ручные записи и не выдаёт по ним оценку HbA1c.")
             Text("Лабораторный результат можно сохранить текстом в заметке к записи. Отдельный журнал лабораторных результатов пока не реализован.")
                 .foregroundStyle(.secondary)
-            InfoNote(text: "Приложение не рассчитывает дозы инсулина и не заменяет согласованный с врачом план лечения.")
+            InfoNote(text: "Приложение не рекомендует дозы инсулина и не заменяет согласованный с врачом план лечения.")
         }
     }
 
@@ -286,15 +347,33 @@ struct ReportsView: View {
     }
 }
 
+private struct SensorChartPoint: Identifiable {
+    let id: String
+    let date: Date
+    let mmol: Double
+    /// A new segment starts after a gap of more than 15 minutes, so the line never bridges missing data.
+    let segment: Int
+}
+
 private struct DailyGlucoseChart: View {
     let entries: [DiaryEntry]
+    let sensor: [SensorReading]
     let date: Date
     let low: Double
     let high: Double
     private var start: Date { Calendar.current.startOfDay(for: date) }
     private var end: Date { Calendar.current.date(byAdding: .day, value: 1, to: start)! }
     private var upper: Double {
-        max(high + 2, (entries.compactMap(\.glucose).max() ?? high) + 2)
+        max(high + 2, (entries.compactMap(\.glucose).max() ?? high) + 2, (sensor.map(\.mmol).max() ?? 0) + 1)
+    }
+    private var sensorPoints: [SensorChartPoint] {
+        var segment = 0
+        var previous: Date?
+        return sensor.sorted { $0.date < $1.date }.map { reading in
+            if let previous, reading.date.timeIntervalSince(previous) > SensorStats.staleAfter { segment += 1 }
+            previous = reading.date
+            return SensorChartPoint(id: reading.id, date: reading.date, mmol: reading.mmol, segment: segment)
+        }
     }
 
     var body: some View {
@@ -309,12 +388,20 @@ private struct DailyGlucoseChart: View {
             RuleMark(y: .value("Верхняя граница", high))
                 .foregroundStyle(Color.green.opacity(0.5))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+            ForEach(sensorPoints) { point in
+                LineMark(x: .value("Время", point.date),
+                         y: .value("Сенсор", point.mmol),
+                         series: .value("Отрезок", point.segment))
+                    .foregroundStyle(Theme.sensor.opacity(0.75))
+                    .lineStyle(StrokeStyle(lineWidth: 2))
+                    .interpolationMethod(.linear)
+            }
             ForEach(entries) { entry in
                 if let glucose = entry.glucose {
                     PointMark(x: .value("Время", entry.date),
                               y: .value("Глюкоза", glucose))
                         .foregroundStyle(Theme.glucoseColor(glucose, low: low, high: high))
-                        .symbolSize(65)
+                        .symbolSize(sensor.isEmpty ? 65 : 90)
                 }
             }
         }
