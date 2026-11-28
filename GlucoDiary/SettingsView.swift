@@ -20,8 +20,8 @@ struct SettingsView: View {
     @EnvironmentObject private var store: DiaryStore
     @EnvironmentObject private var reminders: ReminderManager
     @Environment(\.openURL) private var openURL
-    @AppStorage("rangeLow") private var low = 3.9
-    @AppStorage("rangeHigh") private var high = 10.0
+    @AppStorage(RangeSettings.lowKey) private var low = RangeSettings.defaultLow
+    @AppStorage(RangeSettings.highKey) private var high = RangeSettings.defaultHigh
     @State private var editRange = false
     @State private var confirmExport = false
     @State private var showExporter = false
@@ -98,13 +98,15 @@ struct SettingsView: View {
                         confirmExport = true
                     }
                     .disabled(store.entries.isEmpty)
+                    BackupExportButton()
+                    RestoreBackupButton()
                 } header: { Text("Ваши данные") } footer: {
-                    Text("Экспорт включает записи показателей, заметки и дозы инсулина. Отметки таблеток в CSV пока не включены. CSV — читаемый, незашифрованный файл. Вы сами выбираете место сохранения.")
+                    Text("CSV — для просмотра в таблицах. Резервная копия (JSON) — для восстановления дневника на этом или другом устройстве. Обе включают записи показателей, заметки и дозы инсулина; отметки таблеток пока не включены. Файлы не зашифрованы. Вы сами выбираете место сохранения.")
                 }
                 Section("Конфиденциальность") {
                     Text("Приложение не отправляет данные на сервер, не использует аналитику и не подключается к датчику.")
                     Text("Дневник хранится в файле приложения с защитой данных iOS. Системная резервная копия устройства может включать этот файл в зависимости от ваших настроек.")
-                    Text("Удаление приложения может удалить дневник. CSV предназначен для просмотра и передачи: обратный импорт в этой версии отсутствует.")
+                    Text("Удаление приложения может удалить дневник. Регулярно сохраняйте резервную копию вне приложения.")
                         .foregroundStyle(.secondary)
                 }
                 Section("О приложении") {
@@ -143,6 +145,106 @@ struct SettingsView: View {
     }
 }
 
+struct BackupDocument: FileDocument {
+    static var readableContentTypes: [UTType] { [.json] }
+    var data: Data
+    init(data: Data) { self.data = data }
+    init(configuration: ReadConfiguration) throws {
+        data = configuration.file.regularFileContents ?? Data()
+    }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: data)
+    }
+}
+
+/// Has its own exporter so it does not compete with the CSV exporter.
+@MainActor
+private struct BackupExportButton: View {
+    @EnvironmentObject private var store: DiaryStore
+    @State private var document: BackupDocument?
+    @State private var error: String?
+
+    var body: some View {
+        Button("Сохранить резервную копию (JSON)", systemImage: "externaldrive.badge.plus") {
+            do {
+                document = BackupDocument(data: try store.backupData())
+            } catch {
+                self.error = error.localizedDescription
+            }
+        }
+        .disabled(store.entries.isEmpty)
+        .fileExporter(isPresented: Binding(get: { document != nil }, set: { if !$0 { document = nil } }),
+                      document: document, contentType: .json,
+                      defaultFilename: "GlucoDiary-backup-\(Date.now.formatted(.iso8601.year().month().day().dateSeparator(.dash)))") { result in
+            if case .failure(let error) = result, (error as NSError).code != NSUserCancelledError {
+                self.error = error.localizedDescription
+            }
+        }
+        .alert("Не удалось сохранить копию",
+               isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(error ?? "") }
+    }
+}
+
+/// Picks a backup, validates it, shows what will change, and only then
+/// replaces the diary. Also offered on the "diary not loaded" screen.
+@MainActor
+struct RestoreBackupButton: View {
+    @EnvironmentObject private var store: DiaryStore
+    @State private var showImporter = false
+    @State private var pending: PendingRestore?
+    @State private var message: String?
+
+    struct PendingRestore: Identifiable {
+        let id = UUID()
+        let data: Data
+        let count: Int
+    }
+
+    var body: some View {
+        Button("Восстановить из резервной копии", systemImage: "arrow.counterclockwise") {
+            showImporter = true
+        }
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
+            switch result {
+            case .success(let url):
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                do {
+                    let data = try Data(contentsOf: url)
+                    let entries = try DiaryStore.decode(data)
+                    pending = PendingRestore(data: data, count: entries.count)
+                } catch {
+                    message = "Файл не является резервной копией дневника или повреждён. \(error.localizedDescription)"
+                }
+            case .failure(let error):
+                if (error as NSError).code != NSUserCancelledError {
+                    message = error.localizedDescription
+                }
+            }
+        }
+        .confirmationDialog("Заменить дневник резервной копией?",
+            isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
+            titleVisibility: .visible, presenting: pending) { restore in
+                Button("Заменить (\(restore.count) зап.)", role: .destructive) {
+                    do {
+                        try store.restore(from: restore.data)
+                        message = "Восстановлено записей: \(restore.count)."
+                    } catch {
+                        message = "Восстановление не выполнено, дневник не изменён. \(error.localizedDescription)"
+                    }
+                }
+            } message: { restore in
+                Text("В копии \(restore.count) зап. Текущий дневник будет заменён; перед заменой его файл копируется внутри приложения и не удаляется.")
+            }
+        .alert("Резервная копия",
+               isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(message ?? "") }
+    }
+}
+
 private struct ReminderScheduleLabel: View {
     let date: Date?
     var body: some View {
@@ -161,8 +263,8 @@ private struct ReminderScheduleLabel: View {
 
 private struct RangeEditor: View {
     @Environment(\.dismiss) private var dismiss
-    @AppStorage("rangeLow") private var savedLow = 3.9
-    @AppStorage("rangeHigh") private var savedHigh = 10.0
+    @AppStorage(RangeSettings.lowKey) private var savedLow = RangeSettings.defaultLow
+    @AppStorage(RangeSettings.highKey) private var savedHigh = RangeSettings.defaultHigh
     @State private var lowStep: Int
     @State private var highStep: Int
 

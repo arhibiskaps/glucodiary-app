@@ -1,4 +1,13 @@
 import SwiftUI
+import Combine
+
+/// Single source for the report range keys and defaults (used by @AppStorage).
+enum RangeSettings {
+    static let lowKey = "rangeLow"
+    static let highKey = "rangeHigh"
+    static let defaultLow = 3.9
+    static let defaultHigh = 10.0
+}
 
 enum Theme {
     static let blue = Color(red: 0.04, green: 0.40, blue: 0.76)
@@ -81,5 +90,38 @@ struct MetricValue: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Keeps a selected day on "today" when the calendar day changes while the
+/// app stays in memory (backgrounded overnight, or open past midnight).
+/// A past day the user chose on purpose is not changed.
+private struct FollowsToday: ViewModifier {
+    @Binding var date: Date
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var today = Date.now
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear(perform: rollOver)
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { rollOver() }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
+                .receive(on: DispatchQueue.main)) { _ in rollOver() }
+    }
+
+    private func rollOver() {
+        let now = Date.now
+        if let next = DiaryStats.followToday(selected: date, previousToday: today, now: now) {
+            date = next
+        }
+        today = now
+    }
+}
+
+extension View {
+    func followsToday(_ date: Binding<Date>) -> some View {
+        modifier(FollowsToday(date: date))
     }
 }

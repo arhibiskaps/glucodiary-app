@@ -16,6 +16,7 @@ struct EntryEditor: View {
     @State private var error: String?
     @State private var showDiscard = false
     @State private var showDelete = false
+    @State private var plausibilityWarning: String?
 
     init(existing: DiaryEntry? = nil, initialDate: Date) {
         self.existing = existing
@@ -73,7 +74,7 @@ struct EntryEditor: View {
                 if !insulin.isEmpty {
                     Section("Инсулин") {
                         Picker("Тип", selection: $kind) {
-                            ForEach(InsulinKind.allCases) { value in Text(value.rawValue).tag(value) }
+                            ForEach(InsulinKind.allCases) { value in Text(value.title).tag(value) }
                         }
                         Text("Укажите фактически введённую дозу. Приложение не рекомендует и не рассчитывает дозировки.")
                             .font(.footnote).foregroundStyle(.secondary)
@@ -82,7 +83,7 @@ struct EntryEditor: View {
                 Section("Подробности") {
                     DatePicker("Дата и время", selection: $date, in: ...Date.now)
                     Picker("Контекст", selection: $context) {
-                        ForEach(MealContext.allCases) { value in Text(value.rawValue).tag(value) }
+                        ForEach(MealContext.allCases) { value in Text(value.title).tag(value) }
                     }
                     TextField("Заметка: еда, активность, самочувствие",
                               text: $note, axis: .vertical)
@@ -134,6 +135,15 @@ struct EntryEditor: View {
                     } catch { self.error = error.localizedDescription }
                 }
             }
+            .confirmationDialog("Сохранить необычное значение?",
+                isPresented: Binding(get: { plausibilityWarning != nil },
+                                     set: { if !$0 { plausibilityWarning = nil } }),
+                titleVisibility: .visible, presenting: plausibilityWarning) { _ in
+                    Button("Сохранить как есть") { save(confirmed: true) }
+                    Button("Исправить", role: .cancel) {}
+                } message: { warning in
+                    Text(warning)
+                }
             .alert("Не удалось сохранить изменения",
                    isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
                 Button("OK", role: .cancel) {}
@@ -156,7 +166,9 @@ struct EntryEditor: View {
         .padding(.vertical, 6)
     }
 
-    private func save() {
+    /// Unusual values (likely typos such as 55 instead of 5,5) are allowed,
+    /// but only after an explicit confirmation.
+    private func save(confirmed: Bool = false) {
         guard validationError == nil else { return }
         let entry = DiaryEntry(
             id: existing?.id ?? UUID(), date: date,
@@ -166,6 +178,10 @@ struct EntryEditor: View {
             insulinKind: kind, context: context,
             note: note.trimmingCharacters(in: .whitespacesAndNewlines)
         )
+        if !confirmed, let warning = Plausibility.warning(for: entry) {
+            plausibilityWarning = warning
+            return
+        }
         do {
             try store.save(entry)
             dismiss()

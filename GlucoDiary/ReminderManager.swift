@@ -84,10 +84,9 @@ final class ReminderManager: ObservableObject {
     /// A single worker serializes updates. New edits change the revision, so
     /// an older async operation cannot remain the final scheduled reminder.
     private func reconcile() async {
-        let taskID = UIApplication.shared.beginBackgroundTask(withName: "Update diary reminder",
-                                                              expirationHandler: nil)
+        let backgroundTask = BackgroundTask(name: "Update diary reminder")
         defer {
-            if taskID != .invalid { UIApplication.shared.endBackgroundTask(taskID) }
+            backgroundTask.end()
             isReconciling = false
         }
 
@@ -146,6 +145,25 @@ final class ReminderManager: ObservableObject {
         content.userInfo = ["dueAt": due.timeIntervalSince1970]
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, delay), repeats: false)
         return UNNotificationRequest(identifier: ReminderPlan.identifier, content: content, trigger: trigger)
+    }
+}
+
+/// Ends the background task on completion or, if iOS runs out of time first,
+/// in the expiration handler, so the app is never killed for overrunning.
+@MainActor
+private final class BackgroundTask {
+    private var id: UIBackgroundTaskIdentifier = .invalid
+
+    init(name: String) {
+        id = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
+            MainActor.assumeIsolated { self?.end() }
+        }
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
     }
 }
 

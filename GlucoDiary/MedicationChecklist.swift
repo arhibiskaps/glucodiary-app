@@ -120,11 +120,7 @@ final class MedicationStore: ObservableObject {
         let data = try encoder.encode(MedicationArchive(version: 1, days: updated))
         try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(),
                                                 withIntermediateDirectories: true)
-        #if os(iOS)
-        try data.write(to: fileURL, options: [.atomic, .completeFileProtection])
-        #else
-        try data.write(to: fileURL, options: .atomic)
-        #endif
+        try data.write(to: fileURL, options: storageWriteOptions)
         days = updated
     }
 }

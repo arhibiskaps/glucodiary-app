@@ -1,19 +1,77 @@
 import Foundation
 
-enum InsulinKind: String, Codable, CaseIterable, Identifiable {
-    case rapid = "Быстрый / короткий"
-    case basal = "Базальный / длительный"
-    case other = "Другой"
+/// Persisted values are stable keys. Display text lives in `title`, so it can
+/// be reworded without breaking existing diary files.
+enum InsulinKind: String, CaseIterable, Identifiable {
+    case rapid
+    case basal
+    case other
     var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .rapid: "Быстрый / короткий"
+        case .basal: "Базальный / длительный"
+        case .other: "Другой"
+        }
+    }
+
+    /// Frozen: the exact strings written by versions up to 1.3. Never edit.
+    fileprivate static let legacyValues: [String: InsulinKind] = [
+        "Быстрый / короткий": .rapid,
+        "Базальный / длительный": .basal,
+        "Другой": .other
+    ]
 }
 
-enum MealContext: String, Codable, CaseIterable, Identifiable {
-    case unspecified = "Без отметки"
-    case fasting = "Натощак"
-    case beforeMeal = "До еды"
-    case afterMeal = "После еды"
-    case bedtime = "Перед сном"
+extension InsulinKind: Codable {
+    init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        guard let value = Self(rawValue: raw) ?? Self.legacyValues[raw] else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
+                                                    debugDescription: "Unknown insulin kind: \(raw)"))
+        }
+        self = value
+    }
+}
+
+enum MealContext: String, CaseIterable, Identifiable {
+    case unspecified
+    case fasting
+    case beforeMeal
+    case afterMeal
+    case bedtime
     var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .unspecified: "Без отметки"
+        case .fasting: "Натощак"
+        case .beforeMeal: "До еды"
+        case .afterMeal: "После еды"
+        case .bedtime: "Перед сном"
+        }
+    }
+
+    /// Frozen: the exact strings written by versions up to 1.3. Never edit.
+    fileprivate static let legacyValues: [String: MealContext] = [
+        "Без отметки": .unspecified,
+        "Натощак": .fasting,
+        "До еды": .beforeMeal,
+        "После еды": .afterMeal,
+        "Перед сном": .bedtime
+    ]
+}
+
+extension MealContext: Codable {
+    init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        guard let value = Self(rawValue: raw) ?? Self.legacyValues[raw] else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
+                                                    debugDescription: "Unknown meal context: \(raw)"))
+        }
+        self = value
+    }
 }
 
 struct DiaryEntry: Identifiable, Codable, Equatable {
@@ -62,6 +120,30 @@ enum NumberInput {
         guard let value else { return "" }
         return value.formatted(.number.locale(Locale(identifier: "ru_RU"))
             .grouping(.never).precision(.fractionLength(0...6)))
+    }
+}
+
+/// A typo check, not a medical judgement: values outside these bounds are
+/// still allowed, but the editor asks for confirmation before saving.
+enum Plausibility {
+    /// Home meters typically read about 0,6–33,3 mmol/L.
+    static let glucose = 1.0...35.0
+    static let maxBreadUnits = 30.0
+    static let maxInsulin = 100.0
+
+    static func warning(for entry: DiaryEntry) -> String? {
+        var unusual: [String] = []
+        if let glucose = entry.glucose, !Self.glucose.contains(glucose) {
+            unusual.append("глюкоза \(NumberInput.display(glucose)) ммоль/л")
+        }
+        if let breadUnits = entry.breadUnits, breadUnits > maxBreadUnits {
+            unusual.append("\(NumberInput.display(breadUnits)) ХЕ")
+        }
+        if let insulin = entry.insulin, insulin > maxInsulin {
+            unusual.append("инсулин \(NumberInput.display(insulin)) ед.")
+        }
+        guard !unusual.isEmpty else { return nil }
+        return "Необычное значение: \(unusual.joined(separator: ", ")). Проверьте, нет ли опечатки (например, 55 вместо 5,5)."
     }
 }
 
@@ -131,6 +213,16 @@ enum DiaryStats {
             cursor = previous
         }
         return count
+    }
+
+    /// When the calendar day has changed since `previousToday` and the user
+    /// was looking at that day, returns `now` so the view follows "today".
+    /// A deliberately chosen past day is left alone (returns nil).
+    static func followToday(selected: Date, previousToday: Date, now: Date,
+                            calendar: Calendar = .current) -> Date? {
+        guard !calendar.isDate(previousToday, inSameDayAs: now),
+              calendar.isDate(selected, inSameDayAs: previousToday) else { return nil }
+        return now
     }
 
     static func latestDate(_ entries: [DiaryEntry], now: Date = .now) -> Date? {
@@ -218,11 +310,13 @@ enum CSVExport {
         rows += entries.sorted { $0.date < $1.date }.map { entry in
             [
                 entry.id.uuidString, formatter.string(from: entry.date),
-                entry.glucose.map { String($0) } ?? "",
-                entry.breadUnits.map { String($0) } ?? "",
-                entry.insulin.map { String($0) } ?? "",
-                entry.insulin == nil ? "" : entry.insulinKind.rawValue,
-                entry.context.rawValue, entry.note
+                // Decimal comma, as Russian Excel expects with ";" separators;
+                // "5.5" would be auto-converted to a date (5 May).
+                NumberInput.editable(entry.glucose),
+                NumberInput.editable(entry.breadUnits),
+                NumberInput.editable(entry.insulin),
+                entry.insulin == nil ? "" : entry.insulinKind.title,
+                entry.context.title, entry.note
             ].map(cell).joined(separator: ";")
         }
         return "\u{FEFF}" + rows.joined(separator: "\r\n")

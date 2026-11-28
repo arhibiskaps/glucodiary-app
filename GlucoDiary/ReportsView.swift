@@ -14,8 +14,8 @@ private enum ReportKind: String, CaseIterable, Identifiable {
 @MainActor
 struct ReportsView: View {
     @EnvironmentObject private var store: DiaryStore
-    @AppStorage("rangeLow") private var low = 3.9
-    @AppStorage("rangeHigh") private var high = 10.0
+    @AppStorage(RangeSettings.lowKey) private var low = RangeSettings.defaultLow
+    @AppStorage(RangeSettings.highKey) private var high = RangeSettings.defaultHigh
     @State private var report: ReportKind = .daily
     @State private var date = Date.now
     @State private var days = 7
@@ -51,7 +51,7 @@ struct ReportsView: View {
                 DaySelector(date: $date)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
-                        if report != .daily {
+                        if report != .daily && report != .a1c {
                             Text(periodLabel).font(.subheadline).foregroundStyle(.secondary)
                         }
                         if report == .a1c {
@@ -95,6 +95,7 @@ struct ReportsView: View {
             }
             .navigationTitle("Отчёты")
             .navigationBarTitleDisplayMode(.inline)
+            .followsToday($date)
         }
     }
 

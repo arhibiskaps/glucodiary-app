@@ -361,4 +361,155 @@ final class GlucoDiaryTests: XCTestCase {
         XCTAssertThrowsError(try store.save(entry()))
         XCTAssertEqual(try Data(contentsOf: url), original)
     }
+
+    // MARK: - 1.4 fixes
+
+    private func tempFolder() -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    }
+
+    /// Exact shape of a file written by 1.3: version 1, Russian enum text.
+    private let legacyArchive = """
+    {
+      "entries" : [
+        {
+          "breadUnits" : 2,
+          "context" : "До еды",
+          "date" : 780000000,
+          "glucose" : 5.5,
+          "id" : "11111111-2222-3333-4444-555555555555",
+          "insulin" : 1.5,
+          "insulinKind" : "Базальный / длительный",
+          "note" : "старая запись"
+        }
+      ],
+      "version" : 1
+    }
+    """
+
+    @MainActor
+    func testLegacyArchiveLoadsAndIsRewrittenWithStableKeys() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent("diary.json")
+        try Data(legacyArchive.utf8).write(to: url)
+
+        let store = DiaryStore(fileURL: url)
+        XCTAssertNil(store.loadError)
+        let loaded = try XCTUnwrap(store.entries.first)
+        XCTAssertEqual(loaded.context, .beforeMeal)
+        XCTAssertEqual(loaded.insulinKind, .basal)
+        XCTAssertEqual(loaded.note, "старая запись")
+
+        try store.save(entry(glucose: 6))
+        let text = try String(contentsOf: url, encoding: .utf8)
+        XCTAssertTrue(text.contains("\"version\" : 2"))
+        XCTAssertTrue(text.contains("\"beforeMeal\""))
+        XCTAssertTrue(text.contains("\"basal\""))
+        XCTAssertFalse(text.contains("До еды"))
+        XCTAssertEqual(DiaryStore(fileURL: url).entries.count, 2)
+    }
+
+    func testDisplayTitlesAreNotPersisted() throws {
+        let data = try JSONEncoder().encode([MealContext.afterMeal])
+        XCTAssertEqual(String(decoding: data, as: UTF8.self), "[\"afterMeal\"]")
+        XCTAssertEqual(MealContext.afterMeal.title, "После еды")
+        XCTAssertThrowsError(try JSONDecoder().decode([InsulinKind].self, from: Data("[\"unknown\"]".utf8)))
+    }
+
+    @MainActor
+    func testNewerArchiveVersionIsRejectedAndNotOverwritten() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent("diary.json")
+        let original = Data(#"{"version": 3, "entries": [], "somethingNew": true}"#.utf8)
+        try original.write(to: url)
+        let store = DiaryStore(fileURL: url)
+        XCTAssertNotNil(store.loadError)
+        XCTAssertThrowsError(try DiaryStore.decode(original)) { error in
+            XCTAssertEqual(error as? StorageError, .unsupportedVersion)
+        }
+        XCTAssertThrowsError(try store.save(entry()))
+        XCTAssertEqual(try Data(contentsOf: url), original)
+    }
+
+    func testCSVUsesDecimalCommaForRussianExcel() {
+        let csv = CSVExport.make([entry(glucose: 5.5, carbs: 2.25, insulin: 10)])
+        XCTAssertTrue(csv.contains("\"5,5\";\"2,25\";\"10\""))
+        XCTAssertFalse(csv.contains("5.5"))
+        XCTAssertTrue(csv.contains("Быстрый / короткий"))
+        XCTAssertTrue(csv.contains("Без отметки"))
+    }
+
+    func testPlausibilityWarnsOnLikelyTyposOnly() {
+        XCTAssertNil(Plausibility.warning(for: entry(glucose: 5.5, carbs: 4, insulin: 8)))
+        XCTAssertNil(Plausibility.warning(for: entry(glucose: 33.3)))
+        XCTAssertNotNil(Plausibility.warning(for: entry(glucose: 55)))
+        XCTAssertNotNil(Plausibility.warning(for: entry(glucose: 0.55)))
+        XCTAssertNotNil(Plausibility.warning(for: entry(glucose: nil, carbs: 45)))
+        XCTAssertNotNil(Plausibility.warning(for: entry(glucose: nil, insulin: 150)))
+        XCTAssertNil(Plausibility.warning(for: entry(glucose: nil, carbs: 0)))
+    }
+
+    func testSelectedDayFollowsTodayAcrossMidnightOnly() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
+        func date(_ day: Int, _ hour: Int) throws -> Date {
+            try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour)))
+        }
+        let evening = try date(26, 22)
+        let morning = try date(27, 8)
+        // Was looking at "today" in the evening; reopened next morning.
+        XCTAssertEqual(DiaryStats.followToday(selected: evening, previousToday: evening,
+                                              now: morning, calendar: calendar), morning)
+        // A past day chosen on purpose is kept.
+        XCTAssertNil(DiaryStats.followToday(selected: try date(20, 12), previousToday: evening,
+                                            now: morning, calendar: calendar))
+        // Same day: nothing to do.
+        XCTAssertNil(DiaryStats.followToday(selected: evening, previousToday: evening,
+                                            now: try date(26, 23), calendar: calendar))
+    }
+
+    @MainActor
+    func testBackupRoundTrip() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let source = DiaryStore(fileURL: folder.appendingPathComponent("a.json"))
+        let records = [entry(glucose: 5.5, note: "a"), entry(glucose: nil, carbs: 3, date: .now.addingTimeInterval(-60))]
+        for record in records { try source.save(record) }
+        let backup = try source.backupData()
+
+        let target = DiaryStore(fileURL: folder.appendingPathComponent("b.json"))
+        try target.save(entry(glucose: 9))
+        let aside = try XCTUnwrap(try target.restore(from: backup))
+        XCTAssertEqual(target.entries, source.entries)
+        XCTAssertEqual(DiaryStore(fileURL: folder.appendingPathComponent("b.json")).entries, source.entries)
+        XCTAssertEqual(try DiaryStore.decode(Data(contentsOf: aside)).first?.glucose, 9)
+    }
+
+    @MainActor
+    func testRestoreRecoversCorruptDiaryAndKeepsOriginalCopy() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent("diary.json")
+        let corrupt = Data("invalid json".utf8)
+        try corrupt.write(to: url)
+        let store = DiaryStore(fileURL: url)
+        XCTAssertNotNil(store.loadError)
+        XCTAssertThrowsError(try store.backupData())
+
+        // An invalid backup changes nothing.
+        XCTAssertThrowsError(try store.restore(from: Data("{}".utf8)))
+        XCTAssertNotNil(store.loadError)
+        XCTAssertEqual(try Data(contentsOf: url), corrupt)
+
+        let backup = try DiaryStore.encode([entry(glucose: 6.1)])
+        let aside = try XCTUnwrap(try store.restore(from: backup))
+        XCTAssertNil(store.loadError)
+        XCTAssertEqual(store.entries.first?.glucose, 6.1)
+        XCTAssertEqual(try Data(contentsOf: aside), corrupt)
+    }
 }

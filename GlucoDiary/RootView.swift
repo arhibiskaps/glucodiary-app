@@ -11,8 +11,17 @@ struct RootView: View {
                 } description: {
                     Text(error + "\nДанные не будут перезаписаны.")
                 } actions: {
-                    Button("Повторить загрузку") { store.reload() }
-                        .buttonStyle(.borderedProminent)
+                    VStack(spacing: 12) {
+                        Button("Повторить загрузку") { store.reload() }
+                            .buttonStyle(.borderedProminent)
+                        if store.storageFileExists {
+                            // Lets the unreadable file be saved elsewhere for inspection.
+                            ShareLink(item: store.storageURL) {
+                                Label("Сохранить копию файла", systemImage: "square.and.arrow.up")
+                            }
+                        }
+                        RestoreBackupButton()
+                    }
                 }
             } else {
                 TabView {
@@ -31,8 +40,8 @@ struct RootView: View {
 @MainActor
 struct DiaryView: View {
     @EnvironmentObject private var store: DiaryStore
-    @AppStorage("rangeLow") private var low = 3.9
-    @AppStorage("rangeHigh") private var high = 10.0
+    @AppStorage(RangeSettings.lowKey) private var low = RangeSettings.defaultLow
+    @AppStorage(RangeSettings.highKey) private var high = RangeSettings.defaultHigh
     @State private var date = Date.now
     @State private var showNewEntry = false
     @State private var editing: DiaryEntry?
@@ -111,6 +120,7 @@ struct DiaryView: View {
                 .background(Theme.background)
             }
             .navigationTitle("Дневник")
+            .followsToday($date)
             .safeAreaInset(edge: .bottom) {
                 Button { showNewEntry = true } label: {
                     Label("Быстрая запись", systemImage: "plus")
@@ -156,10 +166,15 @@ private struct DiaryActivityPanel: View {
     var body: some View {
         // Recomputed from persisted timestamps, so backgrounding/relaunch does
         // not reset the counter. No background timer or notification permission.
-        TimelineView(.periodic(from: .now, by: 1)) { timeline in
-            let now = timeline.date
+        // The streak scans every entry, so it refreshes once a minute (and on
+        // any change to entries); only the elapsed-time text ticks every second.
+        TimelineView(.everyMinute) { _ in
+            let now = Date.now
             let streak = DiaryStats.streak(entries, now: now)
             let latest = DiaryStats.latestDate(entries, now: now)
+            let hasEntryToday = entries.contains {
+                $0.date <= now && Calendar.current.isDate($0.date, inSameDayAs: now)
+            }
             Panel {
                 HStack {
                     Label("Дней подряд: \(streak)", systemImage: "calendar.badge.checkmark")
@@ -169,9 +184,11 @@ private struct DiaryActivityPanel: View {
                 if let latest {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("С последней записи").font(.caption).foregroundStyle(.secondary)
-                        Text(DiaryStats.elapsed(since: latest, now: now))
-                            .font(.title2.weight(.semibold)).monospacedDigit()
-                            .contentTransition(.identity)
+                        TimelineView(.periodic(from: .now, by: 1)) { second in
+                            Text(DiaryStats.elapsed(since: latest, now: second.date))
+                                .font(.title2.weight(.semibold)).monospacedDigit()
+                                .contentTransition(.identity)
+                        }
                         Text(latest, format: .dateTime.day().month().hour().minute())
                             .font(.caption).foregroundStyle(.secondary)
                     }
@@ -179,8 +196,7 @@ private struct DiaryActivityPanel: View {
                     Text("Добавьте первую запись, чтобы начать отсчёт.")
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
-                if streak > 0,
-                   !entries.contains(where: { $0.date <= now && Calendar.current.isDate($0.date, inSameDayAs: now) }) {
+                if streak > 0, !hasEntryToday {
                     Text("Сегодня ещё нет записи. Серия сохранится, если добавить её до конца дня.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -206,7 +222,7 @@ private struct DiaryEntryRow: View {
                         .font(.headline).monospacedDigit()
                 }
                 Spacer()
-                Text(entry.context.rawValue).font(.caption).foregroundStyle(.secondary)
+                Text(entry.context.title).font(.caption).foregroundStyle(.secondary)
                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
             }
             ViewThatFits(in: .horizontal) {
@@ -221,7 +237,7 @@ private struct DiaryEntryRow: View {
                     .foregroundStyle(.primary)
             }
             if entry.insulin != nil {
-                Text(entry.insulinKind.rawValue).font(.caption).foregroundStyle(.secondary)
+                Text(entry.insulinKind.title).font(.caption).foregroundStyle(.secondary)
             }
             if !entry.note.isEmpty {
                 Text(entry.note).font(.subheadline).foregroundStyle(.secondary)
@@ -249,8 +265,8 @@ private struct DiaryEntryRow: View {
 @MainActor
 private struct EntryHistoryView: View {
     @EnvironmentObject private var store: DiaryStore
-    @AppStorage("rangeLow") private var low = 3.9
-    @AppStorage("rangeHigh") private var high = 10.0
+    @AppStorage(RangeSettings.lowKey) private var low = RangeSettings.defaultLow
+    @AppStorage(RangeSettings.highKey) private var high = RangeSettings.defaultHigh
     @State private var editing: DiaryEntry?
 
     private var groups: [Date: [DiaryEntry]] {
