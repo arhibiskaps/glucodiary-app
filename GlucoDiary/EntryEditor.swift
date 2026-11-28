@@ -17,6 +17,13 @@ struct EntryEditor: View {
     @State private var showDiscard = false
     @State private var showDelete = false
     @State private var plausibilityWarning: String?
+    @AppStorage(InsulinCalculator.Key.enabled) private var calculatorEnabled = true
+    @AppStorage(InsulinCalculator.Key.roundingStep) private var roundingStep = 0.0
+    @State private var coefficient: String
+    @State private var correction: String
+    @State private var correctionIsNegative: Bool
+    /// Set only by "Подставить"; saved with the entry as a record.
+    @State private var applied: InsulinCalculation?
 
     init(existing: DiaryEntry? = nil, initialDate: Date) {
         self.existing = existing
@@ -27,6 +34,27 @@ struct EntryEditor: View {
         _kind = State(initialValue: existing?.insulinKind ?? .rapid)
         _context = State(initialValue: existing?.context ?? .unspecified)
         _note = State(initialValue: existing?.note ?? "")
+        // A saved calculation keeps its own coefficient; only new calculations
+        // start from the current default in Settings.
+        let saved = existing?.calculation
+        let defaultCoefficient = UserDefaults.standard.double(forKey: InsulinCalculator.Key.defaultCoefficient)
+        _coefficient = State(initialValue: saved.map { NumberInput.editable($0.coefficient) }
+            ?? NumberInput.editable(defaultCoefficient > 0 ? defaultCoefficient : nil))
+        _correction = State(initialValue: NumberInput.editable(saved?.correction.map(abs)))
+        _correctionIsNegative = State(initialValue: (saved?.correction ?? 0) < 0)
+        _applied = State(initialValue: saved)
+    }
+
+    private var liveCalculation: Result<InsulinCalculation, CalculatorError>? {
+        InsulinCalculator.calculate(breadUnits: breadUnits, coefficient: coefficient,
+                                    correction: correction,
+                                    correctionIsNegative: correctionIsNegative,
+                                    roundingStep: roundingStep > 0 ? roundingStep : nil)
+    }
+
+    /// The calculation is kept only while there is a dose to explain.
+    private var savedCalculation: InsulinCalculation? {
+        NumberInput.parse(insulin) == nil ? nil : applied
     }
 
     private var hasChanges: Bool {
@@ -36,6 +64,7 @@ struct EntryEditor: View {
         || note != (existing?.note ?? "")
         || context != (existing?.context ?? .unspecified)
         || kind != (existing?.insulinKind ?? .rapid)
+        || savedCalculation != existing?.calculation
         || (existing.map { date != $0.date } ?? false)
     }
 
@@ -71,12 +100,19 @@ struct EntryEditor: View {
                 } header: { Text("Показатели") } footer: {
                     Text("Можно заполнить одно, два или три поля. Пустое поле означает «не указано», а не ноль. Допустимы запятая и точка, до 6 знаков после разделителя.")
                 }
+                if calculatorEnabled, let liveCalculation {
+                    calculatorSection(liveCalculation)
+                }
                 if !insulin.isEmpty {
                     Section("Инсулин") {
                         Picker("Тип", selection: $kind) {
                             ForEach(InsulinKind.allCases) { value in Text(value.title).tag(value) }
                         }
-                        Text("Укажите фактически введённую дозу. Приложение не рекомендует и не рассчитывает дозировки.")
+                        if let savedCalculation {
+                            LabeledContent("Расчёт", value: savedCalculation.formula)
+                                .font(.footnote)
+                        }
+                        Text("Укажите фактически введённую дозу. Приложение не рекомендует дозы: калькулятор только применяет ваш коэффициент и вашу коррекцию.")
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
@@ -151,6 +187,56 @@ struct EntryEditor: View {
         }
     }
 
+    /// dose = ХЕ × coefficient ± correction. Nothing reaches "Инсулин введён"
+    /// until "Подставить" is pressed, and nothing is stored until "Сохранить".
+    @ViewBuilder
+    private func calculatorSection(_ live: Result<InsulinCalculation, CalculatorError>) -> some View {
+        Section {
+            LabeledContent("Базовая доза") {
+                Text("\(NumberInput.display(NumberInput.parse(breadUnits))) ед. (= ХЕ)")
+            }
+            numericField("Коэффициент (необязательно)", unit: "×", placeholder: "1",
+                         value: $coefficient, identifier: "calc.coefficient")
+            VStack(alignment: .leading, spacing: 8) {
+                Picker("Коррекция", selection: $correctionIsNegative) {
+                    Text("+ добавить").tag(false)
+                    Text("− убавить").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("calc.correctionSign")
+                numericField("Коррекция (необязательно)", unit: "ед.", placeholder: "0",
+                             value: $correction, identifier: "calc.correction")
+            }
+            switch live {
+            case .failure(let error):
+                Text(error.message).font(.footnote).foregroundStyle(.red)
+            case .success(let calculation):
+                Text(calculation.formula)
+                    .font(.title3.weight(.semibold)).monospacedDigit()
+                    .accessibilityIdentifier("calc.formula")
+                if calculation.isClampedToZero {
+                    Label("Коррекция больше базовой дозы. Доза не может быть меньше 0, показан 0.",
+                          systemImage: "exclamationmark.triangle")
+                        .font(.footnote).foregroundStyle(.orange)
+                }
+                if let applied, applied != calculation {
+                    Text("Подставлен прежний расчёт (\(applied.formula)). После изменения нажмите «Подставить» ещё раз или исправьте дозу вручную.")
+                        .font(.footnote).foregroundStyle(.orange)
+                }
+                Button {
+                    insulin = NumberInput.editable(calculation.result)
+                    applied = calculation
+                } label: {
+                    Label("Подставить \(NumberInput.display(calculation.result)) ед.",
+                          systemImage: "arrow.up.doc")
+                }
+                .accessibilityIdentifier("calc.apply")
+            }
+        } header: { Text("Расчёт инсулина") } footer: {
+            Text("ХЕ × коэффициент ± коррекция. Коэффициент и коррекцию задаёте вы; приложение их не подбирает и не рассчитывает по глюкозе. Доза попадает в запись только после «Подставить» и «Сохранить». Перед введением проверьте дозу сами.")
+        }
+    }
+
     private func numericField(_ title: String, unit: String, placeholder: String,
                               value: Binding<String>, identifier: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -176,7 +262,8 @@ struct EntryEditor: View {
             breadUnits: NumberInput.parse(breadUnits),
             insulin: NumberInput.parse(insulin),
             insulinKind: kind, context: context,
-            note: note.trimmingCharacters(in: .whitespacesAndNewlines)
+            note: note.trimmingCharacters(in: .whitespacesAndNewlines),
+            calculation: savedCalculation
         )
         if !confirmed, let warning = Plausibility.warning(for: entry) {
             plausibilityWarning = warning

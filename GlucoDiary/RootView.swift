@@ -238,6 +238,9 @@ private struct DiaryEntryRow: View {
             }
             if entry.insulin != nil {
                 Text(entry.insulinKind.title).font(.caption).foregroundStyle(.secondary)
+                if let calculation = entry.calculation {
+                    Text("Расчёт: \(calculation.formula)").font(.caption).foregroundStyle(.secondary)
+                }
             }
             if !entry.note.isEmpty {
                 Text(entry.note).font(.subheadline).foregroundStyle(.secondary)

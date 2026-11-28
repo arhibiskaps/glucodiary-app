@@ -83,16 +83,129 @@ struct DiaryEntry: Identifiable, Codable, Equatable {
     var insulinKind: InsulinKind
     var context: MealContext
     var note: String
+    /// How the insulin dose was calculated, if the calculator was used.
+    /// Optional and omitted from the file when nil, so entries written
+    /// without it (all entries up to 1.3) stay byte-for-byte compatible.
+    var calculation: InsulinCalculation? = nil
 
     var isValid: Bool {
         let values = [glucose, breadUnits, insulin].compactMap { $0 }
         guard date.timeIntervalSince1970.isFinite,
               !values.isEmpty,
-              values.allSatisfy({ $0.isFinite && $0 >= 0 && $0 <= NumberInput.maximum }) else {
+              values.allSatisfy({ $0.isFinite && $0 >= 0 && $0 <= NumberInput.maximum }),
+              calculation?.isValid ?? true else {
             return false
         }
         return glucose.map { $0 > 0 } ?? true
     }
+}
+
+/// What the calculator showed when "Подставить" was pressed: the user's own
+/// inputs and the result. A record, never re-evaluated: changing the default
+/// coefficient or rounding later does not touch saved entries.
+///
+/// dose = ХЕ × coefficient ± correction. The coefficient and the correction
+/// are always typed by the user; nothing here is derived from glucose values.
+struct InsulinCalculation: Codable, Equatable {
+    var breadUnits: Double
+    /// nil: not used (same as × 1).
+    var coefficient: Double?
+    /// Units to add (positive) or take away (negative); nil: none.
+    var correction: Double?
+    /// Pen step the result was rounded to; nil: not rounded.
+    var roundingStep: Double?
+    var result: Double
+
+    /// Before clamping at zero and rounding.
+    var exact: Double {
+        InsulinCalculator.hundredths(breadUnits * (coefficient ?? 1) + (correction ?? 0))
+    }
+
+    /// The correction took more away than the base dose.
+    var isClampedToZero: Bool { exact < 0 }
+
+    var isValid: Bool {
+        let limit = NumberInput.maximum
+        guard [breadUnits, result].allSatisfy({ $0.isFinite && $0 >= 0 && $0 <= limit }) else { return false }
+        if let coefficient, !(coefficient.isFinite && coefficient > 0 && coefficient <= limit) { return false }
+        if let correction, !(correction.isFinite && abs(correction) <= limit) { return false }
+        if let roundingStep, !(roundingStep.isFinite && roundingStep > 0 && roundingStep <= limit) { return false }
+        return true
+    }
+
+    /// e.g. "4 ХЕ × 1,5 + 1 = 7 ед." or "4 ХЕ × 1,3 = 5,2 → 5 ед."
+    var formula: String {
+        var text = "\(NumberInput.display(breadUnits)) ХЕ"
+        if let coefficient { text += " × \(NumberInput.display(coefficient))" }
+        if let correction, correction != 0 {
+            text += (correction > 0 ? " + " : " − ") + NumberInput.display(abs(correction))
+        }
+        text += " = " + (exact < 0 ? "−" : "") + NumberInput.display(abs(exact))
+        if result != exact { text += " → \(NumberInput.display(result))" }
+        return text + " ед."
+    }
+}
+
+enum InsulinCalculator {
+    /// Technical bound against typos (e.g. 15 instead of 1,5), not a medical limit.
+    static let maxCoefficient = 10.0
+    static let roundingSteps = [0.5, 1.0]
+
+    enum Key {
+        static let enabled = "insulinCalculatorEnabled"
+        /// 0 means "no default coefficient".
+        static let defaultCoefficient = "insulinCoefficient"
+        /// 0 means "do not round".
+        static let roundingStep = "insulinRoundingStep"
+    }
+
+    static func hundredths(_ value: Double) -> Double { (value * 100).rounded() / 100 }
+
+    static func calculate(breadUnits: Double, coefficient: Double?, correction: Double?,
+                          roundingStep: Double?) -> InsulinCalculation {
+        let correction = correction == 0 ? nil : correction
+        var calculation = InsulinCalculation(breadUnits: breadUnits, coefficient: coefficient,
+                                             correction: correction, roundingStep: roundingStep,
+                                             result: 0)
+        var result = max(0, calculation.exact)
+        if let roundingStep {
+            result = hundredths((result / roundingStep).rounded(.toNearestOrAwayFromZero) * roundingStep)
+        }
+        calculation.result = result
+        return calculation
+    }
+
+    /// Parses the editor fields. nil while ХЕ is empty or not a number
+    /// (the calculator is hidden then); otherwise a result or an error text.
+    static func calculate(breadUnits: String, coefficient: String, correction: String,
+                          correctionIsNegative: Bool,
+                          roundingStep: Double?) -> Result<InsulinCalculation, CalculatorError>? {
+        guard let base = NumberInput.parse(breadUnits), base <= NumberInput.maximum else { return nil }
+        var factor: Double?
+        if !coefficient.trimmingCharacters(in: .whitespaces).isEmpty {
+            guard let value = NumberInput.parse(coefficient), value > 0 else {
+                return .failure(CalculatorError("Коэффициент: введите число больше нуля, например 1,5, или оставьте поле пустым."))
+            }
+            guard value <= maxCoefficient else {
+                return .failure(CalculatorError("Коэффициент больше \(NumberInput.display(maxCoefficient)). Проверьте, нет ли опечатки (например, 15 вместо 1,5)."))
+            }
+            factor = value
+        }
+        var signed: Double?
+        if !correction.trimmingCharacters(in: .whitespaces).isEmpty {
+            guard let value = NumberInput.parse(correction), value <= NumberInput.maximum else {
+                return .failure(CalculatorError("Коррекция: введите число единиц, например 1 или 0,5, или оставьте поле пустым."))
+            }
+            signed = correctionIsNegative ? -value : value
+        }
+        return .success(calculate(breadUnits: base, coefficient: factor, correction: signed,
+                                  roundingStep: roundingStep))
+    }
+}
+
+struct CalculatorError: Error, Equatable {
+    let message: String
+    init(_ message: String) { self.message = message }
 }
 
 enum NumberInput {
@@ -306,7 +419,7 @@ enum CSVExport {
 
     static func make(_ entries: [DiaryEntry]) -> String {
         let formatter = ISO8601DateFormatter()
-        var rows = ["ID;Дата UTC (ISO 8601);Глюкоза (ммоль/л);ХЕ;Инсулин (ед.);Тип инсулина;Контекст;Заметка"]
+        var rows = ["ID;Дата UTC (ISO 8601);Глюкоза (ммоль/л);ХЕ;Инсулин (ед.);Тип инсулина;Контекст;Заметка;Расчёт инсулина"]
         rows += entries.sorted { $0.date < $1.date }.map { entry in
             [
                 entry.id.uuidString, formatter.string(from: entry.date),
@@ -316,7 +429,8 @@ enum CSVExport {
                 NumberInput.editable(entry.breadUnits),
                 NumberInput.editable(entry.insulin),
                 entry.insulin == nil ? "" : entry.insulinKind.title,
-                entry.context.title, entry.note
+                entry.context.title, entry.note,
+                entry.calculation?.formula ?? ""
             ].map(cell).joined(separator: ";")
         }
         return "\u{FEFF}" + rows.joined(separator: "\r\n")

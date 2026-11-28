@@ -512,4 +512,127 @@ final class GlucoDiaryTests: XCTestCase {
         XCTAssertEqual(store.entries.first?.glucose, 6.1)
         XCTAssertEqual(try Data(contentsOf: aside), corrupt)
     }
+
+    // MARK: Insulin calculator
+
+    func testCalculatorFormulaMatchesUserExamples() throws {
+        // 4 ХЕ, no coefficient, no correction: base dose only.
+        let base = InsulinCalculator.calculate(breadUnits: 4, coefficient: nil, correction: nil, roundingStep: nil)
+        XCTAssertEqual(base.result, 4)
+        XCTAssertEqual(base.formula, "4 ХЕ = 4 ед.")
+
+        let withCoefficient = InsulinCalculator.calculate(breadUnits: 4, coefficient: 1.5, correction: nil, roundingStep: nil)
+        XCTAssertEqual(withCoefficient.result, 6)
+
+        let full = InsulinCalculator.calculate(breadUnits: 4, coefficient: 1.5, correction: 1, roundingStep: nil)
+        XCTAssertEqual(full.result, 7)
+        XCTAssertEqual(full.formula, "4 ХЕ × 1,5 + 1 = 7 ед.")
+
+        let less = InsulinCalculator.calculate(breadUnits: 4, coefficient: 1.5, correction: -1, roundingStep: nil)
+        XCTAssertEqual(less.result, 5)
+        XCTAssertEqual(less.formula, "4 ХЕ × 1,5 − 1 = 5 ед.")
+
+        // Correction only, no food.
+        XCTAssertEqual(InsulinCalculator.calculate(breadUnits: 0, coefficient: 1.5, correction: 2,
+                                                   roundingStep: nil).result, 2)
+        // Floating-point noise is not shown: 3 × 1,1 = 3,3, not 3,3000000000000003.
+        XCTAssertEqual(InsulinCalculator.calculate(breadUnits: 3, coefficient: 1.1, correction: nil,
+                                                   roundingStep: nil).result, 3.3)
+    }
+
+    func testCalculatorNeverGoesBelowZeroAndRoundsOnlyWhenAsked() {
+        let clamped = InsulinCalculator.calculate(breadUnits: 1, coefficient: nil, correction: -3, roundingStep: nil)
+        XCTAssertEqual(clamped.result, 0)
+        XCTAssertTrue(clamped.isClampedToZero)
+        XCTAssertEqual(clamped.formula, "1 ХЕ − 3 = −2 → 0 ед.")
+
+        let unrounded = InsulinCalculator.calculate(breadUnits: 4, coefficient: 1.3, correction: nil, roundingStep: nil)
+        XCTAssertEqual(unrounded.result, 5.2)
+        XCTAssertFalse(unrounded.isClampedToZero)
+
+        let wholeUnits = InsulinCalculator.calculate(breadUnits: 4, coefficient: 1.3, correction: nil, roundingStep: 1)
+        XCTAssertEqual(wholeUnits.result, 5)
+        XCTAssertEqual(wholeUnits.formula, "4 ХЕ × 1,3 = 5,2 → 5 ед.")
+        XCTAssertEqual(InsulinCalculator.calculate(breadUnits: 3, coefficient: 1.25, correction: nil,
+                                                   roundingStep: 0.5).result, 4)   // 3,75 → 4
+        XCTAssertEqual(InsulinCalculator.calculate(breadUnits: 3, coefficient: 1.15, correction: nil,
+                                                   roundingStep: 0.5).result, 3.5) // 3,45 → 3,5
+    }
+
+    func testCalculatorFieldParsing() throws {
+        func run(_ xe: String, _ coefficient: String = "", _ correction: String = "",
+                 negative: Bool = false) -> Result<InsulinCalculation, CalculatorError>? {
+            InsulinCalculator.calculate(breadUnits: xe, coefficient: coefficient, correction: correction,
+                                        correctionIsNegative: negative, roundingStep: nil)
+        }
+        // Hidden while ХЕ is empty or not a number.
+        XCTAssertNil(run(""))
+        XCTAssertNil(run("4,"))
+        // Both optional fields may stay empty.
+        XCTAssertEqual(try run("4")?.get().result, 4)
+        XCTAssertEqual(try run("4", "1,5", "1")?.get().result, 7)
+        XCTAssertEqual(try run("4", "1.5", "1", negative: true)?.get().result, 5)
+        // "0" correction is the same as none.
+        XCTAssertNil(try run("4", "", "0")?.get().correction)
+        for bad in ["0", "abc", "-1", "15"] {
+            guard case .failure = run("4", bad) else { return XCTFail("coefficient \(bad)") }
+        }
+        guard case .failure = run("4", "", "-1") else { return XCTFail("correction sign is a switch") }
+    }
+
+    func testOldEntriesHaveNoCalculationAndStayUnchangedOnDisk() throws {
+        // An entry without a calculation is written exactly as before: no new key.
+        let plain = entry(glucose: 6, carbs: 4, insulin: 4)
+        let json = String(decoding: try DiaryStore.encode([plain]), as: UTF8.self)
+        XCTAssertFalse(json.contains("calculation"))
+
+        let version1 = """
+        {"version":1,"entries":[{"id":"\(UUID().uuidString)","date":700000000,"glucose":5.5,"breadUnits":4,\
+        "insulin":4,"insulinKind":"Быстрый / короткий","context":"До еды","note":""}]}
+        """
+        let loaded = try DiaryStore.decode(Data(version1.utf8))
+        XCTAssertNil(loaded.first?.calculation)
+        XCTAssertEqual(loaded.first?.insulin, 4)
+    }
+
+    @MainActor
+    func testCalculationIsStoredAsRecordAndNotRecalculated() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("diary.json")
+        let store = DiaryStore(fileURL: url)
+
+        // Calculated 7, actually injected 6,5 (edited by hand after "Подставить").
+        let calculation = InsulinCalculator.calculate(breadUnits: 4, coefficient: 1.5, correction: 1, roundingStep: nil)
+        var record = entry(glucose: 8, carbs: 4, insulin: 6.5)
+        record.calculation = calculation
+        try store.save(record)
+
+        // A later change of the default coefficient must not touch it.
+        let defaults = UserDefaults.standard
+        let previous = defaults.object(forKey: InsulinCalculator.Key.defaultCoefficient)
+        defer { defaults.set(previous, forKey: InsulinCalculator.Key.defaultCoefficient) }
+        defaults.set(2.0, forKey: InsulinCalculator.Key.defaultCoefficient)
+
+        let reloaded = DiaryStore(fileURL: url)
+        let saved = try XCTUnwrap(reloaded.entries.first)
+        XCTAssertEqual(saved.insulin, 6.5)
+        XCTAssertEqual(saved.calculation, calculation)
+        XCTAssertEqual(saved.calculation?.coefficient, 1.5)
+        XCTAssertEqual(saved.calculation?.result, 7)
+
+        // A damaged calculation is rejected like any other invalid value.
+        var broken = record
+        broken.calculation?.coefficient = 0
+        XCTAssertFalse(broken.isValid)
+        XCTAssertThrowsError(try store.save(broken))
+    }
+
+    func testCSVIncludesCalculation() {
+        var record = entry(glucose: 8, carbs: 4, insulin: 7)
+        record.calculation = InsulinCalculator.calculate(breadUnits: 4, coefficient: 1.5, correction: 1, roundingStep: nil)
+        let csv = CSVExport.make([record, entry(glucose: 5)])
+        XCTAssertTrue(csv.contains(";Расчёт инсулина"))
+        XCTAssertTrue(csv.contains("\"4 ХЕ × 1,5 + 1 = 7 ед.\""))
+    }
 }

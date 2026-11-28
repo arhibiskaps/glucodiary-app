@@ -22,6 +22,10 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @AppStorage(RangeSettings.lowKey) private var low = RangeSettings.defaultLow
     @AppStorage(RangeSettings.highKey) private var high = RangeSettings.defaultHigh
+    @AppStorage(InsulinCalculator.Key.enabled) private var calculatorEnabled = true
+    @AppStorage(InsulinCalculator.Key.defaultCoefficient) private var defaultCoefficient = 0.0
+    @AppStorage(InsulinCalculator.Key.roundingStep) private var roundingStep = 0.0
+    @State private var editCoefficient = false
     @State private var editRange = false
     @State private var confirmExport = false
     @State private var showExporter = false
@@ -59,6 +63,27 @@ struct SettingsView: View {
                     }
                 } header: { Text("Отображение отчётов") } footer: {
                     Text("Начальные границы 3,9–10,0 взяты из ваших референсов и не являются персональным назначением. Установите границы, согласованные с врачом. Изменение пересчитает все отчёты, но не изменит записи.")
+                }
+                Section {
+                    Toggle("Калькулятор в записи", isOn: $calculatorEnabled)
+                        .accessibilityIdentifier("settings.calculator")
+                    if calculatorEnabled {
+                        Button {
+                            editCoefficient = true
+                        } label: {
+                            LabeledContent("Коэффициент по умолчанию",
+                                           value: defaultCoefficient > 0
+                                               ? "× \(NumberInput.display(defaultCoefficient))" : "не задан")
+                        }
+                        Picker("Округление дозы", selection: $roundingStep) {
+                            Text("Нет").tag(0.0)
+                            ForEach(InsulinCalculator.roundingSteps, id: \.self) { step in
+                                Text("до \(NumberInput.display(step)) ед.").tag(step)
+                            }
+                        }
+                    }
+                } header: { Text("Расчёт инсулина") } footer: {
+                    Text("Доза = ХЕ × коэффициент ± коррекция. Коэффициент назначает врач; приложение его не подбирает. Он подставляется в новые записи и меняется в каждой записи отдельно; изменение здесь не пересчитывает сохранённые записи. Коррекцию вы вводите сами, она никогда не рассчитывается по глюкозе. Округление — до ближайшего шага вашей шприц-ручки.")
                 }
                 Section {
                     Toggle("Напоминать через 3 часа", isOn: Binding(
@@ -111,13 +136,14 @@ struct SettingsView: View {
                 }
                 Section("О приложении") {
                     LabeledContent("GlucoDiary", value: "1.3")
-                    Text("Личный дневник ручных записей, не медицинское изделие. Нет расчёта доз, тревог об опасной глюкозе, фонового мониторинга и экстренных уведомлений.")
+                    Text("Личный дневник ручных записей, не медицинское изделие. Калькулятор инсулина только применяет ваш коэффициент и вашу коррекцию; рекомендаций по дозам нет. Нет тревог об опасной глюкозе, фонового мониторинга и экстренных уведомлений.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Настройки")
             .onAppear { reminders.refresh() }
             .sheet(isPresented: $editRange) { RangeEditor(low: low, high: high) }
+            .sheet(isPresented: $editCoefficient) { CoefficientEditor(value: defaultCoefficient) }
             .confirmationDialog("Экспорт медицинских данных",
                                 isPresented: $confirmExport, titleVisibility: .visible) {
                 Button("Выбрать место сохранения") {
@@ -256,6 +282,64 @@ private struct ReminderScheduleLabel: View {
             } else {
                 Text("Следующее напоминание будет назначено после новой записи.")
                     .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+private struct CoefficientEditor: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(InsulinCalculator.Key.defaultCoefficient) private var saved = 0.0
+    @State private var text: String
+
+    init(value: Double) {
+        _text = State(initialValue: NumberInput.editable(value > 0 ? value : nil))
+    }
+
+    private var parsed: Double? {
+        guard let value = NumberInput.parse(text), value > 0,
+              value <= InsulinCalculator.maxCoefficient else { return nil }
+        return value
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    HStack {
+                        Text("×").font(.title).foregroundStyle(.secondary)
+                        NativeDecimalField(text: $text, placeholder: "1,5",
+                                           label: "Коэффициент по умолчанию",
+                                           identifier: "settings.coefficient")
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                    }
+                } header: { Text("Коэффициент по умолчанию") } footer: {
+                    Text("Сколько единиц инсулина на 1 ХЕ, например 1,5: 4 ХЕ × 1,5 = 6 ед. Используйте значение, назначенное врачом. Допустимо больше 0 и не больше \(NumberInput.display(InsulinCalculator.maxCoefficient)).")
+                }
+                if !text.isEmpty, parsed == nil {
+                    Text("Введите число больше 0 и не больше \(NumberInput.display(InsulinCalculator.maxCoefficient)), например 1,5.")
+                        .font(.footnote).foregroundStyle(.red)
+                }
+                Section {
+                    Button("Не использовать коэффициент", role: .destructive) {
+                        saved = 0
+                        dismiss()
+                    }
+                }
+            }
+            .navigationTitle("Коэффициент")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Отмена") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Сохранить") {
+                        guard let parsed else { return }
+                        saved = parsed
+                        dismiss()
+                    }.disabled(parsed == nil)
+                }
             }
         }
     }
