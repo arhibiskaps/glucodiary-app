@@ -36,6 +36,7 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 SensorSettingsSection()
+                SensorAlarmSection()
                 Section {
                     HStack {
                         Text("Единицы глюкозы")
@@ -137,9 +138,8 @@ struct SettingsView: View {
                 }
                 Section("О приложении") {
                     LabeledContent("GlucoDiary", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0")
-                    Text("Личный дневник ручных записей, не медицинское изделие. Калькулятор инсулина только применяет ваш коэффициент и вашу коррекцию; рекомендаций по дозам нет. Показания сенсора не проверены и не являются основанием для лечения без глюкометра. Тревог об опасной глюкозе и экстренных уведомлений пока нет.")
+                    Text("Личный дневник ручных записей, не медицинское изделие. Калькулятор инсулина только применяет ваш коэффициент и вашу коррекцию; рекомендаций по дозам нет. Показания сенсора не проверены и не являются основанием для лечения без глюкометра. Тревоги сенсора — обычные локальные уведомления, не медицинская система оповещения.")
                     Text("Свободная программа под лицензией GNU GPL версии 3. Чтение FreeStyle Libre 2 основано на коде xDrip4iOS (github.com/JohanDegraeve/xdripswift), GPL-3.0.")
-                        .font(.footnote).foregroundStyle(.secondary)
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }

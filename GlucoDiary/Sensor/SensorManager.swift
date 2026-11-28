@@ -13,7 +13,7 @@ final class SensorManager: ObservableObject {
     @Published private(set) var info: SensorInfo?
     let store: SensorReadingStore
     let source: GlucoseSource
-    /// Called with every batch of newly stored readings (used by alarms later).
+    /// Called with every batch of newly stored readings (SensorAlarmManager).
     var onNewReadings: (([SensorReading]) -> Void)?
     private var cancellables: Set<AnyCancellable> = []
 
@@ -57,6 +57,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             // Unit tests run inside the app; they must not touch Bluetooth.
             if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
                 SensorManager.shared.start()
+                SensorAlarmManager.shared.start()
             }
         }
         return true

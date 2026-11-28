@@ -191,3 +191,87 @@ struct SensorSettingsSection: View {
         return false
     }
 }
+
+/// "Тревоги сенсора" section in Settings. Everything is off by default.
+@MainActor
+struct SensorAlarmSection: View {
+    private typealias Key = SensorAlarmSettings.Key
+    @EnvironmentObject private var alarms: SensorAlarmManager
+    @Environment(\.openURL) private var openURL
+    @AppStorage(Key.lowEnabled) private var lowEnabled = false
+    @AppStorage(Key.lowMmol) private var lowMmol = SensorAlarmSettings.defaultLow
+    @AppStorage(Key.highEnabled) private var highEnabled = false
+    @AppStorage(Key.highMmol) private var highMmol = SensorAlarmSettings.defaultHigh
+    @AppStorage(Key.signalLossEnabled) private var signalLossEnabled = false
+    @AppStorage(Key.signalLossMinutes) private var signalLossMinutes = SensorAlarmSettings.defaultSignalLossMinutes
+    @AppStorage(Key.repeatMinutes) private var repeatMinutes = SensorAlarmSettings.defaultRepeatMinutes
+
+    private var signature: String {
+        "\(lowEnabled)\(lowMmol)\(highEnabled)\(highMmol)\(signalLossEnabled)\(signalLossMinutes)\(repeatMinutes)"
+    }
+
+    /// Stepper on tenths, without floating-point drift (3,9 + 0,1 = 4,0).
+    private func tenths(_ value: Binding<Double>) -> Binding<Double> {
+        Binding(get: { value.wrappedValue }, set: { value.wrappedValue = ($0 * 10).rounded() / 10 })
+    }
+
+    var body: some View {
+        Section {
+            Toggle("Низкая глюкоза", isOn: $lowEnabled)
+                .accessibilityIdentifier("alarm.low")
+            if lowEnabled {
+                Stepper(value: tenths($lowMmol), in: SensorAlarmSettings.lowRange, step: 0.1) {
+                    LabeledContent("Порог: не выше", value: "\(NumberInput.display(lowMmol, digits: 1)) ммоль/л")
+                }
+            }
+            Toggle("Высокая глюкоза", isOn: $highEnabled)
+                .accessibilityIdentifier("alarm.high")
+            if highEnabled {
+                Stepper(value: tenths($highMmol), in: SensorAlarmSettings.highRange, step: 0.1) {
+                    LabeledContent("Порог: не ниже", value: "\(NumberInput.display(highMmol, digits: 1)) ммоль/л")
+                }
+            }
+            if lowEnabled || highEnabled {
+                Picker("Повтор", selection: $repeatMinutes) {
+                    ForEach(SensorAlarmSettings.repeatChoices, id: \.self) { minutes in
+                        Text(minutes == 0 ? "Не повторять" : "Каждые \(minutes) мин").tag(minutes)
+                    }
+                }
+            }
+            Toggle("Потеря сигнала", isOn: $signalLossEnabled)
+                .accessibilityIdentifier("alarm.signalLoss")
+            if signalLossEnabled {
+                Picker("Нет показаний дольше", selection: $signalLossMinutes) {
+                    ForEach(SensorAlarmSettings.signalLossChoices, id: \.self) { Text("\($0) мин").tag($0) }
+                }
+                if let due = alarms.signalLossDue {
+                    Text("Сработает в \(due.formatted(date: .omitted, time: .shortened)), если до этого не придёт новое показание.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            if lowEnabled || highEnabled || signalLossEnabled {
+                if alarms.authorization == .denied {
+                    Label("Уведомления запрещены в настройках iOS — тревоги не будут показаны.",
+                          systemImage: "bell.slash.fill")
+                        .font(.subheadline).foregroundStyle(.red)
+                    Button("Открыть настройки iOS") {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    }
+                }
+            }
+            if let error = alarms.error {
+                Text(error).font(.footnote).foregroundStyle(.red)
+            }
+        } header: { Text("Тревоги сенсора") } footer: {
+            Text("""
+            Тревоги сравнивают непроверенные значения сенсора с вашими порогами. Это не рекомендации по лечению: проверьте глюкометром.
+
+            Это обычные локальные уведомления. В беззвучном режиме звука нет. В режиме «Фокус» они пройдут, если для GlucoDiary разрешены срочные уведомления. Критические оповещения (звук даже в беззвучном режиме) требуют отдельного разрешения Apple и не реализованы.
+
+            Низкая и высокая глюкоза проверяются только по свежим показаниям, пока iPhone получает их по Bluetooth. Если приложение закрыто смахиванием, iPhone далеко или выключен Bluetooth, придёт только тревога потери сигнала. Тревоги приложения Abbott с подключённым к GlucoDiary сенсором не работают.
+            """)
+        }
+        .onAppear { alarms.refreshAuthorization() }
+        .onChange(of: signature) { _, _ in alarms.settingsChanged() }
+    }
+}

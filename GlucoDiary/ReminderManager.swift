@@ -172,7 +172,8 @@ private final class ReminderPresentationDelegate: NSObject, UNUserNotificationCe
                                 willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler:
                                 @escaping (UNNotificationPresentationOptions) -> Void) {
-        completionHandler(notification.request.identifier == ReminderPlan.identifier
+        let id = notification.request.identifier
+        completionHandler(id == ReminderPlan.identifier || SensorAlarmKind.isAlarm(id)
                           ? [.banner, .list, .sound] : [])
     }
 }

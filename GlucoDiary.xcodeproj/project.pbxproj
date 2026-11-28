@@ -23,6 +23,7 @@
 		A20000000000000000000002 /* SensorReadingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002; };
 		A20000000000000000000003 /* SensorManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003; };
 		A20000000000000000000004 /* SensorViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004; };
+		A20000000000000000000010 /* SensorAlarms.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000010; };
 		A20000000000000000000005 /* PreLibre2.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000005; };
 		A20000000000000000000006 /* LibreCRC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000006; };
 		A20000000000000000000007 /* LibreSensorType.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007; };
@@ -32,6 +33,7 @@
 		A2000000000000000000000B /* Libre2NFCReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000B; };
 		A2000000000000000000000C /* Libre2PlusEUSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000C; };
 		A2000000000000000000000D /* Libre2Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000D; };
+		A20000000000000000000011 /* SensorAlarmTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000011; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -54,6 +56,7 @@
 		B20000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorReadingStore.swift; sourceTree = "<group>"; };
 		B20000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorManager.swift; sourceTree = "<group>"; };
 		B20000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorViews.swift; sourceTree = "<group>"; };
+		B20000000000000000000010 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorAlarms.swift; sourceTree = "<group>"; };
 		B20000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreLibre2.swift; sourceTree = "<group>"; };
 		B20000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibreCRC.swift; sourceTree = "<group>"; };
 		B20000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibreSensorType.swift; sourceTree = "<group>"; };
@@ -63,6 +66,7 @@
 		B2000000000000000000000B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Libre2NFCReader.swift; sourceTree = "<group>"; };
 		B2000000000000000000000C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Libre2PlusEUSource.swift; sourceTree = "<group>"; };
 		B2000000000000000000000D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Libre2Tests.swift; sourceTree = "<group>"; };
+		B20000000000000000000011 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorAlarmTests.swift; sourceTree = "<group>"; };
 		B2000000000000000000000E = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GlucoDiary.entitlements; sourceTree = "<group>"; };
 		B2000000000000000000000F = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -105,7 +109,7 @@
 		};
 		D10000000000000000000003 = {
 			isa = PBXGroup;
-			children = (B10000000000000000000009, B2000000000000000000000D);
+			children = (B10000000000000000000009, B2000000000000000000000D, B20000000000000000000011);
 			path = GlucoDiaryTests;
 			sourceTree = "<group>";
 		};
@@ -117,7 +121,7 @@
 		};
 		D20000000000000000000001 = {
 			isa = PBXGroup;
-			children = (B20000000000000000000001, B20000000000000000000002, B20000000000000000000003, B20000000000000000000004, D20000000000000000000002);
+			children = (B20000000000000000000001, B20000000000000000000002, B20000000000000000000003, B20000000000000000000004, B20000000000000000000010, D20000000000000000000002);
 			path = Sensor;
 			sourceTree = "<group>";
 		};
@@ -195,11 +199,11 @@
 				A10000000000000000000007, A10000000000000000000008,
 				A1000000000000000000000B,
 				A1000000000000000000000D,
-				A20000000000000000000001, A20000000000000000000002, A20000000000000000000003, A20000000000000000000004, A20000000000000000000005, A20000000000000000000006, A20000000000000000000007, A20000000000000000000008, A20000000000000000000009, A2000000000000000000000A, A2000000000000000000000B, A2000000000000000000000C,
+				A20000000000000000000001, A20000000000000000000002, A20000000000000000000003, A20000000000000000000004, A20000000000000000000010, A20000000000000000000005, A20000000000000000000006, A20000000000000000000007, A20000000000000000000008, A20000000000000000000009, A2000000000000000000000A, A2000000000000000000000B, A2000000000000000000000C,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		C30000000000000000000002 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000009, A2000000000000000000000D); runOnlyForDeploymentPostprocessing = 0; };
+		C30000000000000000000002 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000009, A2000000000000000000000D, A20000000000000000000011); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
