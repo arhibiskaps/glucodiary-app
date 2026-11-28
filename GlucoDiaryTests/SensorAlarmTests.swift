@@ -24,6 +24,8 @@ final class SensorAlarmTests: XCTestCase {
         let s = SensorAlarmSettings.load(defaults)
         XCTAssertFalse(s.lowEnabled || s.highEnabled || s.signalLossEnabled)
         XCTAssertEqual(s.signalLossMinutes, 20)
+        XCTAssertEqual(s.lowMmol, RangeSettings.defaultLow)
+        XCTAssertEqual(s.highMmol, RangeSettings.defaultHigh)
         let result = SensorAlarmEvaluator.evaluate(newest: reading(mmol: 2.5), settings: s,
                                                    state: SensorAlarmState(), now: now)
         XCTAssertTrue(result.alerts.isEmpty)
@@ -36,9 +38,11 @@ final class SensorAlarmTests: XCTestCase {
         XCTAssertEqual(low.alerts.map(\.kind), [.low])
         XCTAssertEqual(low.state.lowNotifiedAt, now)
 
-        let atThreshold = SensorAlarmEvaluator.evaluate(newest: reading(mmol: 3.9), settings: settings(),
-                                                        state: SensorAlarmState(), now: now)
-        XCTAssertEqual(atThreshold.alerts.map(\.kind), [.low], "the threshold itself counts")
+        // Like the reports, a value on the boundary is in range.
+        for value in [3.9, 10.0] {
+            XCTAssertTrue(SensorAlarmEvaluator.evaluate(newest: reading(mmol: value), settings: settings(),
+                                                        state: SensorAlarmState(), now: now).alerts.isEmpty)
+        }
 
         let high = SensorAlarmEvaluator.evaluate(newest: reading(mmol: 15), settings: settings(),
                                                  state: SensorAlarmState(), now: now)
@@ -123,5 +127,20 @@ final class SensorAlarmTests: XCTestCase {
         XCTAssertEqual(ReminderPlan.identifier, "GlucoDiary.three-hour-reminder")
         XCTAssertTrue(ids.allSatisfy(SensorAlarmKind.isAlarm))
         XCTAssertFalse(SensorAlarmKind.isAlarm(ReminderPlan.identifier))
+    }
+
+    func testThresholdsComeFromTheGlucoseRange() {
+        let defaults = UserDefaults(suiteName: "alarm-range-\(UUID().uuidString)")!
+        defaults.set(4.5, forKey: RangeSettings.lowKey)
+        defaults.set(8.0, forKey: RangeSettings.highKey)
+        defaults.set(true, forKey: SensorAlarmSettings.Key.lowEnabled)
+        defaults.set(true, forKey: SensorAlarmSettings.Key.highEnabled)
+        let s = SensorAlarmSettings.load(defaults)
+        XCTAssertEqual(s.lowMmol, 4.5)
+        XCTAssertEqual(s.highMmol, 8.0)
+        XCTAssertEqual(SensorAlarmEvaluator.evaluate(newest: reading(mmol: 4.4), settings: s,
+                                                     state: SensorAlarmState(), now: now).alerts.map(\.kind), [.low])
+        XCTAssertEqual(SensorAlarmEvaluator.evaluate(newest: reading(mmol: 8.1), settings: s,
+                                                     state: SensorAlarmState(), now: now).alerts.map(\.kind), [.high])
     }
 }

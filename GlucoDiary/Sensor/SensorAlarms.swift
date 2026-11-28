@@ -18,20 +18,14 @@ enum SensorAlarmKind: String, CaseIterable, Codable {
 struct SensorAlarmSettings: Equatable {
     enum Key {
         static let lowEnabled = "sensorAlarmLowEnabled"
-        static let lowMmol = "sensorAlarmLowMmol"
         static let highEnabled = "sensorAlarmHighEnabled"
-        static let highMmol = "sensorAlarmHighMmol"
         static let signalLossEnabled = "sensorAlarmSignalLossEnabled"
         static let signalLossMinutes = "sensorAlarmSignalLossMinutes"
         static let repeatMinutes = "sensorAlarmRepeatMinutes"
     }
 
-    static let defaultLow = 3.9
-    static let defaultHigh = 13.9
     static let defaultSignalLossMinutes = 20
     static let defaultRepeatMinutes = 30
-    static let lowRange: ClosedRange<Double> = 2.5...7.0
-    static let highRange: ClosedRange<Double> = 7.0...25.0
     static let signalLossChoices = [10, 15, 20, 30, 45, 60, 90, 120]
     /// 0 = notify once per episode.
     static let repeatChoices = [0, 15, 30, 60]
@@ -39,11 +33,12 @@ struct SensorAlarmSettings: Equatable {
     /// episode ends, so values hovering at the threshold do not re-alarm.
     static let hysteresisMmol = 0.3
 
-    // All alarms are off by default.
+    // All alarms are off by default. The thresholds are the glucose range
+    // from Settings ("Диапазон глюкозы"): an alarm means "below / above range".
     var lowEnabled = false
-    var lowMmol = defaultLow
+    var lowMmol = RangeSettings.defaultLow
     var highEnabled = false
-    var highMmol = defaultHigh
+    var highMmol = RangeSettings.defaultHigh
     var signalLossEnabled = false
     var signalLossMinutes = defaultSignalLossMinutes
     var repeatMinutes = defaultRepeatMinutes
@@ -55,8 +50,8 @@ struct SensorAlarmSettings: Equatable {
         s.lowEnabled = defaults.bool(forKey: Key.lowEnabled)
         s.highEnabled = defaults.bool(forKey: Key.highEnabled)
         s.signalLossEnabled = defaults.bool(forKey: Key.signalLossEnabled)
-        if let v = defaults.object(forKey: Key.lowMmol) as? Double, lowRange.contains(v) { s.lowMmol = v }
-        if let v = defaults.object(forKey: Key.highMmol) as? Double, highRange.contains(v) { s.highMmol = v }
+        if let v = defaults.object(forKey: RangeSettings.lowKey) as? Double, v > 0 { s.lowMmol = v }
+        if let v = defaults.object(forKey: RangeSettings.highKey) as? Double, v > s.lowMmol { s.highMmol = v }
         if let v = defaults.object(forKey: Key.signalLossMinutes) as? Int, signalLossChoices.contains(v) {
             s.signalLossMinutes = v
         }
@@ -91,7 +86,8 @@ enum SensorAlarmEvaluator {
         guard let reading, now.timeIntervalSince(reading.date) <= freshness,
               reading.date.timeIntervalSince(now) < 60 else { return ([], state) }
 
-        let mmol = reading.mgdl / SensorUnits.mgdlPerMmol
+        // The value as displayed (one decimal), so the alarm agrees with the screen.
+        let mmol = SensorStats.roundedMmol(reading)
         let repeatAfter = settings.repeatMinutes > 0 ? TimeInterval(settings.repeatMinutes * 60) : nil
         func due(_ last: Date?) -> Bool {
             guard let last else { return true }
@@ -101,7 +97,8 @@ enum SensorAlarmEvaluator {
 
         var alerts: [SensorAlarmAlert] = []
         if settings.lowEnabled {
-            if mmol <= settings.lowMmol {
+            // Same rule as the reports: a value exactly on a boundary is in range.
+            if mmol < settings.lowMmol {
                 if due(state.lowNotifiedAt) {
                     alerts.append(SensorAlarmAlert(kind: .low, reading: reading))
                     state.lowNotifiedAt = now
@@ -111,7 +108,7 @@ enum SensorAlarmEvaluator {
             }
         }
         if settings.highEnabled {
-            if mmol >= settings.highMmol {
+            if mmol > settings.highMmol {
                 if due(state.highNotifiedAt) {
                     alerts.append(SensorAlarmAlert(kind: .high, reading: reading))
                     state.highNotifiedAt = now

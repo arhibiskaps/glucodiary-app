@@ -199,9 +199,9 @@ struct SensorAlarmSection: View {
     @EnvironmentObject private var alarms: SensorAlarmManager
     @Environment(\.openURL) private var openURL
     @AppStorage(Key.lowEnabled) private var lowEnabled = false
-    @AppStorage(Key.lowMmol) private var lowMmol = SensorAlarmSettings.defaultLow
     @AppStorage(Key.highEnabled) private var highEnabled = false
-    @AppStorage(Key.highMmol) private var highMmol = SensorAlarmSettings.defaultHigh
+    @AppStorage(RangeSettings.lowKey) private var lowMmol = RangeSettings.defaultLow
+    @AppStorage(RangeSettings.highKey) private var highMmol = RangeSettings.defaultHigh
     @AppStorage(Key.signalLossEnabled) private var signalLossEnabled = false
     @AppStorage(Key.signalLossMinutes) private var signalLossMinutes = SensorAlarmSettings.defaultSignalLossMinutes
     @AppStorage(Key.repeatMinutes) private var repeatMinutes = SensorAlarmSettings.defaultRepeatMinutes
@@ -210,26 +210,17 @@ struct SensorAlarmSection: View {
         "\(lowEnabled)\(lowMmol)\(highEnabled)\(highMmol)\(signalLossEnabled)\(signalLossMinutes)\(repeatMinutes)"
     }
 
-    /// Stepper on tenths, without floating-point drift (3,9 + 0,1 = 4,0).
-    private func tenths(_ value: Binding<Double>) -> Binding<Double> {
-        Binding(get: { value.wrappedValue }, set: { value.wrappedValue = ($0 * 10).rounded() / 10 })
-    }
-
     var body: some View {
         Section {
             Toggle("Низкая глюкоза", isOn: $lowEnabled)
                 .accessibilityIdentifier("alarm.low")
             if lowEnabled {
-                Stepper(value: tenths($lowMmol), in: SensorAlarmSettings.lowRange, step: 0.1) {
-                    LabeledContent("Порог: не выше", value: "\(NumberInput.display(lowMmol, digits: 1)) ммоль/л")
-                }
+                LabeledContent("Ниже", value: "\(NumberInput.display(lowMmol, digits: 1)) ммоль/л")
             }
             Toggle("Высокая глюкоза", isOn: $highEnabled)
                 .accessibilityIdentifier("alarm.high")
             if highEnabled {
-                Stepper(value: tenths($highMmol), in: SensorAlarmSettings.highRange, step: 0.1) {
-                    LabeledContent("Порог: не ниже", value: "\(NumberInput.display(highMmol, digits: 1)) ммоль/л")
-                }
+                LabeledContent("Выше", value: "\(NumberInput.display(highMmol, digits: 1)) ммоль/л")
             }
             if lowEnabled || highEnabled {
                 Picker("Повтор", selection: $repeatMinutes) {
@@ -264,7 +255,7 @@ struct SensorAlarmSection: View {
             }
         } header: { Text("Тревоги сенсора") } footer: {
             Text("""
-            Тревоги сравнивают непроверенные значения сенсора с вашими порогами. Это не рекомендации по лечению: проверьте глюкометром.
+            Пороги — ваш «Диапазон глюкозы» (раздел «Отображение отчётов»); значение на самой границе тревогу не вызывает. Тревоги сравнивают непроверенные значения сенсора с этим диапазоном. Это не рекомендации по лечению: проверьте глюкометром.
 
             Это обычные локальные уведомления. В беззвучном режиме звука нет. В режиме «Фокус» они пройдут, если для GlucoDiary разрешены срочные уведомления. Критические оповещения (звук даже в беззвучном режиме) требуют отдельного разрешения Apple и не реализованы.
 
