@@ -21,6 +21,7 @@ enum SensorTexts {
         case .searching: String(localized: "Поиск сенсора по Bluetooth…")
         case .connecting: String(localized: "Подключение…")
         case .connected: String(localized: "Подключён")
+        case .connectedNoValue: String(localized: "На связи, без значения")
         case .waiting(let message): message
         case .failed(let message): message
         }
@@ -33,6 +34,16 @@ enum SensorTexts {
         case ..<60: return String(localized: "\(minutes) мин назад")
         case ..<1440: return String(localized: "\(minutes / 60) ч \(minutes % 60) мин назад")
         default: return String(localized: "\(minutes / 1440) дн. назад")
+        }
+    }
+
+    static let noValue = String(localized: "Сенсор на связи, но сейчас не передаёт значение. Обычно показания возвращаются сами через несколько минут.")
+
+    static func historyResult(_ result: SensorManager.HistoryResult) -> String {
+        switch result {
+        case .added(let count): String(localized: "Пропуски заполнены: добавлено показаний — \(count).")
+        case .nothingNew: String(localized: "Новых показаний нет: всё, что хранит сенсор, уже сохранено.")
+        case .failed(let message): message
         }
     }
 
@@ -51,6 +62,7 @@ struct SensorCurrentPanel: View {
     @EnvironmentObject private var readings: SensorReadingStore
     @AppStorage(RangeSettings.lowKey) private var low = RangeSettings.defaultLow
     @AppStorage(RangeSettings.highKey) private var high = RangeSettings.defaultHigh
+    @State private var historyResult: SensorManager.HistoryResult?
 
     var body: some View {
         if sensor.info != nil || readings.latest != nil {
@@ -99,8 +111,53 @@ struct SensorCurrentPanel: View {
             } else {
                 Text("Показаний пока нет.").foregroundStyle(.secondary)
             }
+            if sensor.state == .connectedNoValue {
+                Label(SensorTexts.noValue, systemImage: "hourglass")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+            gapFill(now: now, stale: stale)
             InfoNote(verbatim: SensorTexts.unverified)
         }
+    }
+
+    /// Offers an NFC read of the sensor's memory when data is missing that the
+    /// sensor still keeps (about the last 8 hours).
+    @ViewBuilder
+    private func gapFill(now: Date, stale: Bool) -> some View {
+        if let serial = sensor.info?.serial, sensor.canReadStoredHistory {
+            let window = now.addingTimeInterval(-SensorStats.sensorHistoryWindow)
+            let gap = SensorStats.gaps(readings.readings(from: window, to: now.addingTimeInterval(1)),
+                                       serial: serial, since: window).last
+            if stale || gap != nil || historyResult != nil {
+                VStack(alignment: .leading, spacing: 8) {
+                    if let gap, !stale {
+                        Text("Пропуск в данных: \(gap.start.formatted(date: .omitted, time: .shortened))–\(gap.end.formatted(date: .omitted, time: .shortened)).")
+                            .font(.subheadline)
+                    }
+                    if stale || gap != nil {
+                        Button {
+                            Task { historyResult = await sensor.readStoredHistory() }
+                        } label: {
+                            Label("Заполнить пропуск (NFC)", systemImage: "wave.3.right")
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(sensor.isReadingHistory)
+                        .accessibilityIdentifier("sensor.fillGaps")
+                    }
+                    if let historyResult {
+                        Text(SensorTexts.historyResult(historyResult)).font(.footnote)
+                            .foregroundStyle(historyResult.isFailure ? Color.red : Color.secondary)
+                    }
+                }
+            }
+        }
+    }
+}
+
+extension SensorManager.HistoryResult {
+    var isFailure: Bool {
+        if case .failed = self { return true }
+        return false
     }
 }
 
@@ -112,6 +169,7 @@ struct SensorSettingsSection: View {
     @AppStorage(SensorSettings.autofillKey) private var autofill = true
     @State private var confirmDisconnect = false
     @State private var confirmReplace = false
+    @State private var historyResult: SensorManager.HistoryResult?
 
     var body: some View {
         Section {
@@ -119,6 +177,20 @@ struct SensorSettingsSection: View {
                 .font(.subheadline).foregroundStyle(.orange)
             TimelineView(.periodic(from: .now, by: 30)) { context in
                 details(now: context.date)
+            }
+            if sensor.info != nil, sensor.canReadStoredHistory {
+                VStack(alignment: .leading, spacing: 6) {
+                    Button("Заполнить пропуски (NFC)", systemImage: "clock.arrow.circlepath") {
+                        Task { historyResult = await sensor.readStoredHistory() }
+                    }
+                    .disabled(sensor.isReadingHistory)
+                    Text("Сенсор хранит последние 8 часов (значение каждые 15 минут) и последние 16 минут поминутно. Сканирование только читает память сенсора и не меняет подключение по Bluetooth.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    if let historyResult {
+                        Text(SensorTexts.historyResult(historyResult)).font(.footnote)
+                            .foregroundStyle(historyResult.isFailure ? Color.red : Color.secondary)
+                    }
+                }
             }
             if let info = sensor.info {
                 Button("Подключить другой сенсор", systemImage: "wave.3.right") { confirmReplace = true }

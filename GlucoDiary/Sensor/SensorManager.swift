@@ -38,6 +38,33 @@ final class SensorManager: ObservableObject {
             .store(in: &cancellables)
     }
 
+    enum HistoryResult: Equatable {
+        case added(Int)
+        case nothingNew
+        case failed(String)
+    }
+
+    @Published private(set) var isReadingHistory = false
+
+    var canReadStoredHistory: Bool { source.canReadStoredHistory }
+
+    /// Fills gaps from the sensor's own memory. Only validated readings are
+    /// stored; already stored ones are skipped by the store.
+    func readStoredHistory() async -> HistoryResult {
+        guard !isReadingHistory else { return .nothingNew }
+        isReadingHistory = true
+        defer { isReadingHistory = false }
+        do {
+            let readings = try await source.readStoredHistory()
+            let added = store.add(readings)
+            guard !added.isEmpty else { return .nothingNew }
+            onNewReadings?(added)
+            return .added(added.count)
+        } catch {
+            return .failed((error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
+        }
+    }
+
     func start() { source.start() }
     func connect() { source.connect() }
     func disconnect() { source.disconnect() }

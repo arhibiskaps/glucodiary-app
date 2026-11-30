@@ -36,6 +36,9 @@ enum SensorConnectionState: Equatable {
     case connecting
     /// Bluetooth connection is up and unlocked.
     case connected
+    /// Connected, but the sensor's latest data carries no glucose value
+    /// (it withholds values at times). Nothing is stored or invented.
+    case connectedNoValue
     /// Paired but out of range or Bluetooth unavailable; reconnects on its own.
     case waiting(String)
     /// Something failed; the message is shown to the user.
@@ -80,4 +83,19 @@ protocol GlucoseSource: AnyObject {
     func connect()
     /// Forget the sensor and close the connection. Stored readings are kept.
     func disconnect()
+
+    /// Whether the sensor's own stored history can be read now (Libre 2: NFC).
+    var canReadStoredHistory: Bool { get }
+    /// Reads the history kept in the paired sensor, without changing the
+    /// connection. Returns validated readings only; throws on any failure.
+    func readStoredHistory() async throws -> [SensorReading]
+}
+
+struct StoredHistoryUnsupported: LocalizedError {
+    var errorDescription: String? { String(localized: "Этот сенсор не хранит историю, доступную для чтения.") }
+}
+
+extension GlucoseSource {
+    var canReadStoredHistory: Bool { false }
+    func readStoredHistory() async throws -> [SensorReading] { throw StoredHistoryUnsupported() }
 }

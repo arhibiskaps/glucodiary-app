@@ -165,6 +165,19 @@ final class SensorReadingStore: ObservableObject {
 enum SensorStats {
     /// Data older than this is shown as stale.
     static let staleAfter: TimeInterval = 15 * 60
+    /// A longer pause between two readings is a gap: the graph line breaks there.
+    /// Above 15 minutes, so 15-minute history values read over NFC join up.
+    static let gapThreshold: TimeInterval = 20 * 60
+    /// How far back a Libre 2 sensor keeps history (32 values, 15 minutes apart).
+    static let sensorHistoryWindow: TimeInterval = 8 * 3600
+
+    /// Gaps between consecutive readings of one sensor within the window, oldest first.
+    static func gaps(_ readings: [SensorReading], serial: String, since start: Date) -> [DateInterval] {
+        let dates = readings.filter { $0.serial == serial && $0.date >= start }.map(\.date).sorted()
+        return zip(dates, dates.dropFirst()).compactMap { previous, next in
+            next.timeIntervalSince(previous) > gapThreshold ? DateInterval(start: previous, end: next) : nil
+        }
+    }
 
     static func isStale(_ reading: SensorReading?, now: Date) -> Bool {
         guard let reading else { return true }

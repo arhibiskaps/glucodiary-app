@@ -103,6 +103,39 @@ final class Libre2PlusEUSource: NSObject, GlucoseSource {
         #endif
     }
 
+    var canReadStoredHistory: Bool {
+        #if canImport(CoreNFC)
+        return pairing != nil && Libre2NFCReader.isAvailable
+        #else
+        return false
+        #endif
+    }
+
+    /// NFC read of the paired sensor's memory: the last 16 minutes minute by
+    /// minute and about 8 hours in 15-minute steps. The same checks as pairing
+    /// apply (sensor type, CRC, state, calibration); another sensor is rejected.
+    /// The Bluetooth connection and the pairing are not changed.
+    func readStoredHistory() async throws -> [SensorReading] {
+        #if canImport(CoreNFC)
+        guard let pairing else { throw StoredHistoryUnsupported() }
+        guard nfc == nil else { throw Libre2NFCReader.ScanError(message: String(localized: "Сканирование уже идёт.")) }
+        let reader = Libre2NFCReader()
+        nfc = reader
+        let previous = stateSubject.value
+        stateSubject.send(.scanningNFC)
+        defer {
+            nfc = nil
+            if stateSubject.value == .scanningNFC { stateSubject.send(previous) }
+        }
+        let result = try await reader.scan(mode: .readHistory(sensorUID: pairing.sensorUID))
+        let readings = sensorReadings(result.readings, pairing: pairing)
+        noteNewest(result.readings, pairing: pairing)
+        return readings
+        #else
+        throw StoredHistoryUnsupported()
+        #endif
+    }
+
     func disconnect() {
         closeConnection()
         pairing = nil
@@ -221,7 +254,8 @@ final class Libre2PlusEUSource: NSObject, GlucoseSource {
                                                            newestReadingDate: arrival)
                 lastWearMinutes = Libre2Protocol.wearMinutes(decryptedBLE: decrypted)
                 failedFrames = 0
-                stateSubject.send(.connected)
+                // A valid frame without a current value: say so, store nothing.
+                stateSubject.send(readings.isEmpty ? .connectedNoValue : .connected)
                 deliver(readings, pairing: pairing)
             } catch {
                 // Never store anything from a frame that fails decryption or validation.
@@ -236,11 +270,20 @@ final class Libre2PlusEUSource: NSObject, GlucoseSource {
 
     private func deliver(_ raw: [LibreRawReading], pairing: Libre2Pairing) {
         guard !raw.isEmpty else { return }
-        readingsSubject.send(raw.map {
+        readingsSubject.send(sensorReadings(raw, pairing: pairing))
+        noteNewest(raw, pairing: pairing)
+    }
+
+    private func sensorReadings(_ raw: [LibreRawReading], pairing: Libre2Pairing) -> [SensorReading] {
+        raw.map {
             SensorReading(date: $0.date, mgdl: ($0.mgdl * 10).rounded() / 10, serial: pairing.serial,
                           sensorMinute: $0.sensorMinute, source: identifier)
-        })
-        if let newest = raw.max(by: { $0.sensorMinute < $1.sensorMinute }) {
+        }
+    }
+
+    private func noteNewest(_ raw: [LibreRawReading], pairing: Libre2Pairing) {
+        if let newest = raw.max(by: { $0.sensorMinute < $1.sensorMinute }),
+           newest.sensorMinute >= (lastWearMinutes ?? 0) {
             lastWearMinutes = newest.sensorMinute
             infoSubject.send(info(pairing))
         }

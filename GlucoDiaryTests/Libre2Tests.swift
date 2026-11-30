@@ -1,4 +1,5 @@
 import XCTest
+import Combine
 @testable import GlucoDiary
 
 /// Recorded Libre 2 (EU) Bluetooth frames from xDrip4iOS (GPL-3.0),
@@ -498,5 +499,116 @@ final class Libre2Tests: XCTestCase {
         let share = SensorStats.receivedShare(readings, serial: "3A", since: now - 60 * 60, now: now)
         XCTAssertEqual(share?.expected, 60)
         XCTAssertEqual(share?.received, 30)
+    }
+}
+
+// MARK: - Gap filling (sensor history over NFC)
+
+/// A stand-in source for SensorManager. Its values are test inputs, never
+/// presented as sensor data.
+@MainActor
+private final class HistorySource: GlucoseSource {
+    let identifier = "test"
+    let title = "Test"
+    var state: SensorConnectionState = .connected
+    var statePublisher: AnyPublisher<SensorConnectionState, Never> { Just(state).eraseToAnyPublisher() }
+    var sensorInfo: SensorInfo?
+    var sensorInfoPublisher: AnyPublisher<SensorInfo?, Never> { Just(sensorInfo).eraseToAnyPublisher() }
+    var readingsPublisher: AnyPublisher<[SensorReading], Never> { Empty().eraseToAnyPublisher() }
+    var history: Result<[SensorReading], Error> = .success([])
+    func start() {}
+    func connect() {}
+    func disconnect() {}
+    var canReadStoredHistory: Bool { true }
+    func readStoredHistory() async throws -> [SensorReading] { try history.get() }
+}
+
+@MainActor
+private final class PlainSource: GlucoseSource {
+    let identifier = "plain"
+    let title = "Plain"
+    var state: SensorConnectionState = .notPaired
+    var statePublisher: AnyPublisher<SensorConnectionState, Never> { Just(state).eraseToAnyPublisher() }
+    var sensorInfo: SensorInfo? { nil }
+    var sensorInfoPublisher: AnyPublisher<SensorInfo?, Never> { Just(nil).eraseToAnyPublisher() }
+    var readingsPublisher: AnyPublisher<[SensorReading], Never> { Empty().eraseToAnyPublisher() }
+    func start() {}
+    func connect() {}
+    func disconnect() {}
+}
+
+final class GapFillTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func reading(minutesAgo: Double, minute: Int, serial: String = "TEST") -> SensorReading {
+        SensorReading(date: now.addingTimeInterval(-minutesAgo * 60), mgdl: 120, serial: serial,
+                      sensorMinute: minute, source: "test")
+    }
+
+    func testHistoryReadRejectsAnotherSensorBeforeDecoding() {
+        let paired = XDripLibre2Fixture.sensorUID
+        var other = paired
+        other[0] ^= 0xFF
+        XCTAssertThrowsError(try Libre2PairingCheck.validate(sensorUID: other, patchInfo: Data(repeating: 0, count: 6),
+                                                              encryptedFRAM: [UInt8](repeating: 0, count: 344),
+                                                              now: now, expectedSensorUID: paired)) {
+            XCTAssertEqual($0 as? Libre2Error, .otherSensor)
+        }
+        // The same sensor passes the identity check and then fails on the (empty) data, storing nothing.
+        XCTAssertThrowsError(try Libre2PairingCheck.validate(sensorUID: paired, patchInfo: Data(repeating: 0, count: 6),
+                                                              encryptedFRAM: [UInt8](repeating: 0, count: 344),
+                                                              now: now, expectedSensorUID: paired)) {
+            XCTAssertNotEqual($0 as? Libre2Error, .otherSensor)
+        }
+    }
+
+    func testGapsAreFoundBetweenReadingsOfTheSameSensor() {
+        // Minute data, a 40-minute pause, then 15-minute history steps (no gap).
+        var readings = (0..<10).map { reading(minutesAgo: Double($0), minute: 500 - $0) }
+        readings.append(reading(minutesAgo: 50, minute: 450))
+        readings.append(reading(minutesAgo: 65, minute: 435))
+        readings.append(reading(minutesAgo: 80, minute: 420))
+        readings.append(reading(minutesAgo: 30, minute: 1, serial: "OTHER"))
+        let gaps = SensorStats.gaps(readings, serial: "TEST", since: now.addingTimeInterval(-8 * 3600))
+        XCTAssertEqual(gaps.count, 1)
+        XCTAssertEqual(gaps.first?.start, now.addingTimeInterval(-50 * 60))
+        XCTAssertEqual(gaps.first?.end, now.addingTimeInterval(-9 * 60))
+        // Readings before the window are ignored.
+        XCTAssertTrue(SensorStats.gaps(readings, serial: "TEST", since: now.addingTimeInterval(-20 * 60)).isEmpty)
+    }
+
+    @MainActor
+    func testReadingStoredHistoryStoresOnlyNewReadings() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let source = HistorySource()
+        let store = SensorReadingStore(folder: folder)
+        let manager = SensorManager(source: source, store: store)
+        var notified: [SensorReading] = []
+        manager.onNewReadings = { notified += $0 }
+
+        store.add([reading(minutesAgo: 0, minute: 500)])
+        source.history = .success([reading(minutesAgo: 0, minute: 500), reading(minutesAgo: 15, minute: 485),
+                                   reading(minutesAgo: 30, minute: 470)])
+        let first = await manager.readStoredHistory()
+        XCTAssertEqual(first, .added(2))
+        XCTAssertEqual(notified.map(\.sensorMinute).sorted(), [470, 485])
+        let second = await manager.readStoredHistory()
+        XCTAssertEqual(second, .nothingNew)
+
+        source.history = .failure(Libre2Error.crcMismatch)
+        let failed = await manager.readStoredHistory()
+        XCTAssertEqual(failed, .failed(Libre2Error.crcMismatch.errorDescription!))
+        XCTAssertEqual(store.readings(from: .distantPast, to: .distantFuture).count, 3)
+    }
+
+    @MainActor
+    func testSourcesWithoutStoredHistoryDoNotOfferIt() async {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let manager = SensorManager(source: PlainSource(), store: SensorReadingStore(folder: folder))
+        XCTAssertFalse(manager.canReadStoredHistory)
+        let result = await manager.readStoredHistory()
+        if case .failed = result {} else { XCTFail("expected a failure, got \(result)") }
     }
 }

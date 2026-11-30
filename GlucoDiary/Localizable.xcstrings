@@ -702,6 +702,16 @@
         }
       }
     },
+    "Готово. История сенсора прочитана.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done. The sensor's history has been read."
+          }
+        }
+      }
+    },
     "Готово. Сенсор подключается по Bluetooth.": {
       "localizations": {
         "en": {
@@ -1008,6 +1018,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fill in at least one value."
+          }
+        }
+      }
+    },
+    "Заполнить пропуск (NFC)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill the gap (NFC)"
+          }
+        }
+      }
+    },
+    "Заполнить пропуски (NFC)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill gaps (NFC)"
           }
         }
       }
@@ -1368,6 +1398,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You can fill in one, two or three fields. An empty field means “not given”, not zero. Both comma and point are accepted, with up to 6 decimal places."
+          }
+        }
+      }
+    },
+    "На связи, без значения": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected, no value"
           }
         }
       }
@@ -1818,6 +1858,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Low glucose (sensor)"
+          }
+        }
+      }
+    },
+    "Новых показаний нет: всё, что хранит сенсор, уже сохранено.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No new readings: everything the sensor keeps is already saved."
           }
         }
       }
@@ -2372,6 +2422,26 @@
         }
       }
     },
+    "Пропуск в данных: %@–%@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gap in the data: %@–%@."
+          }
+        }
+      }
+    },
+    "Пропуски заполнены: добавлено показаний — %lld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gaps filled: %lld readings added."
+          }
+        }
+      }
+    },
     "Прошло 3 часа": {
       "localizations": {
         "en": {
@@ -2552,6 +2622,16 @@
         }
       }
     },
+    "Сенсор на связи, но сейчас не передаёт значение. Обычно показания возвращаются сами через несколько минут.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sensor is connected but is not sending a value right now. Readings usually come back on their own within a few minutes."
+          }
+        }
+      }
+    },
     "Сенсор не включил Bluetooth. Попробуйте ещё раз.": {
       "localizations": {
         "en": {
@@ -2568,6 +2648,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The sensor sent an implausible value. Nothing was saved."
+          }
+        }
+      }
+    },
+    "Сенсор хранит последние 8 часов (значение каждые 15 минут) и последние 16 минут поминутно. Сканирование только читает память сенсора и не меняет подключение по Bluetooth.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sensor keeps the last 8 hours (a value every 15 minutes) and the last 16 minutes minute by minute. The scan only reads the sensor's memory and does not change the Bluetooth connection."
           }
         }
       }
@@ -2972,12 +3062,12 @@
         }
       }
     },
-    "Точки — ручные замеры (основные данные). Фиолетовая линия — показания сенсора, не проверены; разрыв линии — нет данных более 15 минут. Зелёная область — диапазон из настроек.": {
+    "Точки — ручные замеры (основные данные). Фиолетовая линия — показания сенсора, не проверены; разрыв линии — нет данных более 20 минут. Зелёная область — диапазон из настроек.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Points are manual measurements (primary data). The purple line is sensor readings, unverified; a break in the line means no data for more than 15 minutes. The green area is the range from Settings."
+            "value": "Points are manual measurements (primary data). The purple line is sensor readings, unverified; a break in the line means no data for more than 20 minutes. The green area is the range from Settings."
           }
         }
       }
@@ -3222,6 +3312,16 @@
         }
       }
     },
+    "Это другой сенсор. Ничего не сохранено. Чтобы перейти на него, нажмите «Подключить другой сенсор».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a different sensor. Nothing was saved. To switch to it, tap “Connect another sensor”."
+          }
+        }
+      }
+    },
     "Это не сенсор FreeStyle Libre.": {
       "localizations": {
         "en": {
@@ -3238,6 +3338,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "This iPhone does not support NFC reading."
+          }
+        }
+      }
+    },
+    "Этот сенсор не хранит историю, доступную для чтения.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sensor has no readable stored history."
           }
         }
       }

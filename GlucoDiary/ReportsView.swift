@@ -199,7 +199,7 @@ struct ReportsView: View {
             }
             InfoNote(text: daySensorReadings.isEmpty
                      ? "Каждая точка — отдельный ручной замер. Между точками нет данных. Зелёная область показывает диапазон из настроек."
-                     : "Точки — ручные замеры (основные данные). Фиолетовая линия — показания сенсора, не проверены; разрыв линии — нет данных более 15 минут. Зелёная область — диапазон из настроек.")
+                     : "Точки — ручные замеры (основные данные). Фиолетовая линия — показания сенсора, не проверены; разрыв линии — нет данных более 20 минут. Зелёная область — диапазон из настроек.")
             DisclosureGroup("Значения и время") {
                 ForEach(measurements) { entry in
                     HStack {
@@ -389,7 +389,7 @@ private struct DailyGlucoseChart: View {
         var segment = 0
         var previous: Date?
         return sensor.sorted { $0.date < $1.date }.map { reading in
-            if let previous, reading.date.timeIntervalSince(previous) > SensorStats.staleAfter { segment += 1 }
+            if let previous, reading.date.timeIntervalSince(previous) > SensorStats.gapThreshold { segment += 1 }
             previous = reading.date
             return SensorChartPoint(id: reading.id, date: reading.date, mmol: reading.mmol, segment: segment)
         }

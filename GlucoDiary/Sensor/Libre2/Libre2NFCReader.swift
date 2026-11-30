@@ -45,7 +45,11 @@ enum Libre2PairingCheck {
         let readings: [LibreRawReading]
     }
 
-    static func validate(sensorUID: Data, patchInfo: Data, encryptedFRAM: [UInt8], now: Date) throws -> Result {
+    /// - Parameter expectedSensorUID: when reading the history of the paired
+    ///   sensor, any other sensor is rejected before anything is decoded.
+    static func validate(sensorUID: Data, patchInfo: Data, encryptedFRAM: [UInt8], now: Date,
+                         expectedSensorUID: Data? = nil) throws -> Result {
+        if let expectedSensorUID, expectedSensorUID != sensorUID { throw Libre2Error.otherSensor }
         guard sensorUID.count == 8, patchInfo.count >= 6, encryptedFRAM.count >= 344 else {
             throw Libre2Error.shortData
         }
@@ -90,7 +94,16 @@ final class Libre2NFCReader: NSObject {
     private var continuation: CheckedContinuation<Libre2PairingCheck.Result, Error>?
     private var result: Libre2PairingCheck.Result?
     private var failure: Error?
+    private var mode: Mode = .pair
     private let retries = 10 // ConstantsLibre.retryAttemptsForLibre2NFCScans
+
+    enum Mode: Equatable {
+        /// Validate the sensor and switch on Bluetooth streaming for GlucoDiary.
+        case pair
+        /// Only read the memory of the already paired sensor (about 8 hours of
+        /// history). Sends no enable command, so the Bluetooth link is untouched.
+        case readHistory(sensorUID: Data)
+    }
 
     static var isAvailable: Bool { NFCTagReaderSession.readingAvailable }
 
@@ -99,13 +112,14 @@ final class Libre2NFCReader: NSObject {
         var errorDescription: String? { message }
     }
 
-    func scan() async throws -> Libre2PairingCheck.Result {
+    func scan(mode: Mode = .pair) async throws -> Libre2PairingCheck.Result {
         guard Self.isAvailable else {
             throw ScanError(message: String(localized: "Этот iPhone не поддерживает чтение NFC."))
         }
         guard continuation == nil else { throw ScanError(message: String(localized: "Сканирование уже идёт.")) }
         return try await withCheckedThrowingContinuation { continuation in
             self.continuation = continuation
+            self.mode = mode
             self.result = nil
             self.failure = nil
             guard let session = NFCTagReaderSession(pollingOption: [.iso15693], delegate: self, queue: .main) else {
@@ -176,8 +190,17 @@ final class Libre2NFCReader: NSObject {
             }
 
             let sensorUID = Data(tag.identifier.reversed())
+            var expected: Data?
+            if case .readHistory(let uid) = mode { expected = uid }
             let checked = try Libre2PairingCheck.validate(sensorUID: sensorUID, patchInfo: patchInfo,
-                                                          encryptedFRAM: fram, now: .now)
+                                                          encryptedFRAM: fram, now: .now,
+                                                          expectedSensorUID: expected)
+            if expected != nil {
+                result = checked
+                session.alertMessage = String(localized: "Готово. История сенсора прочитана.")
+                session.invalidate()
+                return
+            }
 
             guard let parameters = Libre2Protocol.enableStreamingParameters(patchInfo: patchInfo, sensorUID: sensorUID) else {
                 throw Libre2Error.shortData

@@ -37,6 +37,7 @@ enum Libre2Error: LocalizedError, Equatable {
     case unsupportedSensor(String)
     case sensorNotReady(String)
     case calibrationUnavailable
+    case otherSensor
 
     var errorDescription: String? {
         switch self {
@@ -46,6 +47,7 @@ enum Libre2Error: LocalizedError, Equatable {
         case .unsupportedSensor(let name): String(localized: "Сенсор \(name) не поддерживается. GlucoDiary работает только с FreeStyle Libre 2 Plus (EU).")
         case .sensorNotReady(let state): String(localized: "Подключение невозможно: \(state).")
         case .calibrationUnavailable: String(localized: "Не удалось получить калибровку сенсора. Ничего не сохранено. Отсканируйте сенсор ещё раз.")
+        case .otherSensor: String(localized: "Это другой сенсор. Ничего не сохранено. Чтобы перейти на него, нажмите «Подключить другой сенсор».")
         }
     }
 }
