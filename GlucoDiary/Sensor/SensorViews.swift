@@ -12,15 +12,15 @@ enum SensorSettings {
 }
 
 enum SensorTexts {
-    static let unverified = "Значения сенсора не проверены. Перед любым решением о лечении сверьте их с глюкометром."
+    static let unverified = String(localized: "Значения сенсора не проверены. Перед любым решением о лечении сверьте их с глюкометром.")
 
     static func state(_ state: SensorConnectionState) -> String {
         switch state {
-        case .notPaired: "Не подключён"
-        case .scanningNFC: "Сканирование NFC…"
-        case .searching: "Поиск сенсора по Bluetooth…"
-        case .connecting: "Подключение…"
-        case .connected: "Подключён"
+        case .notPaired: String(localized: "Не подключён")
+        case .scanningNFC: String(localized: "Сканирование NFC…")
+        case .searching: String(localized: "Поиск сенсора по Bluetooth…")
+        case .connecting: String(localized: "Подключение…")
+        case .connected: String(localized: "Подключён")
         case .waiting(let message): message
         case .failed(let message): message
         }
@@ -29,18 +29,18 @@ enum SensorTexts {
     static func minutesAgo(_ date: Date, now: Date) -> String {
         let minutes = max(0, Int(now.timeIntervalSince(date) / 60))
         switch minutes {
-        case 0: return "только что"
-        case ..<60: return "\(minutes) мин назад"
-        case ..<1440: return "\(minutes / 60) ч \(minutes % 60) мин назад"
-        default: return "\(minutes / 1440) дн. назад"
+        case 0: return String(localized: "только что")
+        case ..<60: return String(localized: "\(minutes) мин назад")
+        case ..<1440: return String(localized: "\(minutes / 60) ч \(minutes % 60) мин назад")
+        default: return String(localized: "\(minutes / 1440) дн. назад")
         }
     }
 
     static func remaining(until end: Date, now: Date) -> String {
         let seconds = end.timeIntervalSince(now)
-        guard seconds > 0 else { return "срок истёк" }
+        guard seconds > 0 else { return String(localized: "срок истёк") }
         let hours = Int(seconds / 3600)
-        return hours >= 24 ? "\(hours / 24) дн. \(hours % 24) ч" : "\(hours) ч \(Int(seconds / 60) % 60) мин"
+        return hours >= 24 ? String(localized: "\(hours / 24) дн. \(hours % 24) ч") : String(localized: "\(hours) ч \(Int(seconds / 60) % 60) мин")
     }
 }
 
@@ -99,7 +99,7 @@ struct SensorCurrentPanel: View {
             } else {
                 Text("Показаний пока нет.").foregroundStyle(.secondary)
             }
-            InfoNote(text: SensorTexts.unverified)
+            InfoNote(verbatim: SensorTexts.unverified)
         }
     }
 }
@@ -176,7 +176,7 @@ struct SensorSettingsSection: View {
                     readings.readings(from: now.addingTimeInterval(-86_400), to: now.addingTimeInterval(1)),
                     serial: info.serial, since: info.pairedAt, now: now) {
                     LabeledContent("Получено за 24 ч",
-                                   value: "\(share.received) из \(share.expected) мин (\(Int((Double(share.received) / Double(share.expected) * 100).rounded())) %)")
+                                   value: String(localized: "\(share.received) из \(share.expected) мин (\(Int((Double(share.received) / Double(share.expected) * 100).rounded())) %)"))
                 }
             }
             if let error = readings.lastError {
@@ -215,12 +215,12 @@ struct SensorAlarmSection: View {
             Toggle("Низкая глюкоза", isOn: $lowEnabled)
                 .accessibilityIdentifier("alarm.low")
             if lowEnabled {
-                LabeledContent("Ниже", value: "\(NumberInput.display(lowMmol, digits: 1)) ммоль/л")
+                LabeledContent("Ниже", value: String(localized: "\(NumberInput.display(lowMmol, digits: 1)) ммоль/л"))
             }
             Toggle("Высокая глюкоза", isOn: $highEnabled)
                 .accessibilityIdentifier("alarm.high")
             if highEnabled {
-                LabeledContent("Выше", value: "\(NumberInput.display(highMmol, digits: 1)) ммоль/л")
+                LabeledContent("Выше", value: String(localized: "\(NumberInput.display(highMmol, digits: 1)) ммоль/л"))
             }
             if lowEnabled || highEnabled {
                 Picker("Повтор", selection: $repeatMinutes) {

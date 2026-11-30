@@ -136,11 +136,11 @@ enum SensorAlarmEvaluator {
         let time = alert.reading.date.formatted(date: .omitted, time: .shortened)
         switch alert.kind {
         case .low:
-            content.title = "Низкая глюкоза (сенсор)"
-            content.body = "\(value) ммоль/л\(arrow) в \(time). Проверьте глюкометром."
+            content.title = String(localized: "Низкая глюкоза (сенсор)")
+            content.body = String(localized: "\(value) ммоль/л\(arrow) в \(time). Проверьте глюкометром.")
         case .high:
-            content.title = "Высокая глюкоза (сенсор)"
-            content.body = "\(value) ммоль/л\(arrow) в \(time). Проверьте глюкометром."
+            content.title = String(localized: "Высокая глюкоза (сенсор)")
+            content.body = String(localized: "\(value) ммоль/л\(arrow) в \(time). Проверьте глюкометром.")
         case .signalLoss:
             break
         }
@@ -150,8 +150,8 @@ enum SensorAlarmEvaluator {
 
     static func signalLossContent(lastReading: Date, minutes: Int) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
-        content.title = "Нет данных с сенсора"
-        content.body = "Нет показаний \(minutes) мин (последнее в \(lastReading.formatted(date: .omitted, time: .shortened))). Держите iPhone рядом с сенсором и откройте GlucoDiary."
+        content.title = String(localized: "Нет данных с сенсора")
+        content.body = String(localized: "Нет показаний \(minutes) мин (последнее в \(lastReading.formatted(date: .omitted, time: .shortened))). Держите iPhone рядом с сенсором и откройте GlucoDiary.")
         decorate(content)
         return content
     }
@@ -246,7 +246,7 @@ final class SensorAlarmManager: ObservableObject {
             let request = UNNotificationRequest(identifier: alert.kind.identifier, content: content, trigger: nil)
             center.add(request) { [weak self] error in
                 guard let error else { return }
-                Task { @MainActor in self?.error = "Тревога не показана: \(error.localizedDescription)" }
+                Task { @MainActor in self?.error = String(localized: "Тревога не показана: \(error.localizedDescription)") }
             }
         }
     }
@@ -271,7 +271,7 @@ final class SensorAlarmManager: ObservableObject {
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, due.timeIntervalSinceNow), repeats: false)
         center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger)) { [weak self] error in
             guard let error else { return }
-            Task { @MainActor in self?.error = "Тревога потери сигнала не запланирована: \(error.localizedDescription)" }
+            Task { @MainActor in self?.error = String(localized: "Тревога потери сигнала не запланирована: \(error.localizedDescription)") }
         }
     }
 }

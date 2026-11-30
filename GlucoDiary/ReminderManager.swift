@@ -66,7 +66,7 @@ final class ReminderManager: ObservableObject {
                 do {
                     _ = try await center.requestAuthorization(options: [.alert, .sound])
                 } catch {
-                    self.error = "Не удалось запросить разрешение: \(error.localizedDescription)"
+                    self.error = String(localized: "Не удалось запросить разрешение: \(error.localizedDescription)")
                 }
             }
             isRequestingPermission = false
@@ -130,7 +130,7 @@ final class ReminderManager: ObservableObject {
             } catch {
                 guard currentRevision == revision else { continue }
                 nextReminderDate = nil
-                self.error = "Напоминание не запланировано: \(error.localizedDescription)"
+                self.error = String(localized: "Напоминание не запланировано: \(error.localizedDescription)")
                 return
             }
         }
@@ -138,8 +138,8 @@ final class ReminderManager: ObservableObject {
 
     static func request(due: Date, delay: TimeInterval) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
-        content.title = "Прошло 3 часа"
-        content.body = "С последней записи прошло 3 часа. Откройте дневник, если хотите добавить новую запись."
+        content.title = String(localized: "Прошло 3 часа")
+        content.body = String(localized: "С последней записи прошло 3 часа. Откройте дневник, если хотите добавить новую запись.")
         content.sound = .default
         content.threadIdentifier = "diary-reminders"
         content.userInfo = ["dueAt": due.timeIntervalSince1970]

@@ -50,7 +50,7 @@ enum Libre2PairingCheck {
             throw Libre2Error.shortData
         }
         guard let type = LibreSensorType.type(patchInfo: patchInfo) else {
-            throw Libre2Error.unsupportedSensor("с кодом \(String(format: "%02X", patchInfo[patchInfo.startIndex]))")
+            throw Libre2Error.unsupportedSensor(String(localized: "с кодом \(String(format: "%02X", patchInfo[patchInfo.startIndex]))"))
         }
         guard type.isSupportedByGlucoDiary else { throw Libre2Error.unsupportedSensor(type.description) }
         guard let serial = LibreSensorSerialNumber.serialNumber(uid: sensorUID, type: type) else {
@@ -101,9 +101,9 @@ final class Libre2NFCReader: NSObject {
 
     func scan() async throws -> Libre2PairingCheck.Result {
         guard Self.isAvailable else {
-            throw ScanError(message: "Этот iPhone не поддерживает чтение NFC.")
+            throw ScanError(message: String(localized: "Этот iPhone не поддерживает чтение NFC."))
         }
-        guard continuation == nil else { throw ScanError(message: "Сканирование уже идёт.") }
+        guard continuation == nil else { throw ScanError(message: String(localized: "Сканирование уже идёт.")) }
         return try await withCheckedThrowingContinuation { continuation in
             self.continuation = continuation
             self.result = nil
@@ -112,7 +112,7 @@ final class Libre2NFCReader: NSObject {
                 finish()
                 return
             }
-            session.alertMessage = "Поднесите верхнюю часть iPhone к сенсору и не двигайте его."
+            session.alertMessage = String(localized: "Поднесите верхнюю часть iPhone к сенсору и не двигайте его.")
             self.session = session
             session.begin()
         }
@@ -125,7 +125,7 @@ final class Libre2NFCReader: NSObject {
         if let result {
             continuation?.resume(returning: result)
         } else {
-            continuation?.resume(throwing: failure ?? ScanError(message: "Сканирование не завершено."))
+            continuation?.resume(throwing: failure ?? ScanError(message: String(localized: "Сканирование не завершено.")))
         }
     }
 
@@ -139,7 +139,7 @@ final class Libre2NFCReader: NSObject {
                 } catch {
                     attempt += 1
                     guard attempt <= retries else { throw error }
-                    session.alertMessage = "Повторная попытка \(attempt)/\(retries)…"
+                    session.alertMessage = String(localized: "Повторная попытка \(attempt)/\(retries)…")
                     try await Task.sleep(nanoseconds: 200_000_000)
                 }
             }
@@ -156,7 +156,7 @@ final class Libre2NFCReader: NSObject {
                 } catch {
                     attempt += 1
                     guard attempt <= retries else { throw error }
-                    session.alertMessage = "Повторная попытка \(attempt)/\(retries)…"
+                    session.alertMessage = String(localized: "Повторная попытка \(attempt)/\(retries)…")
                 }
             }
             if let refreshed = try? await tag.customCommand(requestFlags: .highDataRate, customCommandCode: 0xA1,
@@ -185,18 +185,18 @@ final class Libre2NFCReader: NSObject {
             let response = try await tag.customCommand(requestFlags: .highDataRate, customCommandCode: 0xA1,
                                                        customRequestParameters: parameters)
             guard response.count == 6 else {
-                throw ScanError(message: "Сенсор не включил Bluetooth. Попробуйте ещё раз.")
+                throw ScanError(message: String(localized: "Сенсор не включил Bluetooth. Попробуйте ещё раз."))
             }
             var pairing = checked.pairing
             if checked.pairing.type?.usesMacAddressAsBluetoothName == true {
                 pairing.expectedName = response.reversed().map { String(format: "%02X", $0) }.joined()
             }
             result = Libre2PairingCheck.Result(pairing: pairing, readings: checked.readings)
-            session.alertMessage = "Готово. Сенсор подключается по Bluetooth."
+            session.alertMessage = String(localized: "Готово. Сенсор подключается по Bluetooth.")
             session.invalidate()
         } catch {
             failure = error
-            let message = (error as? LocalizedError)?.errorDescription ?? "Не удалось прочитать сенсор."
+            let message = (error as? LocalizedError)?.errorDescription ?? String(localized: "Не удалось прочитать сенсор.")
             session.invalidate(errorMessage: message)
         }
     }
@@ -211,11 +211,11 @@ extension Libre2NFCReader: NFCTagReaderSessionDelegate {
             if result == nil, failure == nil {
                 switch code {
                 case .readerSessionInvalidationErrorUserCanceled:
-                    failure = ScanError(message: "Сканирование отменено.")
+                    failure = ScanError(message: String(localized: "Сканирование отменено."))
                 case .readerSessionInvalidationErrorSessionTimeout:
-                    failure = ScanError(message: "Время сканирования истекло. Попробуйте ещё раз.")
+                    failure = ScanError(message: String(localized: "Время сканирования истекло. Попробуйте ещё раз."))
                 default:
-                    failure = ScanError(message: "Не удалось прочитать сенсор: \(error.localizedDescription)")
+                    failure = ScanError(message: String(localized: "Не удалось прочитать сенсор: \(error.localizedDescription)"))
                 }
             }
             finish()
@@ -224,7 +224,7 @@ extension Libre2NFCReader: NFCTagReaderSessionDelegate {
 
     nonisolated func tagReaderSession(_ session: NFCTagReaderSession, didDetect tags: [NFCTag]) {
         guard let first = tags.first, case .iso15693(let tag) = first else {
-            session.invalidate(errorMessage: "Это не сенсор FreeStyle Libre.")
+            session.invalidate(errorMessage: String(localized: "Это не сенсор FreeStyle Libre."))
             return
         }
         MainActor.assumeIsolated {

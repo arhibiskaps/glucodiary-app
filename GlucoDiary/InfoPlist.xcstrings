@@ -1,0 +1,40 @@
+{
+  "sourceLanguage": "ru",
+  "version": "1.0",
+  "strings": {
+    "NFCReaderUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GlucoDiary считывает сенсор FreeStyle Libre 2 Plus по NFC, чтобы подключить его по Bluetooth."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GlucoDiary reads your FreeStyle Libre 2 Plus sensor over NFC to connect it over Bluetooth."
+          }
+        }
+      }
+    },
+    "NSBluetoothAlwaysUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GlucoDiary получает показания глюкозы напрямую от вашего сенсора FreeStyle Libre 2 Plus по Bluetooth. Данные остаются на этом iPhone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GlucoDiary receives glucose readings directly from your FreeStyle Libre 2 Plus sensor over Bluetooth. The data stays on this iPhone."
+          }
+        }
+      }
+    }
+  }
+}

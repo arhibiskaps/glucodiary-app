@@ -6,7 +6,7 @@ enum MedicationSlot: String, CaseIterable, Identifiable, Codable {
     case daytime
     case bedtime
     var id: String { rawValue }
-    var title: String { self == .daytime ? "Днём" : "Перед сном" }
+    var title: String { self == .daytime ? String(localized: "Днём") : String(localized: "Перед сном") }
 }
 
 /// An explicit check-in, not a drug/dose prescription or a claim about
@@ -89,7 +89,7 @@ final class MedicationStore: ObservableObject {
             }
             loadError = nil
         } catch {
-            loadError = "Не удалось прочитать отметки таблеток. \(error.localizedDescription)"
+            loadError = String(localized: "Не удалось прочитать отметки таблеток. \(error.localizedDescription)")
         }
     }
 
@@ -158,7 +158,7 @@ struct MedicationChecklist: View {
                                 Text(slot.title).font(.body.weight(.medium))
                                 if let markedAt {
                                     Text("Приём отмечен").font(.caption)
-                                    Text("Время отметки: \(markedAt.formatted(.dateTime.day().month().hour().minute().locale(Locale(identifier: "ru_RU"))))")
+                                    Text("Время отметки: \(markedAt.formatted(.dateTime.day().month().hour().minute()))")
                                         .font(.caption).foregroundStyle(.secondary)
                                 } else {
                                     Text("Не отмечено").font(.caption).foregroundStyle(.secondary)
@@ -175,7 +175,7 @@ struct MedicationChecklist: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("medication.\(slot.rawValue)")
-                    .accessibilityLabel("Таблетки \(slot.title.lowercased()), \(markedAt == nil ? "не отмечено" : "приём отмечен")")
+                    .accessibilityLabel(markedAt == nil ? "Таблетки \(slot.title.lowercased()), не отмечено" : "Таблетки \(slot.title.lowercased()), приём отмечен")
                     .accessibilityHint(markedAt == nil ? "Отметить уже выполненный приём" : "Снять отметку с подтверждением")
                 }
                 Text("Отмечайте уже выполненный приём по своему назначению. Пустая отметка не означает, что таблетки не приняты.")

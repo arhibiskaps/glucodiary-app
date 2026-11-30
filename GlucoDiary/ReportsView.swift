@@ -2,19 +2,35 @@ import SwiftUI
 import Charts
 
 private enum ReportKind: String, CaseIterable, Identifiable {
-    case daily = "Суточный график"
-    case profile = "Суточный профиль"
-    case range = "Измерения в диапазоне"
-    case average = "Средняя глюкоза"
-    case outside = "Значения вне нормы"
-    case a1c = "О HbA1c"
+    case daily = "Суточный график" // not localized: identifier
+    case profile = "Суточный профиль" // not localized: identifier
+    case range = "Измерения в диапазоне" // not localized: identifier
+    case average = "Средняя глюкоза" // not localized: identifier
+    case outside = "Значения вне нормы" // not localized: identifier
+    case a1c = "О HbA1c" // not localized: identifier
     var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .daily: String(localized: "Суточный график")
+        case .profile: String(localized: "Суточный профиль")
+        case .range: String(localized: "Измерения в диапазоне")
+        case .average: String(localized: "Средняя глюкоза")
+        case .outside: String(localized: "Значения вне нормы")
+        case .a1c: String(localized: "О HbA1c")
+        }
+    }
 }
 
 private enum ReportSource: String, CaseIterable, Identifiable {
-    case manual = "Ручные"
-    case sensor = "Сенсор"
+    case manual = "Ручные" // not localized: identifier
+    case sensor = "Сенсор" // not localized: identifier
     var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .manual: String(localized: "Ручные")
+        case .sensor: String(localized: "Сенсор")
+        }
+    }
 }
 
 @MainActor
@@ -58,7 +74,7 @@ struct ReportsView: View {
         }
     }
 
-    private var unitName: String { usesSensor ? "показ." : "зам." }
+    private var unitName: String { usesSensor ? String(localized: "показ.") : String(localized: "зам.") }
     private var measurements: [DiaryEntry] {
         entries.filter { $0.glucose != nil }.sorted { $0.date < $1.date }
     }
@@ -69,12 +85,12 @@ struct ReportsView: View {
             VStack(spacing: 0) {
                 Menu {
                     Picker("Тип отчёта", selection: $report) {
-                        ForEach(ReportKind.allCases) { kind in Text(kind.rawValue).tag(kind) }
+                        ForEach(ReportKind.allCases) { kind in Text(kind.title).tag(kind) }
                     }
                 } label: {
                     HStack {
                         Spacer()
-                        Text(report.rawValue).font(.headline)
+                        Text(report.title).font(.headline)
                         Image(systemName: "chevron.down").font(.subheadline)
                         Spacer()
                     }
@@ -82,11 +98,11 @@ struct ReportsView: View {
                     .foregroundStyle(.white)
                     .background(Theme.blue)
                 }
-                .accessibilityLabel("Тип отчёта: \(report.rawValue)")
+                .accessibilityLabel("Тип отчёта: \(report.title)")
                 DaySelector(date: $date)
                 if showsSourcePicker {
                     Picker("Данные", selection: $source) {
-                        ForEach(ReportSource.allCases) { Text($0.rawValue).tag($0) }
+                        ForEach(ReportSource.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal, 16).padding(.top, 8)
@@ -118,7 +134,9 @@ struct ReportsView: View {
                                                 value: String(measurements.count),
                                                 unit: "за выбранный период")
                                 }
-                                Text("Дни с \(usesSensor ? "показаниями сенсора" : "замерами"): \(DiaryStats.coverage(entries)) из \(selectedDays)")
+                                (usesSensor
+                                 ? Text("Дни с показаниями сенсора: \(DiaryStats.coverage(entries)) из \(selectedDays)")
+                                 : Text("Дни с замерами: \(DiaryStats.coverage(entries)) из \(selectedDays)"))
                                     .font(.subheadline).foregroundStyle(.secondary)
                                 InfoNote(text: usesSensor
                                          ? "Отчёт по показаниям сенсора. \(SensorTexts.unverified) Это не рекомендации по лечению."
@@ -148,7 +166,6 @@ struct ReportsView: View {
     private var periodLabel: String {
         let start = DiaryStats.periodStart(ending: date, days: days)
         let style = Date.FormatStyle(date: .abbreviated, time: .omitted)
-            .locale(Locale(identifier: "ru_RU"))
         return "\(start.formatted(style)) – \(date.formatted(style))"
     }
 
@@ -273,21 +290,23 @@ struct ReportsView: View {
         let counts = DiaryStats.outsideRange(measurements, low: low, high: high)
         let below = counts.reduce(0) { $0 + $1.below }
         let above = counts.reduce(0) { $0 + $1.above }
+        let belowName = String(localized: "Ниже")
+        let aboveName = String(localized: "Выше")
         return Panel {
             Text("Ниже и выше диапазона").font(.headline)
             Chart(counts) { bucket in
                 BarMark(x: .value("Часы", bucket.label),
                         y: .value("Замеров", bucket.below))
-                    .foregroundStyle(by: .value("Категория", "Ниже"))
-                    .position(by: .value("Категория", "Ниже"))
+                    .foregroundStyle(by: .value("Категория", belowName))
+                    .position(by: .value("Категория", belowName))
                     .cornerRadius(3)
                 BarMark(x: .value("Часы", bucket.label),
                         y: .value("Замеров", bucket.above))
-                    .foregroundStyle(by: .value("Категория", "Выше"))
-                    .position(by: .value("Категория", "Выше"))
+                    .foregroundStyle(by: .value("Категория", aboveName))
+                    .position(by: .value("Категория", aboveName))
                     .cornerRadius(3)
             }
-            .chartForegroundStyleScale(["Ниже": Color.red, "Выше": Color.orange])
+            .chartForegroundStyleScale([belowName: Color.red, aboveName: Color.orange])
             .chartYScale(domain: 0...max(1, counts.map { max($0.below, $0.above) }.max() ?? 1))
             .chartYAxis {
                 AxisMarks(values: .automatic(desiredCount: 4)) { value in

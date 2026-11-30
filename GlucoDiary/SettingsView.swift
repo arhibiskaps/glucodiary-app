@@ -75,7 +75,7 @@ struct SettingsView: View {
                         } label: {
                             LabeledContent("Коэффициент по умолчанию",
                                            value: defaultCoefficient > 0
-                                               ? "× \(NumberInput.display(defaultCoefficient))" : "не задан")
+                                               ? "× \(NumberInput.display(defaultCoefficient))" : String(localized: "не задан"))
                         }
                         Picker("Округление дозы", selection: $roundingStep) {
                             Text("Нет").tag(0.0)
@@ -245,7 +245,7 @@ struct RestoreBackupButton: View {
                     let entries = try DiaryStore.decode(data)
                     pending = PendingRestore(data: data, count: entries.count)
                 } catch {
-                    message = "Файл не является резервной копией дневника или повреждён. \(error.localizedDescription)"
+                    message = String(localized: "Файл не является резервной копией дневника или повреждён. \(error.localizedDescription)")
                 }
             case .failure(let error):
                 if (error as NSError).code != NSUserCancelledError {
@@ -259,9 +259,9 @@ struct RestoreBackupButton: View {
                 Button("Заменить (\(restore.count) зап.)", role: .destructive) {
                     do {
                         try store.restore(from: restore.data)
-                        message = "Восстановлено записей: \(restore.count)."
+                        message = String(localized: "Восстановлено записей: \(restore.count).")
                     } catch {
-                        message = "Восстановление не выполнено, дневник не изменён. \(error.localizedDescription)"
+                        message = String(localized: "Восстановление не выполнено, дневник не изменён. \(error.localizedDescription)")
                     }
                 }
             } message: { restore in
@@ -311,8 +311,8 @@ private struct CoefficientEditor: View {
                 Section {
                     HStack {
                         Text("×").font(.title).foregroundStyle(.secondary)
-                        NativeDecimalField(text: $text, placeholder: "1,5",
-                                           label: "Коэффициент по умолчанию",
+                        NativeDecimalField(text: $text, placeholder: NumberInput.placeholder(1.5),
+                                           label: String(localized: "Коэффициент по умолчанию"),
                                            identifier: "settings.coefficient")
                             .frame(maxWidth: .infinity, minHeight: 48)
                     }

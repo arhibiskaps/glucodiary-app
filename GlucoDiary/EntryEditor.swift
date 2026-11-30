@@ -93,7 +93,7 @@ struct EntryEditor: View {
             autofilledText = nil
             autofilledAt = nil
             glucoseOrigin = nil
-            autofillNote = "Около этого времени нет показаний сенсора. Введите глюкозу вручную."
+            autofillNote = String(localized: "Около этого времени нет показаний сенсора. Введите глюкозу вручную.")
         }
     }
 
@@ -122,21 +122,23 @@ struct EntryEditor: View {
     }
 
     private var validationError: String? {
-        let fields: [(String, String)] = [
-            ("Глюкоза", glucose), ("ХЕ", breadUnits), ("Инсулин", insulin)
+        let fields: [(name: String, text: String, isGlucose: Bool)] = [
+            (String(localized: "Глюкоза"), glucose, true),
+            (String(localized: "ХЕ"), breadUnits, false),
+            (String(localized: "Инсулин"), insulin, false)
         ]
-        let filled = fields.filter { !$0.1.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        guard !filled.isEmpty else { return "Заполните хотя бы один показатель." }
-        for (name, text) in filled {
+        let filled = fields.filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        guard !filled.isEmpty else { return String(localized: "Заполните хотя бы один показатель.") }
+        for (name, text, isGlucose) in filled {
             guard let value = NumberInput.parse(text) else {
-                return "\(name): введите неотрицательное число, например 5,5. Не больше 6 знаков после запятой."
+                return String(localized: "\(name): введите неотрицательное число, например 5,5. Не больше 6 знаков после запятой.")
             }
             if value > NumberInput.maximum {
-                return "\(name): превышен технический предел ввода 1 000 000. Проверьте число."
+                return String(localized: "\(name): превышен технический предел ввода 1 000 000. Проверьте число.")
             }
-            if name == "Глюкоза", value == 0 { return "Глюкоза должна быть больше нуля." }
+            if isGlucose, value == 0 { return String(localized: "Глюкоза должна быть больше нуля.") }
         }
-        if date > .now { return "Нельзя записать уже выполненное действие будущим временем." }
+        if date > .now { return String(localized: "Нельзя записать уже выполненное действие будущим временем.") }
         return nil
     }
 
@@ -144,7 +146,7 @@ struct EntryEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    numericField("Глюкоза", unit: "ммоль/л", placeholder: "5,5",
+                    numericField("Глюкоза", unit: "ммоль/л", placeholder: NumberInput.placeholder(5.5),
                                  value: $glucose, identifier: "entry.glucose")
                     if glucoseOrigin == .sensor {
                         Label(autofilledAt.map { "С сенсора, \($0.formatted(date: .omitted, time: .shortened)). Не проверено глюкометром; можно изменить." }
@@ -155,9 +157,9 @@ struct EntryEditor: View {
                     } else if let autofillNote {
                         Text(autofillNote).font(.footnote).foregroundStyle(.secondary)
                     }
-                    numericField("Съедено", unit: "ХЕ", placeholder: "2,0",
+                    numericField("Съедено", unit: "ХЕ", placeholder: NumberInput.placeholder(2),
                                  value: $breadUnits, identifier: "entry.breadUnits")
-                    numericField("Инсулин введён", unit: "ед.", placeholder: "1,5",
+                    numericField("Инсулин введён", unit: "ед.", placeholder: NumberInput.placeholder(1.5),
                                  value: $insulin, identifier: "entry.insulin")
                 } header: { Text("Показатели") } footer: {
                     Text("Можно заполнить одно, два или три поля. Пустое поле означает «не указано», а не ноль. Допустимы запятая и точка, до 6 знаков после разделителя.")
@@ -262,7 +264,7 @@ struct EntryEditor: View {
             LabeledContent("Базовая доза") {
                 Text("\(NumberInput.display(NumberInput.parse(breadUnits))) ед. (= ХЕ)")
             }
-            numericField("Коэффициент (необязательно)", unit: "×", placeholder: "1",
+            numericField("Коэффициент (необязательно)", unit: "×", placeholder: NumberInput.placeholder(1, fractionDigits: 0),
                          value: $coefficient, identifier: "calc.coefficient")
             VStack(alignment: .leading, spacing: 8) {
                 Picker("Коррекция", selection: $correctionIsNegative) {
@@ -271,7 +273,7 @@ struct EntryEditor: View {
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("calc.correctionSign")
-                numericField("Коррекция (необязательно)", unit: "ед.", placeholder: "0",
+                numericField("Коррекция (необязательно)", unit: "ед.", placeholder: NumberInput.placeholder(0, fractionDigits: 0),
                              value: $correction, identifier: "calc.correction")
             }
             switch live {
@@ -304,13 +306,13 @@ struct EntryEditor: View {
         }
     }
 
-    private func numericField(_ title: String, unit: String, placeholder: String,
+    private func numericField(_ title: LocalizedStringResource, unit: LocalizedStringResource, placeholder: String,
                               value: Binding<String>, identifier: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.subheadline).foregroundStyle(.secondary)
             HStack(alignment: .center) {
                 NativeDecimalField(text: value, placeholder: placeholder,
-                                   label: "\(title), \(unit)", identifier: identifier)
+                                   label: "\(String(localized: title)), \(String(localized: unit))", identifier: identifier)
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .id(identifier)
                 Text(unit).font(.body).foregroundStyle(.secondary)

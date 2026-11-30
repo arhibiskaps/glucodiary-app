@@ -9,7 +9,7 @@ struct RootView: View {
                 ContentUnavailableView {
                     Label("Дневник не загружен", systemImage: "externaldrive.badge.exclamationmark")
                 } description: {
-                    Text(error + "\nДанные не будут перезаписаны.")
+                    Text("\(error)\nДанные не будут перезаписаны.")
                 } actions: {
                     VStack(spacing: 12) {
                         Button("Повторить загрузку") { store.reload() }

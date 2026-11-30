@@ -19,7 +19,7 @@ enum Theme {
     }
 
     static func glucoseLabel(_ value: Double, low: Double, high: Double) -> String {
-        value < low ? "Ниже диапазона" : value > high ? "Выше диапазона" : "В диапазоне"
+        value < low ? String(localized: "Ниже диапазона") : value > high ? String(localized: "Выше диапазона") : String(localized: "В диапазоне")
     }
 }
 
@@ -34,9 +34,12 @@ struct Panel<Content: View>: View {
 }
 
 struct InfoNote: View {
-    let text: String
+    private let text: Text
+    init(text: LocalizedStringKey) { self.text = Text(text) }
+    /// For text that is already localized.
+    init(verbatim: String) { self.text = Text(verbatim) }
     var body: some View {
-        Label(text, systemImage: "info.circle")
+        Label { text } icon: { Image(systemName: "info.circle") }
             .font(.footnote)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -79,9 +82,9 @@ struct DaySelector: View {
 }
 
 struct MetricValue: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
-    let unit: String
+    let unit: LocalizedStringKey
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(title).font(.caption).foregroundStyle(.secondary)

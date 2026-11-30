@@ -40,12 +40,12 @@ enum Libre2Error: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .shortData: "Неполные данные сенсора."
-        case .crcMismatch: "Данные сенсора не прошли проверку (CRC). Ничего не сохранено."
-        case .implausibleValue: "Сенсор передал недостоверное значение. Ничего не сохранено."
-        case .unsupportedSensor(let name): "Сенсор \(name) не поддерживается. GlucoDiary работает только с FreeStyle Libre 2 Plus (EU)."
-        case .sensorNotReady(let state): "Подключение невозможно: \(state)."
-        case .calibrationUnavailable: "Не удалось получить калибровку сенсора. Ничего не сохранено. Отсканируйте сенсор ещё раз."
+        case .shortData: String(localized: "Неполные данные сенсора.")
+        case .crcMismatch: String(localized: "Данные сенсора не прошли проверку (CRC). Ничего не сохранено.")
+        case .implausibleValue: String(localized: "Сенсор передал недостоверное значение. Ничего не сохранено.")
+        case .unsupportedSensor(let name): String(localized: "Сенсор \(name) не поддерживается. GlucoDiary работает только с FreeStyle Libre 2 Plus (EU).")
+        case .sensorNotReady(let state): String(localized: "Подключение невозможно: \(state).")
+        case .calibrationUnavailable: String(localized: "Не удалось получить калибровку сенсора. Ничего не сохранено. Отсканируйте сенсор ещё раз.")
         }
     }
 }

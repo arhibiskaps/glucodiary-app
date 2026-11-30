@@ -1,217 +1,340 @@
 // !$*UTF8*$!
 {
 	archiveVersion = 1;
-	classes = {};
+	classes = {
+	};
 	objectVersion = 56;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A10000000000000000000001 /* GlucoDiaryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001; };
-		A10000000000000000000002 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002; };
-		A10000000000000000000003 /* DiaryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003; };
-		A10000000000000000000004 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004; };
-		A10000000000000000000005 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000005; };
-		A10000000000000000000006 /* EntryEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000006; };
-		A10000000000000000000007 /* ReportsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000007; };
-		A10000000000000000000008 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000008; };
-		A10000000000000000000009 /* Tests in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000009; };
-		A1000000000000000000000A /* PrivacyInfo in Resources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000A; };
-		A1000000000000000000000B /* ReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000D; };
-		A1000000000000000000000C /* Assets in Resources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000E; };
-		A1000000000000000000000D /* MedicationChecklist.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000F; };
-		A20000000000000000000001 /* GlucoseSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001; };
-		A20000000000000000000002 /* SensorReadingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002; };
-		A20000000000000000000003 /* SensorManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003; };
-		A20000000000000000000004 /* SensorViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004; };
-		A20000000000000000000010 /* SensorAlarms.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000010; };
-		A20000000000000000000005 /* PreLibre2.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000005; };
-		A20000000000000000000006 /* LibreCRC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000006; };
-		A20000000000000000000007 /* LibreSensorType.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007; };
-		A20000000000000000000008 /* LibreSensorSerialNumber.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000008; };
-		A20000000000000000000009 /* LibreAlgorithm.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000009; };
-		A2000000000000000000000A /* Libre2Protocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000A; };
-		A2000000000000000000000B /* Libre2NFCReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000B; };
-		A2000000000000000000000C /* Libre2PlusEUSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000C; };
-		A2000000000000000000000D /* Libre2Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000D; };
-		A20000000000000000000011 /* SensorAlarmTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000011; };
+		A10000000000000000000001 /* GlucoDiaryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* GlucoDiaryApp.swift */; };
+		A10000000000000000000002 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* Models.swift */; };
+		A10000000000000000000003 /* DiaryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* DiaryStore.swift */; };
+		A10000000000000000000004 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004 /* Components.swift */; };
+		A10000000000000000000005 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000005 /* RootView.swift */; };
+		A10000000000000000000006 /* EntryEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000006 /* EntryEditor.swift */; };
+		A10000000000000000000007 /* ReportsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000007 /* ReportsView.swift */; };
+		A10000000000000000000008 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000008 /* SettingsView.swift */; };
+		A10000000000000000000009 /* GlucoDiaryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000009 /* GlucoDiaryTests.swift */; };
+		A1000000000000000000000A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000A /* PrivacyInfo.xcprivacy */; };
+		A1000000000000000000000B /* ReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000D /* ReminderManager.swift */; };
+		A1000000000000000000000C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000E /* Assets.xcassets */; };
+		A20000000000000000000020 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000020; };
+		A20000000000000000000021 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000021; };
+		A1000000000000000000000D /* MedicationChecklist.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000F /* MedicationChecklist.swift */; };
+		A20000000000000000000001 /* GlucoseSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* GlucoseSource.swift */; };
+		A20000000000000000000002 /* SensorReadingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* SensorReadingStore.swift */; };
+		A20000000000000000000003 /* SensorManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* SensorManager.swift */; };
+		A20000000000000000000004 /* SensorViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* SensorViews.swift */; };
+		A20000000000000000000005 /* PreLibre2.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000005 /* PreLibre2.swift */; };
+		A20000000000000000000006 /* LibreCRC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000006 /* LibreCRC.swift */; };
+		A20000000000000000000007 /* LibreSensorType.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007 /* LibreSensorType.swift */; };
+		A20000000000000000000008 /* LibreSensorSerialNumber.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000008 /* LibreSensorSerialNumber.swift */; };
+		A20000000000000000000009 /* LibreAlgorithm.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000009 /* LibreAlgorithm.swift */; };
+		A2000000000000000000000A /* Libre2Protocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000A /* Libre2Protocol.swift */; };
+		A2000000000000000000000B /* Libre2NFCReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000B /* Libre2NFCReader.swift */; };
+		A2000000000000000000000C /* Libre2PlusEUSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000C /* Libre2PlusEUSource.swift */; };
+		A2000000000000000000000D /* Libre2Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000D /* Libre2Tests.swift */; };
+		A20000000000000000000010 /* SensorAlarms.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000010 /* SensorAlarms.swift */; };
+		A20000000000000000000011 /* SensorAlarmTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000011 /* SensorAlarmTests.swift */; };
 /* End PBXBuildFile section */
 
-/* Begin PBXFileReference section */
-		B10000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoDiaryApp.swift; sourceTree = "<group>"; };
-		B10000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
-		B10000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryStore.swift; sourceTree = "<group>"; };
-		B10000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
-		B10000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
-		B10000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryEditor.swift; sourceTree = "<group>"; };
-		B10000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportsView.swift; sourceTree = "<group>"; };
-		B10000000000000000000008 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		B10000000000000000000009 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoDiaryTests.swift; sourceTree = "<group>"; };
-		B1000000000000000000000A = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		B1000000000000000000000B = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GlucoDiary.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		B1000000000000000000000C = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GlucoDiaryTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		B1000000000000000000000D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderManager.swift; sourceTree = "<group>"; };
-		B1000000000000000000000E = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		B1000000000000000000000F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationChecklist.swift; sourceTree = "<group>"; };
-		B20000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseSource.swift; sourceTree = "<group>"; };
-		B20000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorReadingStore.swift; sourceTree = "<group>"; };
-		B20000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorManager.swift; sourceTree = "<group>"; };
-		B20000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorViews.swift; sourceTree = "<group>"; };
-		B20000000000000000000010 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorAlarms.swift; sourceTree = "<group>"; };
-		B20000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreLibre2.swift; sourceTree = "<group>"; };
-		B20000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibreCRC.swift; sourceTree = "<group>"; };
-		B20000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibreSensorType.swift; sourceTree = "<group>"; };
-		B20000000000000000000008 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibreSensorSerialNumber.swift; sourceTree = "<group>"; };
-		B20000000000000000000009 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibreAlgorithm.swift; sourceTree = "<group>"; };
-		B2000000000000000000000A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Libre2Protocol.swift; sourceTree = "<group>"; };
-		B2000000000000000000000B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Libre2NFCReader.swift; sourceTree = "<group>"; };
-		B2000000000000000000000C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Libre2PlusEUSource.swift; sourceTree = "<group>"; };
-		B2000000000000000000000D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Libre2Tests.swift; sourceTree = "<group>"; };
-		B20000000000000000000011 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorAlarmTests.swift; sourceTree = "<group>"; };
-		B2000000000000000000000E = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GlucoDiary.entitlements; sourceTree = "<group>"; };
-		B2000000000000000000000F = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-/* End PBXFileReference section */
-
 /* Begin PBXContainerItemProxy section */
-		C10000000000000000000001 = {
+		C10000000000000000000001 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = F10000000000000000000001;
+			containerPortal = F10000000000000000000001 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = E10000000000000000000001;
 			remoteInfo = GlucoDiary;
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXFileReference section */
+		B10000000000000000000001 /* GlucoDiaryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoDiaryApp.swift; sourceTree = "<group>"; };
+		B10000000000000000000002 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		B10000000000000000000003 /* DiaryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryStore.swift; sourceTree = "<group>"; };
+		B10000000000000000000004 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		B10000000000000000000005 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		B10000000000000000000006 /* EntryEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryEditor.swift; sourceTree = "<group>"; };
+		B10000000000000000000007 /* ReportsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportsView.swift; sourceTree = "<group>"; };
+		B10000000000000000000008 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B10000000000000000000009 /* GlucoDiaryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoDiaryTests.swift; sourceTree = "<group>"; };
+		B1000000000000000000000A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B1000000000000000000000B /* GlucoDiary.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GlucoDiary.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1000000000000000000000C /* GlucoDiaryTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GlucoDiaryTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1000000000000000000000D /* ReminderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderManager.swift; sourceTree = "<group>"; };
+		B1000000000000000000000E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B20000000000000000000020 = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		B20000000000000000000021 = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		B1000000000000000000000F /* MedicationChecklist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationChecklist.swift; sourceTree = "<group>"; };
+		B20000000000000000000001 /* GlucoseSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseSource.swift; sourceTree = "<group>"; };
+		B20000000000000000000002 /* SensorReadingStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorReadingStore.swift; sourceTree = "<group>"; };
+		B20000000000000000000003 /* SensorManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorManager.swift; sourceTree = "<group>"; };
+		B20000000000000000000004 /* SensorViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorViews.swift; sourceTree = "<group>"; };
+		B20000000000000000000005 /* PreLibre2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreLibre2.swift; sourceTree = "<group>"; };
+		B20000000000000000000006 /* LibreCRC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibreCRC.swift; sourceTree = "<group>"; };
+		B20000000000000000000007 /* LibreSensorType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibreSensorType.swift; sourceTree = "<group>"; };
+		B20000000000000000000008 /* LibreSensorSerialNumber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibreSensorSerialNumber.swift; sourceTree = "<group>"; };
+		B20000000000000000000009 /* LibreAlgorithm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibreAlgorithm.swift; sourceTree = "<group>"; };
+		B2000000000000000000000A /* Libre2Protocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Libre2Protocol.swift; sourceTree = "<group>"; };
+		B2000000000000000000000B /* Libre2NFCReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Libre2NFCReader.swift; sourceTree = "<group>"; };
+		B2000000000000000000000C /* Libre2PlusEUSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Libre2PlusEUSource.swift; sourceTree = "<group>"; };
+		B2000000000000000000000D /* Libre2Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Libre2Tests.swift; sourceTree = "<group>"; };
+		B2000000000000000000000E /* GlucoDiary.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GlucoDiary.entitlements; sourceTree = "<group>"; };
+		B2000000000000000000000F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B20000000000000000000010 /* SensorAlarms.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorAlarms.swift; sourceTree = "<group>"; };
+		B20000000000000000000011 /* SensorAlarmTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorAlarmTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
 /* Begin PBXFrameworksBuildPhase section */
-		C20000000000000000000001 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		C20000000000000000000002 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		C20000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C20000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		D10000000000000000000001 = {
 			isa = PBXGroup;
-			children = (D10000000000000000000002, D10000000000000000000003, D10000000000000000000004);
+			children = (
+				D10000000000000000000002 /* GlucoDiary */,
+				D10000000000000000000003 /* GlucoDiaryTests */,
+				D10000000000000000000004 /* Products */,
+			);
 			sourceTree = "<group>";
 		};
-		D10000000000000000000002 = {
+		D10000000000000000000002 /* GlucoDiary */ = {
 			isa = PBXGroup;
 			children = (
-				B10000000000000000000001, B10000000000000000000002,
-				B10000000000000000000003, B10000000000000000000004,
-				B10000000000000000000005, B10000000000000000000006,
-				B10000000000000000000007, B10000000000000000000008,
-				B1000000000000000000000A,
-				B1000000000000000000000D, B1000000000000000000000E,
-				B1000000000000000000000F,
-				D20000000000000000000001, B2000000000000000000000E, B2000000000000000000000F,
+				B10000000000000000000001 /* GlucoDiaryApp.swift */,
+				B10000000000000000000002 /* Models.swift */,
+				B10000000000000000000003 /* DiaryStore.swift */,
+				B10000000000000000000004 /* Components.swift */,
+				B10000000000000000000005 /* RootView.swift */,
+				B10000000000000000000006 /* EntryEditor.swift */,
+				B10000000000000000000007 /* ReportsView.swift */,
+				B10000000000000000000008 /* SettingsView.swift */,
+				B1000000000000000000000A /* PrivacyInfo.xcprivacy */,
+				B1000000000000000000000D /* ReminderManager.swift */,
+				B1000000000000000000000E /* Assets.xcassets */,
+				B20000000000000000000020 /* Localizable.xcstrings */,
+				B20000000000000000000021 /* InfoPlist.xcstrings */,
+				B1000000000000000000000F /* MedicationChecklist.swift */,
+				D20000000000000000000001 /* Sensor */,
+				B2000000000000000000000E /* GlucoDiary.entitlements */,
+				B2000000000000000000000F /* Info.plist */,
 			);
 			path = GlucoDiary;
 			sourceTree = "<group>";
 		};
-		D10000000000000000000003 = {
+		D10000000000000000000003 /* GlucoDiaryTests */ = {
 			isa = PBXGroup;
-			children = (B10000000000000000000009, B2000000000000000000000D, B20000000000000000000011);
+			children = (
+				B10000000000000000000009 /* GlucoDiaryTests.swift */,
+				B2000000000000000000000D /* Libre2Tests.swift */,
+				B20000000000000000000011 /* SensorAlarmTests.swift */,
+			);
 			path = GlucoDiaryTests;
 			sourceTree = "<group>";
 		};
-		D10000000000000000000004 = {
+		D10000000000000000000004 /* Products */ = {
 			isa = PBXGroup;
-			children = (B1000000000000000000000B, B1000000000000000000000C);
+			children = (
+				B1000000000000000000000B /* GlucoDiary.app */,
+				B1000000000000000000000C /* GlucoDiaryTests.xctest */,
+			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		D20000000000000000000001 = {
+		D20000000000000000000001 /* Sensor */ = {
 			isa = PBXGroup;
-			children = (B20000000000000000000001, B20000000000000000000002, B20000000000000000000003, B20000000000000000000004, B20000000000000000000010, D20000000000000000000002);
+			children = (
+				B20000000000000000000001 /* GlucoseSource.swift */,
+				B20000000000000000000002 /* SensorReadingStore.swift */,
+				B20000000000000000000003 /* SensorManager.swift */,
+				B20000000000000000000004 /* SensorViews.swift */,
+				B20000000000000000000010 /* SensorAlarms.swift */,
+				D20000000000000000000002 /* Libre2 */,
+			);
 			path = Sensor;
 			sourceTree = "<group>";
 		};
-		D20000000000000000000002 = {
+		D20000000000000000000002 /* Libre2 */ = {
 			isa = PBXGroup;
-			children = (B20000000000000000000005, B20000000000000000000006, B20000000000000000000007, B20000000000000000000008, B20000000000000000000009, B2000000000000000000000A, B2000000000000000000000B, B2000000000000000000000C);
+			children = (
+				B20000000000000000000005 /* PreLibre2.swift */,
+				B20000000000000000000006 /* LibreCRC.swift */,
+				B20000000000000000000007 /* LibreSensorType.swift */,
+				B20000000000000000000008 /* LibreSensorSerialNumber.swift */,
+				B20000000000000000000009 /* LibreAlgorithm.swift */,
+				B2000000000000000000000A /* Libre2Protocol.swift */,
+				B2000000000000000000000B /* Libre2NFCReader.swift */,
+				B2000000000000000000000C /* Libre2PlusEUSource.swift */,
+			);
 			path = Libre2;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		E10000000000000000000001 = {
+		E10000000000000000000001 /* GlucoDiary */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = F20000000000000000000002;
-			buildPhases = (C30000000000000000000001, C20000000000000000000001, C40000000000000000000001);
-			buildRules = ();
-			dependencies = ();
+			buildConfigurationList = F20000000000000000000002 /* Build configuration list for PBXNativeTarget "GlucoDiary" */;
+			buildPhases = (
+				C30000000000000000000001 /* Sources */,
+				C20000000000000000000001 /* Frameworks */,
+				C40000000000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
 			name = GlucoDiary;
 			productName = GlucoDiary;
-			productReference = B1000000000000000000000B;
+			productReference = B1000000000000000000000B /* GlucoDiary.app */;
 			productType = "com.apple.product-type.application";
 		};
-		E10000000000000000000002 = {
+		E10000000000000000000002 /* GlucoDiaryTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = F20000000000000000000003;
-			buildPhases = (C30000000000000000000002, C20000000000000000000002, C40000000000000000000002);
-			buildRules = ();
-			dependencies = (C50000000000000000000001);
+			buildConfigurationList = F20000000000000000000003 /* Build configuration list for PBXNativeTarget "GlucoDiaryTests" */;
+			buildPhases = (
+				C30000000000000000000002 /* Sources */,
+				C20000000000000000000002 /* Frameworks */,
+				C40000000000000000000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C50000000000000000000001 /* PBXTargetDependency */,
+			);
 			name = GlucoDiaryTests;
 			productName = GlucoDiaryTests;
-			productReference = B1000000000000000000000C;
+			productReference = B1000000000000000000000C /* GlucoDiaryTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		F10000000000000000000001 = {
+		F10000000000000000000001 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1500;
 				LastUpgradeCheck = 1500;
 				TargetAttributes = {
-					E10000000000000000000001 = {CreatedOnToolsVersion = 15.0; };
-					E10000000000000000000002 = {CreatedOnToolsVersion = 15.0; TestTargetID = E10000000000000000000001; };
+					E10000000000000000000001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					E10000000000000000000002 = {
+						CreatedOnToolsVersion = 15.0;
+						TestTargetID = E10000000000000000000001;
+					};
 				};
 			};
-			buildConfigurationList = F20000000000000000000001;
+			buildConfigurationList = F20000000000000000000001 /* Build configuration list for PBXProject "GlucoDiary" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = ru;
 			hasScannedForEncodings = 0;
-			knownRegions = (ru, en, Base);
+			knownRegions = (
+				ru,
+				en,
+				Base,
+			);
 			mainGroup = D10000000000000000000001;
-			productRefGroup = D10000000000000000000004;
+			productRefGroup = D10000000000000000000004 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (E10000000000000000000001, E10000000000000000000002);
+			targets = (
+				E10000000000000000000001 /* GlucoDiary */,
+				E10000000000000000000002 /* GlucoDiaryTests */,
+			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		C40000000000000000000001 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A1000000000000000000000A, A1000000000000000000000C); runOnlyForDeploymentPostprocessing = 0; };
-		C40000000000000000000002 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-/* End PBXResourcesBuildPhase section */
-
-/* Begin PBXSourcesBuildPhase section */
-		C30000000000000000000001 = {
-			isa = PBXSourcesBuildPhase;
+		C40000000000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A10000000000000000000001, A10000000000000000000002,
-				A10000000000000000000003, A10000000000000000000004,
-				A10000000000000000000005, A10000000000000000000006,
-				A10000000000000000000007, A10000000000000000000008,
-				A1000000000000000000000B,
-				A1000000000000000000000D,
-				A20000000000000000000001, A20000000000000000000002, A20000000000000000000003, A20000000000000000000004, A20000000000000000000010, A20000000000000000000005, A20000000000000000000006, A20000000000000000000007, A20000000000000000000008, A20000000000000000000009, A2000000000000000000000A, A2000000000000000000000B, A2000000000000000000000C,
+				A1000000000000000000000A /* PrivacyInfo.xcprivacy in Resources */,
+				A1000000000000000000000C /* Assets.xcassets in Resources */,
+				A20000000000000000000020 /* Localizable.xcstrings in Resources */,
+				A20000000000000000000021 /* InfoPlist.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		C30000000000000000000002 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000009, A2000000000000000000000D, A20000000000000000000011); runOnlyForDeploymentPostprocessing = 0; };
+		C40000000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C30000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000001 /* GlucoDiaryApp.swift in Sources */,
+				A10000000000000000000002 /* Models.swift in Sources */,
+				A10000000000000000000003 /* DiaryStore.swift in Sources */,
+				A10000000000000000000004 /* Components.swift in Sources */,
+				A10000000000000000000005 /* RootView.swift in Sources */,
+				A10000000000000000000006 /* EntryEditor.swift in Sources */,
+				A10000000000000000000007 /* ReportsView.swift in Sources */,
+				A10000000000000000000008 /* SettingsView.swift in Sources */,
+				A1000000000000000000000B /* ReminderManager.swift in Sources */,
+				A1000000000000000000000D /* MedicationChecklist.swift in Sources */,
+				A20000000000000000000001 /* GlucoseSource.swift in Sources */,
+				A20000000000000000000002 /* SensorReadingStore.swift in Sources */,
+				A20000000000000000000003 /* SensorManager.swift in Sources */,
+				A20000000000000000000004 /* SensorViews.swift in Sources */,
+				A20000000000000000000010 /* SensorAlarms.swift in Sources */,
+				A20000000000000000000005 /* PreLibre2.swift in Sources */,
+				A20000000000000000000006 /* LibreCRC.swift in Sources */,
+				A20000000000000000000007 /* LibreSensorType.swift in Sources */,
+				A20000000000000000000008 /* LibreSensorSerialNumber.swift in Sources */,
+				A20000000000000000000009 /* LibreAlgorithm.swift in Sources */,
+				A2000000000000000000000A /* Libre2Protocol.swift in Sources */,
+				A2000000000000000000000B /* Libre2NFCReader.swift in Sources */,
+				A2000000000000000000000C /* Libre2PlusEUSource.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C30000000000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000009 /* GlucoDiaryTests.swift in Sources */,
+				A2000000000000000000000D /* Libre2Tests.swift in Sources */,
+				A20000000000000000000011 /* SensorAlarmTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		C50000000000000000000001 = {isa = PBXTargetDependency; target = E10000000000000000000001; targetProxy = C10000000000000000000001; };
+		C50000000000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E10000000000000000000001 /* GlucoDiary */;
+			targetProxy = C10000000000000000000001 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		F30000000000000000000001 = {
+		F30000000000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
@@ -227,7 +350,7 @@
 			};
 			name = Debug;
 		};
-		F30000000000000000000002 = {
+		F30000000000000000000002 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
@@ -242,26 +365,29 @@
 			};
 			name = Release;
 		};
-		F30000000000000000000003 = {
+		F30000000000000000000003 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = GlucoDiary/GlucoDiary.entitlements;
-				CURRENT_PROJECT_VERSION = 5;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = VA36V9Z94Y;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = GlucoDiary/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = GlucoDiary;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NFCReaderUsageDescription = "GlucoDiary считывает сенсор FreeStyle Libre 2 Plus по NFC, чтобы подключить его по Bluetooth.";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "GlucoDiary получает показания глюкозы напрямую от вашего сенсора FreeStyle Libre 2 Plus по Bluetooth. Данные остаются на этом iPhone.";
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
-				MARKETING_VERSION = 2.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.myprivatediary.glucodiary2026;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -272,26 +398,29 @@
 			};
 			name = Debug;
 		};
-		F30000000000000000000004 = {
+		F30000000000000000000004 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = GlucoDiary/GlucoDiary.entitlements;
-				CURRENT_PROJECT_VERSION = 5;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = VA36V9Z94Y;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = GlucoDiary/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = GlucoDiary;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NFCReaderUsageDescription = "GlucoDiary считывает сенсор FreeStyle Libre 2 Plus по NFC, чтобы подключить его по Bluetooth.";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "GlucoDiary получает показания глюкозы напрямую от вашего сенсора FreeStyle Libre 2 Plus по Bluetooth. Данные остаются на этом iPhone.";
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
-				MARKETING_VERSION = 2.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.myprivatediary.glucodiary2026;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -302,15 +431,19 @@
 			};
 			name = Release;
 		};
-		F30000000000000000000005 = {
+		F30000000000000000000005 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks");
-				PRODUCT_BUNDLE_IDENTIFIER = com.myprivatediary.glucodiary2026.tests;
 				DEVELOPMENT_TEAM = VA36V9Z94Y;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.myprivatediary.glucodiary2026.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -318,15 +451,19 @@
 			};
 			name = Debug;
 		};
-		F30000000000000000000006 = {
+		F30000000000000000000006 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks");
-				PRODUCT_BUNDLE_IDENTIFIER = com.myprivatediary.glucodiary2026.tests;
 				DEVELOPMENT_TEAM = VA36V9Z94Y;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.myprivatediary.glucodiary2026.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -337,10 +474,34 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		F20000000000000000000001 = {isa = XCConfigurationList; buildConfigurations = (F30000000000000000000001, F30000000000000000000002); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-		F20000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (F30000000000000000000003, F30000000000000000000004); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-		F20000000000000000000003 = {isa = XCConfigurationList; buildConfigurations = (F30000000000000000000005, F30000000000000000000006); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		F20000000000000000000001 /* Build configuration list for PBXProject "GlucoDiary" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F30000000000000000000001 /* Debug */,
+				F30000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F20000000000000000000002 /* Build configuration list for PBXNativeTarget "GlucoDiary" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F30000000000000000000003 /* Debug */,
+				F30000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F20000000000000000000003 /* Build configuration list for PBXNativeTarget "GlucoDiaryTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F30000000000000000000005 /* Debug */,
+				F30000000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 	};
-	rootObject = F10000000000000000000001;
+	rootObject = F10000000000000000000001 /* Project object */;
 }

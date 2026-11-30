@@ -10,17 +10,20 @@ enum InsulinKind: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .rapid: "Быстрый / короткий"
-        case .basal: "Базальный / длительный"
-        case .other: "Другой"
+        case .rapid: String(localized: "Быстрый / короткий")
+        case .basal: String(localized: "Базальный / длительный")
+        case .other: String(localized: "Другой")
         }
     }
 
+    /// Russian name for the CSV export, whose format does not follow the app language.
+    var csvTitle: String { Self.legacyValues.first { $0.value == self }?.key ?? rawValue }
+
     /// Frozen: the exact strings written by versions up to 1.3. Never edit.
     fileprivate static let legacyValues: [String: InsulinKind] = [
-        "Быстрый / короткий": .rapid,
-        "Базальный / длительный": .basal,
-        "Другой": .other
+        "Быстрый / короткий": .rapid, // not localized: stored data
+        "Базальный / длительный": .basal, // not localized: stored data
+        "Другой": .other // not localized: stored data
     ]
 }
 
@@ -45,21 +48,24 @@ enum MealContext: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .unspecified: "Без отметки"
-        case .fasting: "Натощак"
-        case .beforeMeal: "До еды"
-        case .afterMeal: "После еды"
-        case .bedtime: "Перед сном"
+        case .unspecified: String(localized: "Без отметки")
+        case .fasting: String(localized: "Натощак")
+        case .beforeMeal: String(localized: "До еды")
+        case .afterMeal: String(localized: "После еды")
+        case .bedtime: String(localized: "Перед сном")
         }
     }
 
+    /// Russian name for the CSV export, whose format does not follow the app language.
+    var csvTitle: String { Self.legacyValues.first { $0.value == self }?.key ?? rawValue }
+
     /// Frozen: the exact strings written by versions up to 1.3. Never edit.
     fileprivate static let legacyValues: [String: MealContext] = [
-        "Без отметки": .unspecified,
-        "Натощак": .fasting,
-        "До еды": .beforeMeal,
-        "После еды": .afterMeal,
-        "Перед сном": .bedtime
+        "Без отметки": .unspecified, // not localized: stored data
+        "Натощак": .fasting, // not localized: stored data
+        "До еды": .beforeMeal, // not localized: stored data
+        "После еды": .afterMeal, // not localized: stored data
+        "Перед сном": .bedtime // not localized: stored data
     ]
 }
 
@@ -141,16 +147,26 @@ struct InsulinCalculation: Codable, Equatable {
         return true
     }
 
-    /// e.g. "4 ХЕ × 1,5 + 1 = 7 ед." or "4 ХЕ × 1,3 = 5,2 → 5 ед."
+    /// e.g. "4 ХЕ × 1,5 + 1 = 7 ед." or "4 ХЕ × 1,3 = 5,2 → 5 ед." in the app language.
     var formula: String {
-        var text = "\(NumberInput.display(breadUnits)) ХЕ"
-        if let coefficient { text += " × \(NumberInput.display(coefficient))" }
+        formula(breadUnitName: String(localized: "ХЕ"), insulinUnit: String(localized: "ед."), locale: .autoupdatingCurrent)
+    }
+
+    /// Always Russian with a decimal comma: the CSV export format is fixed.
+    var csvFormula: String {
+        formula(breadUnitName: "ХЕ", insulinUnit: "ед.", locale: NumberInput.csvLocale) // not localized: fixed export format
+    }
+
+    private func formula(breadUnitName: String, insulinUnit: String, locale: Locale) -> String {
+        func number(_ value: Double) -> String { NumberInput.display(value, locale: locale) }
+        var text = "\(number(breadUnits)) \(breadUnitName)"
+        if let coefficient { text += " × \(number(coefficient))" }
         if let correction, correction != 0 {
-            text += (correction > 0 ? " + " : " − ") + NumberInput.display(abs(correction))
+            text += (correction > 0 ? " + " : " − ") + number(abs(correction))
         }
-        text += " = " + (exact < 0 ? "−" : "") + NumberInput.display(abs(exact))
-        if result != exact { text += " → \(NumberInput.display(result))" }
-        return text + " ед."
+        text += " = " + (exact < 0 ? "−" : "") + number(abs(exact))
+        if result != exact { text += " → \(number(result))" }
+        return text + " " + insulinUnit
     }
 }
 
@@ -192,17 +208,17 @@ enum InsulinCalculator {
         var factor: Double?
         if !coefficient.trimmingCharacters(in: .whitespaces).isEmpty {
             guard let value = NumberInput.parse(coefficient), value > 0 else {
-                return .failure(CalculatorError("Коэффициент: введите число больше нуля, например 1,5, или оставьте поле пустым."))
+                return .failure(CalculatorError(String(localized: "Коэффициент: введите число больше нуля, например 1,5, или оставьте поле пустым.")))
             }
             guard value <= maxCoefficient else {
-                return .failure(CalculatorError("Коэффициент больше \(NumberInput.display(maxCoefficient)). Проверьте, нет ли опечатки (например, 15 вместо 1,5)."))
+                return .failure(CalculatorError(String(localized: "Коэффициент больше \(NumberInput.display(maxCoefficient)). Проверьте, нет ли опечатки (например, 15 вместо 1,5).")))
             }
             factor = value
         }
         var signed: Double?
         if !correction.trimmingCharacters(in: .whitespaces).isEmpty {
             guard let value = NumberInput.parse(correction), value <= NumberInput.maximum else {
-                return .failure(CalculatorError("Коррекция: введите число единиц, например 1 или 0,5, или оставьте поле пустым."))
+                return .failure(CalculatorError(String(localized: "Коррекция: введите число единиц, например 1 или 0,5, или оставьте поле пустым.")))
             }
             signed = correctionIsNegative ? -value : value
         }
@@ -231,16 +247,25 @@ enum NumberInput {
         return number
     }
 
-    static func display(_ value: Double?, digits: Int = 6) -> String {
+    /// The CSV export keeps the Russian decimal comma whatever the app language.
+    static let csvLocale = Locale(identifier: "ru_RU")
+
+    /// Numbers follow the device's region settings (5,5 or 5.5); input accepts both.
+    static func display(_ value: Double?, digits: Int = 6, locale: Locale = .autoupdatingCurrent) -> String {
         guard let value else { return "—" }
-        return value.formatted(.number.locale(Locale(identifier: "ru_RU"))
+        return value.formatted(.number.locale(locale)
             .precision(.fractionLength(0...digits)))
     }
 
-    static func editable(_ value: Double?) -> String {
+    static func editable(_ value: Double?, locale: Locale = .autoupdatingCurrent) -> String {
         guard let value else { return "" }
-        return value.formatted(.number.locale(Locale(identifier: "ru_RU"))
+        return value.formatted(.number.locale(locale)
             .grouping(.never).precision(.fractionLength(0...6)))
+    }
+
+    /// Example value for an empty field, e.g. "5,5" or "5.5".
+    static func placeholder(_ value: Double, fractionDigits: Int = 1) -> String {
+        value.formatted(.number.precision(.fractionLength(fractionDigits)))
     }
 }
 
@@ -255,16 +280,16 @@ enum Plausibility {
     static func warning(for entry: DiaryEntry) -> String? {
         var unusual: [String] = []
         if let glucose = entry.glucose, !Self.glucose.contains(glucose) {
-            unusual.append("глюкоза \(NumberInput.display(glucose)) ммоль/л")
+            unusual.append(String(localized: "глюкоза \(NumberInput.display(glucose)) ммоль/л"))
         }
         if let breadUnits = entry.breadUnits, breadUnits > maxBreadUnits {
-            unusual.append("\(NumberInput.display(breadUnits)) ХЕ")
+            unusual.append(String(localized: "\(NumberInput.display(breadUnits)) ХЕ"))
         }
         if let insulin = entry.insulin, insulin > maxInsulin {
-            unusual.append("инсулин \(NumberInput.display(insulin)) ед.")
+            unusual.append(String(localized: "инсулин \(NumberInput.display(insulin)) ед."))
         }
         guard !unusual.isEmpty else { return nil }
-        return "Необычное значение: \(unusual.joined(separator: ", ")). Проверьте, нет ли опечатки (например, 55 вместо 5,5)."
+        return String(localized: "Необычное значение: \(unusual.joined(separator: ", ")). Проверьте, нет ли опечатки (например, 55 вместо 5,5).")
     }
 }
 
@@ -355,7 +380,7 @@ enum DiaryStats {
         let days = seconds / 86_400
         let clock = String(format: "%02d:%02d:%02d",
                            (seconds % 86_400) / 3_600, (seconds % 3_600) / 60, seconds % 60)
-        return days > 0 ? "\(days) дн. \(clock)" : clock
+        return days > 0 ? String(localized: "\(days) дн. \(clock)") : clock
     }
 
     static func outsideRange(_ entries: [DiaryEntry], low: Double, high: Double,
@@ -405,11 +430,11 @@ enum DiaryStats {
     static func distribution(_ entries: [DiaryEntry], low: Double, high: Double) -> [RangeCount] {
         let values = entries.compactMap(\.glucose)
         return [
-            RangeCount(id: 0, label: "Ниже \(NumberInput.display(low))",
+            RangeCount(id: 0, label: String(localized: "Ниже \(NumberInput.display(low))"),
                        count: values.filter { $0 < low }.count, total: values.count),
             RangeCount(id: 1, label: "\(NumberInput.display(low))–\(NumberInput.display(high))",
                        count: values.filter { $0 >= low && $0 <= high }.count, total: values.count),
-            RangeCount(id: 2, label: "Выше \(NumberInput.display(high))",
+            RangeCount(id: 2, label: String(localized: "Выше \(NumberInput.display(high))"),
                        count: values.filter { $0 > high }.count, total: values.count)
         ]
     }
@@ -427,19 +452,20 @@ enum CSVExport {
 
     static func make(_ entries: [DiaryEntry]) -> String {
         let formatter = ISO8601DateFormatter()
-        var rows = ["ID;Дата UTC (ISO 8601);Глюкоза (ммоль/л);ХЕ;Инсулин (ед.);Тип инсулина;Контекст;Заметка;Расчёт инсулина;Источник глюкозы"]
+        // not localized: the CSV format (Russian headers, ";" and decimal comma) is fixed.
+        var rows = ["ID;Дата UTC (ISO 8601);Глюкоза (ммоль/л);ХЕ;Инсулин (ед.);Тип инсулина;Контекст;Заметка;Расчёт инсулина;Источник глюкозы"] // not localized: fixed export format
         rows += entries.sorted { $0.date < $1.date }.map { entry in
             [
                 entry.id.uuidString, formatter.string(from: entry.date),
                 // Decimal comma, as Russian Excel expects with ";" separators;
                 // "5.5" would be auto-converted to a date (5 May).
-                NumberInput.editable(entry.glucose),
-                NumberInput.editable(entry.breadUnits),
-                NumberInput.editable(entry.insulin),
-                entry.insulin == nil ? "" : entry.insulinKind.title,
-                entry.context.title, entry.note,
-                entry.calculation?.formula ?? "",
-                entry.glucose == nil ? "" : entry.glucoseOrigin == .sensor ? "сенсор" : "вручную"
+                NumberInput.editable(entry.glucose, locale: NumberInput.csvLocale),
+                NumberInput.editable(entry.breadUnits, locale: NumberInput.csvLocale),
+                NumberInput.editable(entry.insulin, locale: NumberInput.csvLocale),
+                entry.insulin == nil ? "" : entry.insulinKind.csvTitle,
+                entry.context.csvTitle, entry.note,
+                entry.calculation?.csvFormula ?? "",
+                entry.glucose == nil ? "" : entry.glucoseOrigin == .sensor ? "сенсор" : "вручную" // not localized: fixed export format
             ].map(cell).joined(separator: ";")
         }
         return "\u{FEFF}" + rows.joined(separator: "\r\n")

@@ -94,12 +94,12 @@ final class Libre2PlusEUSource: NSObject, GlucoseSource {
                 if central == nil { makeCentral() } else { resume() }
             } catch {
                 let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
-                stateSubject.send(pairing == nil ? .failed(message) : .failed(message + " Прежний сенсор остаётся подключённым."))
+                stateSubject.send(pairing == nil ? .failed(message) : .failed(message + " " + String(localized: "Прежний сенсор остаётся подключённым.")))
                 if pairing != nil { resume() }
             }
         }
         #else
-        stateSubject.send(.failed("NFC недоступно."))
+        stateSubject.send(.failed(String(localized: "NFC недоступно.")))
         #endif
     }
 
@@ -214,7 +214,7 @@ final class Libre2PlusEUSource: NSObject, GlucoseSource {
                 let decrypted = try Libre2Protocol.decryptBLE(sensorUID: pairing.sensorUID, data: frame)
                 if let wear = Libre2Protocol.wearMinutes(decryptedBLE: decrypted),
                    let maxDays = pairing.type?.maxSensorAgeInDays, Double(wear) >= maxDays * 1440 {
-                    stateSubject.send(.failed("Срок сенсора истёк. Показания больше не сохраняются."))
+                    stateSubject.send(.failed(String(localized: "Срок сенсора истёк. Показания больше не сохраняются.")))
                     return
                 }
                 let readings = try Libre2Protocol.parseBLE(decrypted, parameters: pairing.parameters,
@@ -228,7 +228,7 @@ final class Libre2PlusEUSource: NSObject, GlucoseSource {
                 failedFrames += 1
                 if failedFrames >= 3 {
                     let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
-                    stateSubject.send(.failed(message + " Если ошибка повторяется, отключите сенсор и подключите его заново."))
+                    stateSubject.send(.failed(message + " " + String(localized: "Если ошибка повторяется, отключите сенсор и подключите его заново.")))
                 }
             }
         }
@@ -290,11 +290,11 @@ extension Libre2PlusEUSource: CBCentralManagerDelegate, CBPeripheralDelegate {
             case .poweredOn:
                 resume()
             case .poweredOff:
-                stateSubject.send(.waiting("Bluetooth выключен."))
+                stateSubject.send(.waiting(String(localized: "Bluetooth выключен.")))
             case .unauthorized:
-                stateSubject.send(.failed("Нет доступа к Bluetooth. Разрешите его в Настройках iOS → GlucoDiary."))
+                stateSubject.send(.failed(String(localized: "Нет доступа к Bluetooth. Разрешите его в Настройках iOS → GlucoDiary.")))
             case .unsupported:
-                stateSubject.send(.failed("Bluetooth LE не поддерживается."))
+                stateSubject.send(.failed(String(localized: "Bluetooth LE не поддерживается.")))
             default:
                 break
             }
@@ -337,7 +337,7 @@ extension Libre2PlusEUSource: CBCentralManagerDelegate, CBPeripheralDelegate {
             assembler.reset()
             guard pairing != nil, peripheral == self.peripheral else { return }
             // Libre 2 disconnects regularly; a pending connection resumes as soon as it is back in range.
-            stateSubject.send(.waiting("Ожидание сенсора…"))
+            stateSubject.send(.waiting(String(localized: "Ожидание сенсора…")))
             central.connect(peripheral, options: connectOptions)
         }
     }

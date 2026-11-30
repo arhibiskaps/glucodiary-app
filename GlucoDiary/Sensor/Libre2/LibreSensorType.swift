@@ -110,13 +110,13 @@ enum LibreSensorState: Equatable {
 
     var russianDescription: String {
         switch self {
-        case .notYetStarted: "сенсор ещё не активирован"
-        case .starting: "сенсор прогревается"
-        case .ready: "сенсор работает"
-        case .expired: "срок сенсора истёк"
-        case .shutdown: "сенсор отключён"
-        case .failure: "ошибка сенсора"
-        case .unknown: "состояние сенсора неизвестно"
+        case .notYetStarted: String(localized: "сенсор ещё не активирован")
+        case .starting: String(localized: "сенсор прогревается")
+        case .ready: String(localized: "сенсор работает")
+        case .expired: String(localized: "срок сенсора истёк")
+        case .shutdown: String(localized: "сенсор отключён")
+        case .failure: String(localized: "ошибка сенсора")
+        case .unknown: String(localized: "состояние сенсора неизвестно")
         }
     }
 }

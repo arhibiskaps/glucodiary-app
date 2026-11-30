@@ -1,0 +1,3516 @@
+{
+  "sourceLanguage": "ru",
+  "version": "1.0",
+  "strings": {
+    "%@\nДанные не будут перезаписаны.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@\nYour data will not be overwritten."
+          }
+        }
+      }
+    },
+    "%@ · %@%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@%@"
+          }
+        }
+      }
+    },
+    "%@ ХЕ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ BU"
+          }
+        }
+      }
+    },
+    "%@ ед.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ U"
+          }
+        }
+      }
+    },
+    "%@ ед. (= ХЕ)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ U (= BU)"
+          }
+        }
+      }
+    },
+    "%@ ммоль/л": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ mmol/L"
+          }
+        }
+      }
+    },
+    "%@ ммоль/л%@ в %@. Проверьте глюкометром.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ mmol/L%@ at %@. Check with a blood glucose meter."
+          }
+        }
+      }
+    },
+    "%@%% · %lld %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@%% · %lld %@"
+          }
+        }
+      }
+    },
+    "%@: введите неотрицательное число, например 5,5. Не больше 6 знаков после запятой.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: enter a non-negative number, for example 5.5. No more than 6 decimal places."
+          }
+        }
+      }
+    },
+    "%@: превышен технический предел ввода 1 000 000. Проверьте число.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: exceeds the technical input limit of 1,000,000. Check the number."
+          }
+        }
+      }
+    },
+    "%lld дн.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld days"
+          }
+        }
+      }
+    },
+    "%lld дн. %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld d %@"
+          }
+        }
+      }
+    },
+    "%lld дн. %lld ч": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld d %lld h"
+          }
+        }
+      }
+    },
+    "%lld дн. назад": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld d ago"
+          }
+        }
+      }
+    },
+    "%lld зам.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld meas."
+          }
+        }
+      }
+    },
+    "%lld зап.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld entries"
+          }
+        }
+      }
+    },
+    "%lld из %lld мин (%lld %%)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld min (%lld%%)"
+          }
+        }
+      }
+    },
+    "%lld мин": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        }
+      }
+    },
+    "%lld мин назад": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min ago"
+          }
+        }
+      }
+    },
+    "%lld ч %lld мин": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld h %lld min"
+          }
+        }
+      }
+    },
+    "%lld ч %lld мин назад": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld h %lld min ago"
+          }
+        }
+      }
+    },
+    "+ добавить": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ add"
+          }
+        }
+      }
+    },
+    "Bluetooth LE не поддерживается.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth LE is not supported."
+          }
+        }
+      }
+    },
+    "Bluetooth выключен.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth is off."
+          }
+        }
+      }
+    },
+    "CSV — для просмотра в таблицах. Резервная копия (JSON) — для восстановления дневника на этом или другом устройстве. Обе включают записи показателей, заметки и дозы инсулина; отметки таблеток пока не включены. Файлы не зашифрованы. Вы сами выбираете место сохранения.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV is for viewing in spreadsheets. The backup (JSON) restores the diary on this or another device. Both include entries, notes and insulin doses; pill check-offs are not included yet. The files are not encrypted. You choose where to save them."
+          }
+        }
+      }
+    },
+    "FreeStyle Libre 2 Plus (EU), напрямую по Bluetooth, без интернета. Перед подключением выключите Bluetooth для приложения Abbott: Настройки iOS → приложение FreeStyle Libre / LibreLink → Bluetooth. После подключения к GlucoDiary приложение Abbott не получает данные и не подаёт тревоги с этого сенсора, пока вы снова не отсканируете сенсор в нём. «Подставлять глюкозу»: новая запись получает последнее значение сенсора не старше 5 минут; его можно изменить.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FreeStyle Libre 2 Plus (EU), directly over Bluetooth, no internet. Before connecting, turn off Bluetooth for the Abbott app: iOS Settings → FreeStyle Libre / LibreLink app → Bluetooth. Once connected to GlucoDiary, the Abbott app gets no data and gives no alarms from this sensor until you scan the sensor in it again. “Fill in glucose”: a new entry gets the latest sensor value, if it is at most 5 minutes old; you can change it."
+          }
+        }
+      }
+    },
+    "GlucoDiary": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GlucoDiary"
+          }
+        }
+      }
+    },
+    "GlucoDiary перестанет получать показания. Сохранённые показания останутся. Чтобы подключить сенсор снова, его нужно будет снова отсканировать.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GlucoDiary will stop receiving readings. Saved readings are kept. To connect the sensor again, you will need to scan it again."
+          }
+        }
+      }
+    },
+    "HbA1c не рассчитывается": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HbA1c is not calculated"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "«Вне нормы» здесь означает вне диапазона из настроек, а не медицинский диагноз. Подсчитываются отдельные замеры, не клинические эпизоды. Значения ровно на границах не включаются.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Out of range” here means outside the range from Settings, not a medical diagnosis. Individual measurements are counted, not clinical episodes. Values exactly on a limit are not included."
+          }
+        }
+      }
+    },
+    "×": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×"
+          }
+        }
+      }
+    },
+    "Базальный / длительный": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basal / long-acting"
+          }
+        }
+      }
+    },
+    "Базовая доза": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base dose"
+          }
+        }
+      }
+    },
+    "Без отметки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tag"
+          }
+        }
+      }
+    },
+    "Будет снята отметка «%@» за выбранный день.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The “%@” check-off for the selected day will be removed."
+          }
+        }
+      }
+    },
+    "Быстрая запись": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick entry"
+          }
+        }
+      }
+    },
+    "Быстрый / короткий": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rapid / short-acting"
+          }
+        }
+      }
+    },
+    "В CSV попадут все записи, включая заметки и дозы. Сохранённый файл не зашифрован.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The CSV will contain all entries, including notes and doses. The saved file is not encrypted."
+          }
+        }
+      }
+    },
+    "В диапазоне": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In range"
+          }
+        }
+      }
+    },
+    "В копии %lld зап. Текущий дневник будет заменён; перед заменой его файл копируется внутри приложения и не удаляется.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup has %lld entries. The current diary will be replaced; before that, its file is copied inside the app and is not deleted."
+          }
+        }
+      }
+    },
+    "В этой версии нет расчётного A1c из референса: дневник хранит отдельные ручные записи и не выдаёт по ним оценку HbA1c.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This version has no estimated A1c: the diary stores individual manual entries and does not estimate HbA1c from them."
+          }
+        }
+      }
+    },
+    "Ваши данные": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your data"
+          }
+        }
+      }
+    },
+    "Введено": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Injected"
+          }
+        }
+      }
+    },
+    "Введите число больше 0 и не больше %@, например 1,5.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a number greater than 0 and no more than %@, for example 1.5."
+          }
+        }
+      }
+    },
+    "Верхняя граница": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upper limit"
+          }
+        }
+      }
+    },
+    "Верхняя граница, ммоль/л": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upper limit, mmol/L"
+          }
+        }
+      }
+    },
+    "Восстановить из резервной копии": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore from backup"
+          }
+        }
+      }
+    },
+    "Восстановление не выполнено, дневник не изменён. %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore failed; the diary was not changed. %@"
+          }
+        }
+      }
+    },
+    "Восстановлено записей: %lld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entries restored: %lld."
+          }
+        }
+      }
+    },
+    "Время": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        }
+      }
+    },
+    "Время отметки: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checked off at: %@"
+          }
+        }
+      }
+    },
+    "Время сканирования истекло. Попробуйте ещё раз.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The scan timed out. Try again."
+          }
+        }
+      }
+    },
+    "Все записи": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All entries"
+          }
+        }
+      }
+    },
+    "Все сохранённые записи появятся здесь.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All saved entries will appear here."
+          }
+        }
+      }
+    },
+    "Всего вне диапазона: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total out of range: %lld"
+          }
+        }
+      }
+    },
+    "Всего записей": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total entries"
+          }
+        }
+      }
+    },
+    "Выберите другую дату или добавьте показатель в дневнике. Пропуски не считаются нулём.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose another date or add a value in the diary. Gaps are not counted as zero."
+          }
+        }
+      }
+    },
+    "Выбрано: %@–%@ ммоль/л": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected: %@–%@ mmol/L"
+          }
+        }
+      }
+    },
+    "Выбрать место сохранения": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose where to save"
+          }
+        }
+      }
+    },
+    "Высокая глюкоза": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High glucose"
+          }
+        }
+      }
+    },
+    "Высокая глюкоза (сенсор)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High glucose (sensor)"
+          }
+        }
+      }
+    },
+    "Выше": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Above"
+          }
+        }
+      }
+    },
+    "Выше %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Above %@"
+          }
+        }
+      }
+    },
+    "Выше %@ ммоль/л: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Above %@ mmol/L: %lld"
+          }
+        }
+      }
+    },
+    "Выше диапазона": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Above range"
+          }
+        }
+      }
+    },
+    "Глюкоза": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glucose"
+          }
+        }
+      }
+    },
+    "Глюкоза · ммоль/л": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glucose · mmol/L"
+          }
+        }
+      }
+    },
+    "Глюкоза должна быть больше нуля.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glucose must be greater than zero."
+          }
+        }
+      }
+    },
+    "Готово": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "Готово. Сенсор подключается по Bluetooth.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done. The sensor is connecting over Bluetooth."
+          }
+        }
+      }
+    },
+    "Данные": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data"
+          }
+        }
+      }
+    },
+    "Данные сенсора не прошли проверку (CRC). Ничего не сохранено.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensor data failed the check (CRC). Nothing was saved."
+          }
+        }
+      }
+    },
+    "Данные устарели: последнее значение %@ (%@).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data is stale: last value %@ (%@)."
+          }
+        }
+      }
+    },
+    "Дата": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
+    "Дата и время": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date and time"
+          }
+        }
+      }
+    },
+    "Диапазон": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Range"
+          }
+        }
+      }
+    },
+    "Диапазон глюкозы": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glucose range"
+          }
+        }
+      }
+    },
+    "Дневник": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diary"
+          }
+        }
+      }
+    },
+    "Дневник не загружен": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diary not loaded"
+          }
+        }
+      }
+    },
+    "Дневник хранится в файле приложения с защитой данных iOS. Системная резервная копия устройства может включать этот файл в зависимости от ваших настроек.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The diary is stored in the app's file with iOS Data Protection. A device backup may include this file, depending on your settings."
+          }
+        }
+      }
+    },
+    "Дней подряд: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days in a row: %lld"
+          }
+        }
+      }
+    },
+    "Дни с замерами: %lld из %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days with measurements: %lld of %lld"
+          }
+        }
+      }
+    },
+    "Дни с показаниями сенсора: %lld из %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days with sensor readings: %lld of %lld"
+          }
+        }
+      }
+    },
+    "Днём": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daytime"
+          }
+        }
+      }
+    },
+    "До еды": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before meal"
+          }
+        }
+      }
+    },
+    "Добавьте глюкозу, съеденные ХЕ или уже введённый инсулин.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add glucose, the BU you ate, or insulin you have injected."
+          }
+        }
+      }
+    },
+    "Добавьте первую запись, чтобы начать отсчёт.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add your first entry to start the timer."
+          }
+        }
+      }
+    },
+    "Доза = ХЕ × коэффициент ± коррекция. Коэффициент назначает врач; приложение его не подбирает. Он подставляется в новые записи и меняется в каждой записи отдельно; изменение здесь не пересчитывает сохранённые записи. Коррекцию вы вводите сами, она никогда не рассчитывается по глюкозе. Округление — до ближайшего шага вашей шприц-ручки.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose = BU × coefficient ± correction. Your doctor sets the coefficient; the app does not choose it. It is filled into new entries and can be changed in each entry; changing it here does not recalculate saved entries. You enter the correction yourself; it is never calculated from glucose. Rounding is to the nearest step of your insulin pen."
+          }
+        }
+      }
+    },
+    "Доля": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        }
+      }
+    },
+    "Доля измерений, %": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share of measurements, %"
+          }
+        }
+      }
+    },
+    "Доля показаний сенсора (примерно доля времени, если данные без больших пропусков). Показания не проверены. Границы диапазона включены в среднюю категорию.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share of sensor readings (roughly the share of time, if there are no large gaps). Readings are unverified. The range limits are included in the middle category."
+          }
+        }
+      }
+    },
+    "Другой": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        }
+      }
+    },
+    "Единицы": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Units"
+          }
+        }
+      }
+    },
+    "Единицы глюкозы": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glucose units"
+          }
+        }
+      }
+    },
+    "Если ошибка повторяется, отключите сенсор и подключите его заново.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the error repeats, disconnect the sensor and connect it again."
+          }
+        }
+      }
+    },
+    "Заменить (%lld зап.)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace (%lld entries)"
+          }
+        }
+      }
+    },
+    "Заменить дневник резервной копией?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace the diary with the backup?"
+          }
+        }
+      }
+    },
+    "Замеров": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measurements"
+          }
+        }
+      }
+    },
+    "Заметка: еда, активность, самочувствие": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note: food, activity, how you feel"
+          }
+        }
+      }
+    },
+    "Заполните хотя бы один показатель.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill in at least one value."
+          }
+        }
+      }
+    },
+    "Запрос разрешения…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requesting permission…"
+          }
+        }
+      }
+    },
+    "Значения вне нормы": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Out-of-range values"
+          }
+        }
+      }
+    },
+    "Значения и время": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Values and times"
+          }
+        }
+      }
+    },
+    "Значения сенсора не проверены. Перед любым решением о лечении сверьте их с глюкометром.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensor values are unverified. Check them with a blood glucose meter before any treatment decision."
+          }
+        }
+      }
+    },
+    "Изменить запись": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit entry"
+          }
+        }
+      }
+    },
+    "Изменить или удалить запись": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit or delete the entry"
+          }
+        }
+      }
+    },
+    "Измерения в диапазоне": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measurements in range"
+          }
+        }
+      }
+    },
+    "Инсулин": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insulin"
+          }
+        }
+      }
+    },
+    "Инсулин введён": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insulin injected"
+          }
+        }
+      }
+    },
+    "Исправить": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fix"
+          }
+        }
+      }
+    },
+    "Итоги дня": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day summary"
+          }
+        }
+      }
+    },
+    "Каждая точка — отдельный ручной замер. Между точками нет данных. Зелёная область показывает диапазон из настроек.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each point is a separate manual measurement. There is no data between points. The green area shows the range from Settings."
+          }
+        }
+      }
+    },
+    "Каждые %lld мин": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every %lld min"
+          }
+        }
+      }
+    },
+    "Калькулятор в записи": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculator in entries"
+          }
+        }
+      }
+    },
+    "Категория": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category"
+          }
+        }
+      }
+    },
+    "Количество по интервалам": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Count by interval"
+          }
+        }
+      }
+    },
+    "Конец": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End"
+          }
+        }
+      }
+    },
+    "Контекст": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Context"
+          }
+        }
+      }
+    },
+    "Конфиденциальность": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        }
+      }
+    },
+    "Коррекция": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correction"
+          }
+        }
+      }
+    },
+    "Коррекция (необязательно)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correction (optional)"
+          }
+        }
+      }
+    },
+    "Коррекция больше базовой дозы. Доза не может быть меньше 0, показан 0.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The correction is larger than the base dose. A dose cannot be below 0, so 0 is shown."
+          }
+        }
+      }
+    },
+    "Коррекция: введите число единиц, например 1 или 0,5, или оставьте поле пустым.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correction: enter a number of units, for example 1 or 0.5, or leave the field empty."
+          }
+        }
+      }
+    },
+    "Коэффициент": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coefficient"
+          }
+        }
+      }
+    },
+    "Коэффициент (необязательно)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coefficient (optional)"
+          }
+        }
+      }
+    },
+    "Коэффициент больше %@. Проверьте, нет ли опечатки (например, 15 вместо 1,5).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The coefficient is greater than %@. Check for a typo (for example, 15 instead of 1.5)."
+          }
+        }
+      }
+    },
+    "Коэффициент по умолчанию": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default coefficient"
+          }
+        }
+      }
+    },
+    "Коэффициент: введите число больше нуля, например 1,5, или оставьте поле пустым.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coefficient: enter a number greater than zero, for example 1.5, or leave the field empty."
+          }
+        }
+      }
+    },
+    "Лабораторный результат можно сохранить текстом в заметке к записи. Отдельный журнал лабораторных результатов пока не реализован.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can save a lab result as text in an entry's note. A separate lab results log is not available yet."
+          }
+        }
+      }
+    },
+    "Линия: минимум–максимум; точка: среднее в трёхчасовом интервале по показаниям сенсора (не проверены). Это не AGP.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line: minimum–maximum; point: average of sensor readings (unverified) in each three-hour interval. This is not an AGP."
+          }
+        }
+      }
+    },
+    "Линия: минимум–максимум; точка: среднее в трёхчасовом интервале. Это профиль ручных замеров, не AGP и не процентили датчика.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line: minimum–maximum; point: average in each three-hour interval. This is a profile of manual measurements, not an AGP or sensor percentiles."
+          }
+        }
+      }
+    },
+    "Личный дневник ручных записей, не медицинское изделие. Калькулятор инсулина только применяет ваш коэффициент и вашу коррекцию; рекомендаций по дозам нет. Показания сенсора не проверены и не являются основанием для лечения без глюкометра. Тревоги сенсора — обычные локальные уведомления, не медицинская система оповещения.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A personal diary of manual entries, not a medical device. The insulin calculator only applies your coefficient and your correction; it gives no dose recommendations. Sensor readings are unverified and are not a basis for treatment without a blood glucose meter. Sensor alarms are ordinary local notifications, not a medical alarm system."
+          }
+        }
+      }
+    },
+    "Максимум": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum"
+          }
+        }
+      }
+    },
+    "Мин. %@, макс. %@ · %lld зам.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Min %@, max %@ · %lld meas."
+          }
+        }
+      }
+    },
+    "Минимум": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimum"
+          }
+        }
+      }
+    },
+    "Можно заполнить одно, два или три поля. Пустое поле означает «не указано», а не ноль. Допустимы запятая и точка, до 6 знаков после разделителя.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can fill in one, two or three fields. An empty field means “not given”, not zero. Both comma and point are accepted, with up to 6 decimal places."
+          }
+        }
+      }
+    },
+    "Напоминание": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminder"
+          }
+        }
+      }
+    },
+    "Напоминание не запланировано: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminder not scheduled: %@"
+          }
+        }
+      }
+    },
+    "Напоминать через 3 часа": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind me after 3 hours"
+          }
+        }
+      }
+    },
+    "Настройки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "Натощак": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasting"
+          }
+        }
+      }
+    },
+    "Начало": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
+    "Начало работы": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Started"
+          }
+        }
+      }
+    },
+    "Начальные границы 3,9–10,0 взяты из ваших референсов и не являются персональным назначением. Установите границы, согласованные с врачом. Изменение пересчитает все отчёты, но не изменит записи.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The default limits 3.9–10.0 are a starting point, not a personal prescription. Set the limits agreed with your doctor. Changing them recalculates all reports but does not change entries."
+          }
+        }
+      }
+    },
+    "Не использовать коэффициент": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't use a coefficient"
+          }
+        }
+      }
+    },
+    "Не отмечено": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not checked off"
+          }
+        }
+      }
+    },
+    "Не повторять": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't repeat"
+          }
+        }
+      }
+    },
+    "Не подключён": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not connected"
+          }
+        }
+      }
+    },
+    "Не сохранять": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't save"
+          }
+        }
+      }
+    },
+    "Не сохранять изменения?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard changes?"
+          }
+        }
+      }
+    },
+    "Не удалось запросить разрешение: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not request permission: %@"
+          }
+        }
+      }
+    },
+    "Не удалось получить калибровку сенсора. Ничего не сохранено. Отсканируйте сенсор ещё раз.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not get the sensor calibration. Nothing was saved. Scan the sensor again."
+          }
+        }
+      }
+    },
+    "Не удалось прочитать отметки таблеток. %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read the pill check-offs. %@"
+          }
+        }
+      }
+    },
+    "Не удалось прочитать сенсор.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read the sensor."
+          }
+        }
+      }
+    },
+    "Не удалось прочитать сенсор: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read the sensor: %@"
+          }
+        }
+      }
+    },
+    "Не удалось сохранить изменения": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save the changes"
+          }
+        }
+      }
+    },
+    "Не удалось сохранить копию": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save the copy"
+          }
+        }
+      }
+    },
+    "Не удалось сохранить отметку": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save the check-off"
+          }
+        }
+      }
+    },
+    "Не удалось сохранить показания сенсора: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save sensor readings: %@"
+          }
+        }
+      }
+    },
+    "Не удалось экспортировать": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export failed"
+          }
+        }
+      }
+    },
+    "Нельзя записать уже выполненное действие будущим временем.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can't record something already done with a future time."
+          }
+        }
+      }
+    },
+    "Необычное значение: %@. Проверьте, нет ли опечатки (например, 55 вместо 5,5).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unusual value: %@. Check for a typo (for example, 55 instead of 5.5)."
+          }
+        }
+      }
+    },
+    "Неполные данные сенсора.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incomplete sensor data."
+          }
+        }
+      }
+    },
+    "Нет": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "Нет данных с сенсора": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No data from the sensor"
+          }
+        }
+      }
+    },
+    "Нет доступа к Bluetooth. Разрешите его в Настройках iOS → GlucoDiary.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No access to Bluetooth. Allow it in iOS Settings → GlucoDiary."
+          }
+        }
+      }
+    },
+    "Нет замеров глюкозы": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No glucose measurements"
+          }
+        }
+      }
+    },
+    "Нет записей": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No entries"
+          }
+        }
+      }
+    },
+    "Нет показаний %lld мин (последнее в %@). Держите iPhone рядом с сенсором и откройте GlucoDiary.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No readings for %lld min (last at %@). Keep your iPhone near the sensor and open GlucoDiary."
+          }
+        }
+      }
+    },
+    "Нет показаний дольше": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No readings for longer than"
+          }
+        }
+      }
+    },
+    "Нет показаний сенсора": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sensor readings"
+          }
+        }
+      }
+    },
+    "Ниже": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Below"
+          }
+        }
+      }
+    },
+    "Ниже %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Below %@"
+          }
+        }
+      }
+    },
+    "Ниже %@ ммоль/л: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Below %@ mmol/L: %lld"
+          }
+        }
+      }
+    },
+    "Ниже диапазона": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Below range"
+          }
+        }
+      }
+    },
+    "Ниже и выше диапазона": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Below and above range"
+          }
+        }
+      }
+    },
+    "Ниже: %lld · Выше: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Below: %lld · Above: %lld"
+          }
+        }
+      }
+    },
+    "Нижняя граница": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lower limit"
+          }
+        }
+      }
+    },
+    "Нижняя граница, ммоль/л": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lower limit, mmol/L"
+          }
+        }
+      }
+    },
+    "Низкая глюкоза": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low glucose"
+          }
+        }
+      }
+    },
+    "Низкая глюкоза (сенсор)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low glucose (sensor)"
+          }
+        }
+      }
+    },
+    "О HbA1c": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About HbA1c"
+          }
+        }
+      }
+    },
+    "О приложении": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        }
+      }
+    },
+    "Одно локальное уведомление через 3 часа от времени последней записи. Новая запись переносит напоминание. Если 3 часа уже прошли, старое уведомление не отправляется заново. Текст не содержит глюкозу, ХЕ или дозы. Доставка и звук зависят от настроек iOS; это не медицинская тревога.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One local notification 3 hours after the time of the last entry. A new entry moves the reminder. If 3 hours have already passed, the old notification is not sent again. The text contains no glucose, BU or doses. Delivery and sound depend on iOS settings; this is not a medical alarm."
+          }
+        }
+      }
+    },
+    "Ожидание сенсора…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for the sensor…"
+          }
+        }
+      }
+    },
+    "Около этого времени нет показаний сенсора. Введите глюкозу вручную.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sensor readings around this time. Enter glucose manually."
+          }
+        }
+      }
+    },
+    "Округление дозы": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose rounding"
+          }
+        }
+      }
+    },
+    "Осталось": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remaining"
+          }
+        }
+      }
+    },
+    "Отключить": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect"
+          }
+        }
+      }
+    },
+    "Отключить сенсор": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect sensor"
+          }
+        }
+      }
+    },
+    "Отключить сенсор %@?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect sensor %@?"
+          }
+        }
+      }
+    },
+    "Открыть для редактирования": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open to edit"
+          }
+        }
+      }
+    },
+    "Открыть настройки iOS": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open iOS Settings"
+          }
+        }
+      }
+    },
+    "Отмена": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Отметить уже выполненный приём": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check off a dose already taken"
+          }
+        }
+      }
+    },
+    "Отмечайте уже выполненный приём по своему назначению. Пустая отметка не означает, что таблетки не приняты.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check off doses you have already taken as prescribed. An empty check-off does not mean the pills were not taken."
+          }
+        }
+      }
+    },
+    "Отображение отчётов": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report display"
+          }
+        }
+      }
+    },
+    "Отрезок": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segment"
+          }
+        }
+      }
+    },
+    "Отчёт по показаниям сенсора. %@ Это не рекомендации по лечению.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report based on sensor readings. %@ This is not treatment advice."
+          }
+        }
+      }
+    },
+    "Отчёты": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reports"
+          }
+        }
+      }
+    },
+    "Отчёты описывают только введённые значения, без показаний сенсора. Это не рекомендации по лечению.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reports describe only the values you entered, without sensor readings. This is not treatment advice."
+          }
+        }
+      }
+    },
+    "Перед сном": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At bedtime"
+          }
+        }
+      }
+    },
+    "Период": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Period"
+          }
+        }
+      }
+    },
+    "Повтор": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat"
+          }
+        }
+      }
+    },
+    "Повторить загрузку": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try loading again"
+          }
+        }
+      }
+    },
+    "Повторить планирование": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try scheduling again"
+          }
+        }
+      }
+    },
+    "Повторная попытка %lld/%lld…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retrying %lld/%lld…"
+          }
+        }
+      }
+    },
+    "Подключение невозможно: %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot connect: %@."
+          }
+        }
+      }
+    },
+    "Подключение…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting…"
+          }
+        }
+      }
+    },
+    "Подключить другой сенсор": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect another sensor"
+          }
+        }
+      }
+    },
+    "Подключить другой сенсор?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect another sensor?"
+          }
+        }
+      }
+    },
+    "Подключить сенсор": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect sensor"
+          }
+        }
+      }
+    },
+    "Подключён": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected"
+          }
+        }
+      }
+    },
+    "Поднесите верхнюю часть iPhone к сенсору и не двигайте его.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the top of your iPhone against the sensor and keep it still."
+          }
+        }
+      }
+    },
+    "Подробности": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details"
+          }
+        }
+      }
+    },
+    "Подставить %@ ед.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insert %@ U"
+          }
+        }
+      }
+    },
+    "Подставлен прежний расчёт (%@). После изменения нажмите «Подставить» ещё раз или исправьте дозу вручную.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The previous calculation was inserted (%@). After a change, tap “Insert” again or correct the dose manually."
+          }
+        }
+      }
+    },
+    "Подставлять глюкозу с сенсора": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill in glucose from the sensor"
+          }
+        }
+      }
+    },
+    "Поиск сенсора по Bluetooth…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searching for the sensor over Bluetooth…"
+          }
+        }
+      }
+    },
+    "Пока нет записей": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No entries yet"
+          }
+        }
+      }
+    },
+    "Показаний пока нет.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No readings yet."
+          }
+        }
+      }
+    },
+    "Показаний сенсора": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensor readings"
+          }
+        }
+      }
+    },
+    "Показано %lld из %lld · за все даты": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showing %lld of %lld · all dates"
+          }
+        }
+      }
+    },
+    "Показатели": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Values"
+          }
+        }
+      }
+    },
+    "Показать все записи (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show all entries (%lld)"
+          }
+        }
+      }
+    },
+    "Получено за 24 ч": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Received in 24 h"
+          }
+        }
+      }
+    },
+    "Пороги — ваш «Диапазон глюкозы» (раздел «Отображение отчётов»); значение на самой границе тревогу не вызывает. Тревоги сравнивают непроверенные значения сенсора с этим диапазоном. Это не рекомендации по лечению: проверьте глюкометром.\n\nЭто обычные локальные уведомления. В беззвучном режиме звука нет. В режиме «Фокус» они пройдут, если для GlucoDiary разрешены срочные уведомления. Критические оповещения (звук даже в беззвучном режиме) требуют отдельного разрешения Apple и не реализованы.\n\nНизкая и высокая глюкоза проверяются только по свежим показаниям, пока iPhone получает их по Bluetooth. Если приложение закрыто смахиванием, iPhone далеко или выключен Bluetooth, придёт только тревога потери сигнала. Тревоги приложения Abbott с подключённым к GlucoDiary сенсором не работают.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The thresholds are your “Glucose range” (in “Report display”); a value exactly on a limit does not trigger an alarm. Alarms compare unverified sensor values with this range. This is not treatment advice: check with a blood glucose meter.\n\nThese are ordinary local notifications. In silent mode there is no sound. In a Focus mode they get through if Time Sensitive notifications are allowed for GlucoDiary. Critical Alerts (sound even in silent mode) need a special permission from Apple and are not implemented.\n\nLow and high glucose are checked only on fresh readings, while the iPhone receives them over Bluetooth. If the app was swiped closed, the iPhone is far away or Bluetooth is off, only the signal loss alarm will come. The Abbott app's alarms do not work while the sensor is connected to GlucoDiary."
+          }
+        }
+      }
+    },
+    "После еды": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After meal"
+          }
+        }
+      }
+    },
+    "Последнее показание": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last reading"
+          }
+        }
+      }
+    },
+    "Последние записи": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent entries"
+          }
+        }
+      }
+    },
+    "Потеря сигнала": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signal loss"
+          }
+        }
+      }
+    },
+    "Предыдущий день": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous day"
+          }
+        }
+      }
+    },
+    "Прежний сенсор остаётся подключённым.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The previous sensor stays connected."
+          }
+        }
+      }
+    },
+    "Приложение не отправляет данные на сервер и не использует аналитику. Показания сенсора приходят напрямую по Bluetooth и хранятся только на этом iPhone, отдельно от дневника.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app sends no data to any server and uses no analytics. Sensor readings come directly over Bluetooth and are stored only on this iPhone, separately from the diary."
+          }
+        }
+      }
+    },
+    "Приложение не рекомендует дозы инсулина и не заменяет согласованный с врачом план лечения.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app does not recommend insulin doses and does not replace the treatment plan agreed with your doctor."
+          }
+        }
+      }
+    },
+    "Приём отмечен": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose checked off"
+          }
+        }
+      }
+    },
+    "Прошло 3 часа": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 hours have passed"
+          }
+        }
+      }
+    },
+    "Разброс по времени суток": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spread by time of day"
+          }
+        }
+      }
+    },
+    "Разрешить уведомления": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow notifications"
+          }
+        }
+      }
+    },
+    "Расчёт": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculation"
+          }
+        }
+      }
+    },
+    "Расчёт инсулина": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insulin calculation"
+          }
+        }
+      }
+    },
+    "Расчёт: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculation: %@"
+          }
+        }
+      }
+    },
+    "Резервная копия": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup"
+          }
+        }
+      }
+    },
+    "Ручной замер": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual measurement"
+          }
+        }
+      }
+    },
+    "Ручные": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        }
+      }
+    },
+    "С последней записи": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Since the last entry"
+          }
+        }
+      }
+    },
+    "С последней записи прошло 3 часа. Откройте дневник, если хотите добавить новую запись.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 hours have passed since your last entry. Open the diary if you want to add a new entry."
+          }
+        }
+      }
+    },
+    "С сенсора, %@. Не проверено глюкометром; можно изменить.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the sensor, %@. Not checked with a meter; you can change it."
+          }
+        }
+      }
+    },
+    "С сенсора. Не проверено глюкометром; можно изменить.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the sensor. Not checked with a meter; you can change it."
+          }
+        }
+      }
+    },
+    "Свободная программа под лицензией GNU GPL версии 3. Чтение FreeStyle Libre 2 основано на коде xDrip4iOS (github.com/JohanDegraeve/xdripswift), GPL-3.0.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free software under the GNU GPL version 3. FreeStyle Libre 2 reading is based on code from xDrip4iOS (github.com/JohanDegraeve/xdripswift), GPL-3.0."
+          }
+        }
+      }
+    },
+    "Сегодня": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "Сегодня ещё нет записи. Серия сохранится, если добавить её до конца дня.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No entry yet today. The streak continues if you add one before the end of the day."
+          }
+        }
+      }
+    },
+    "Сенсор": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensor"
+          }
+        }
+      }
+    },
+    "Сенсор %@ не поддерживается. GlucoDiary работает только с FreeStyle Libre 2 Plus (EU).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensor %@ is not supported. GlucoDiary works only with FreeStyle Libre 2 Plus (EU)."
+          }
+        }
+      }
+    },
+    "Сенсор не включил Bluetooth. Попробуйте ещё раз.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sensor did not turn on Bluetooth. Try again."
+          }
+        }
+      }
+    },
+    "Сенсор передал недостоверное значение. Ничего не сохранено.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sensor sent an implausible value. Nothing was saved."
+          }
+        }
+      }
+    },
+    "Серийный номер": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serial number"
+          }
+        }
+      }
+    },
+    "Сканирование NFC…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanning NFC…"
+          }
+        }
+      }
+    },
+    "Сканирование не завершено.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The scan did not finish."
+          }
+        }
+      }
+    },
+    "Сканирование отменено.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan cancelled."
+          }
+        }
+      }
+    },
+    "Сканирование уже идёт.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A scan is already running."
+          }
+        }
+      }
+    },
+    "Сканировать": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan"
+          }
+        }
+      }
+    },
+    "Сколько единиц инсулина на 1 ХЕ, например 1,5: 4 ХЕ × 1,5 = 6 ед. Используйте значение, назначенное врачом. Допустимо больше 0 и не больше %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Units of insulin per 1 BU, for example 1.5: 4 BU × 1.5 = 6 U. Use the value your doctor prescribed. Allowed: greater than 0 and no more than %@."
+          }
+        }
+      }
+    },
+    "Следующее напоминание": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next reminder"
+          }
+        }
+      }
+    },
+    "Следующее напоминание будет назначено после новой записи.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next reminder will be scheduled after a new entry."
+          }
+        }
+      }
+    },
+    "Следующий день": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next day"
+          }
+        }
+      }
+    },
+    "Снять отметку": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove check-off"
+          }
+        }
+      }
+    },
+    "Снять отметку о приёме?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the dose check-off?"
+          }
+        }
+      }
+    },
+    "Снять отметку с подтверждением": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the check-off, with confirmation"
+          }
+        }
+      }
+    },
+    "Состояние": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
+          }
+        }
+      }
+    },
+    "Сохранить": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "Сохранить запись": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save entry"
+          }
+        }
+      }
+    },
+    "Сохранить изменения": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save changes"
+          }
+        }
+      }
+    },
+    "Сохранить как есть": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save as is"
+          }
+        }
+      }
+    },
+    "Сохранить копию файла": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save a copy of the file"
+          }
+        }
+      }
+    },
+    "Сохранить необычное значение?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save an unusual value?"
+          }
+        }
+      }
+    },
+    "Сохранить резервную копию (JSON)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save backup (JSON)"
+          }
+        }
+      }
+    },
+    "Сработает в %@, если до этого не придёт новое показание.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fires at %@ if no new reading arrives before then."
+          }
+        }
+      }
+    },
+    "Среднее арифметическое показаний сенсора в каждом трёхчасовом интервале. Показания не проверены.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arithmetic mean of sensor readings in each three-hour interval. Readings are unverified."
+          }
+        }
+      }
+    },
+    "Среднее арифметическое ручных замеров в каждом трёхчасовом интервале. Отсутствующие значения не включены.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arithmetic mean of manual measurements in each three-hour interval. Missing values are not included."
+          }
+        }
+      }
+    },
+    "Среднее по времени суток": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average by time of day"
+          }
+        }
+      }
+    },
+    "Средние ХЕ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average BU"
+          }
+        }
+      }
+    },
+    "Средняя": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average"
+          }
+        }
+      }
+    },
+    "Средняя глюкоза": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average glucose"
+          }
+        }
+      }
+    },
+    "Срок сенсора истёк. Показания больше не сохраняются.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sensor has expired. Readings are no longer saved."
+          }
+        }
+      }
+    },
+    "Суточный график": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily chart"
+          }
+        }
+      }
+    },
+    "Суточный профиль": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily profile"
+          }
+        }
+      }
+    },
+    "Съедено": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eaten"
+          }
+        }
+      }
+    },
+    "Таблетки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pills"
+          }
+        }
+      }
+    },
+    "Таблетки %@, не отмечено": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pills, %@, not checked off"
+          }
+        }
+      }
+    },
+    "Таблетки %@, приём отмечен": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pills, %@, dose checked off"
+          }
+        }
+      }
+    },
+    "Таблица значений": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Table of values"
+          }
+        }
+      }
+    },
+    "Текущий сенсор будет отключён после успешного сканирования нового.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The current sensor will be disconnected after the new one is scanned successfully."
+          }
+        }
+      }
+    },
+    "Тип": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        }
+      }
+    },
+    "Тип отчёта": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report type"
+          }
+        }
+      }
+    },
+    "Тип отчёта: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report type: %@"
+          }
+        }
+      }
+    },
+    "Точки — ручные замеры (основные данные). Фиолетовая линия — показания сенсора, не проверены; разрыв линии — нет данных более 15 минут. Зелёная область — диапазон из настроек.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Points are manual measurements (primary data). The purple line is sensor readings, unverified; a break in the line means no data for more than 15 minutes. The green area is the range from Settings."
+          }
+        }
+      }
+    },
+    "Тревога не показана: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alarm not shown: %@"
+          }
+        }
+      }
+    },
+    "Тревога потери сигнала не запланирована: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signal loss alarm not scheduled: %@"
+          }
+        }
+      }
+    },
+    "Тревоги сенсора": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensor alarms"
+          }
+        }
+      }
+    },
+    "Уведомления запрещены в настройках iOS — тревоги не будут показаны.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are turned off in iOS Settings, so alarms will not be shown."
+          }
+        }
+      }
+    },
+    "Уведомления запрещены в настройках iOS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are turned off in iOS Settings."
+          }
+        }
+      }
+    },
+    "Углеводы": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carbohydrates"
+          }
+        }
+      }
+    },
+    "Удаление приложения может удалить дневник. Регулярно сохраняйте резервную копию вне приложения.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting the app may delete the diary. Save a backup outside the app regularly."
+          }
+        }
+      }
+    },
+    "Удалить": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "Удалить запись": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete entry"
+          }
+        }
+      }
+    },
+    "Удалить запись без возможности отмены?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the entry? This cannot be undone."
+          }
+        }
+      }
+    },
+    "Укажите фактически введённую дозу. Приложение не рекомендует дозы: калькулятор только применяет ваш коэффициент и вашу коррекцию.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the dose you actually injected. The app does not recommend doses: the calculator only applies your coefficient and your correction."
+          }
+        }
+      }
+    },
+    "Файл не является резервной копией дневника или повреждён. %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is not a diary backup or is damaged. %@"
+          }
+        }
+      }
+    },
+    "Файл показаний сенсора %@ не прочитан и не изменён: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensor readings file %@ was not read and was not changed: %@"
+          }
+        }
+      }
+    },
+    "Файл показаний сенсора %@ создан более новой версией и не изменён.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensor readings file %@ was created by a newer version and was not changed."
+          }
+        }
+      }
+    },
+    "ХЕ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BU"
+          }
+        }
+      }
+    },
+    "ХЕ / приём": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BU / meal"
+          }
+        }
+      }
+    },
+    "ХЕ × коэффициент ± коррекция. Коэффициент и коррекцию задаёте вы; приложение их не подбирает и не рассчитывает по глюкозе. Доза попадает в запись только после «Подставить» и «Сохранить». Перед введением проверьте дозу сами.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BU × coefficient ± correction. You set the coefficient and the correction; the app does not choose them or calculate them from glucose. The dose goes into the entry only after “Insert” and “Save”. Check the dose yourself before injecting."
+          }
+        }
+      }
+    },
+    "ХЕ вводятся напрямую. Автоматического перевода граммов углеводов в ХЕ нет.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BU (bread units) are entered directly. Grams of carbohydrate are not converted to BU automatically."
+          }
+        }
+      }
+    },
+    "ХЕ: среднее за приём пищи. Один приём = одна запись с ХЕ больше нуля. Инсулин: сумма за день.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BU: average per meal. One meal = one entry with BU above zero. Insulin: total for the day."
+          }
+        }
+      }
+    },
+    "Часы": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hours"
+          }
+        }
+      }
+    },
+    "Шаг 0,1 ммоль/л. Используйте согласованные с врачом значения. При пересечении границ второе колесо автоматически сдвинется на один шаг. Технический предел 100 не является медицинской рекомендацией.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step 0.1 mmol/L. Use the values agreed with your doctor. If the limits cross, the other wheel moves by one step automatically. The technical limit of 100 is not a medical recommendation."
+          }
+        }
+      }
+    },
+    "Экспорт медицинских данных": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export medical data"
+          }
+        }
+      }
+    },
+    "Экспортировать дневник в CSV": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export diary to CSV"
+          }
+        }
+      }
+    },
+    "Это доля замеров, а не время в диапазоне (TIR). Каждое измерение имеет одинаковый вес. Границы диапазона включены в среднюю категорию.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is the share of measurements, not time in range (TIR). Each measurement has equal weight. The range limits are included in the middle category."
+          }
+        }
+      }
+    },
+    "Это не сенсор FreeStyle Libre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is not a FreeStyle Libre sensor."
+          }
+        }
+      }
+    },
+    "Этот iPhone не поддерживает чтение NFC.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone does not support NFC reading."
+          }
+        }
+      }
+    },
+    "быстро растёт": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rising quickly"
+          }
+        }
+      }
+    },
+    "быстро снижается": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "falling quickly"
+          }
+        }
+      }
+    },
+    "глюкоза %@ ммоль/л": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "glucose %@ mmol/L"
+          }
+        }
+      }
+    },
+    "до %@ ед.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "up to %@ U"
+          }
+        }
+      }
+    },
+    "ед.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U"
+          }
+        }
+      }
+    },
+    "ед. инсулина": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U of insulin"
+          }
+        }
+      }
+    },
+    "за выбранный период": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in the selected period"
+          }
+        }
+      }
+    },
+    "зам.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meas."
+          }
+        }
+      }
+    },
+    "инсулин %@ ед.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "insulin %@ U"
+          }
+        }
+      }
+    },
+    "ммоль/л": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mmol/L"
+          }
+        }
+      }
+    },
+    "не задан": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not set"
+          }
+        }
+      }
+    },
+    "ошибка сенсора": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sensor error"
+          }
+        }
+      }
+    },
+    "показ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "readings"
+          }
+        }
+      }
+    },
+    "растёт": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rising"
+          }
+        }
+      }
+    },
+    "с кодом %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "with code %@"
+          }
+        }
+      }
+    },
+    "с сенсора": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "from the sensor"
+          }
+        }
+      }
+    },
+    "сенсор ещё не активирован": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the sensor is not activated yet"
+          }
+        }
+      }
+    },
+    "сенсор отключён": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the sensor is shut down"
+          }
+        }
+      }
+    },
+    "сенсор прогревается": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the sensor is warming up"
+          }
+        }
+      }
+    },
+    "сенсор работает": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the sensor is working"
+          }
+        }
+      }
+    },
+    "снижается": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "falling"
+          }
+        }
+      }
+    },
+    "состояние сенсора неизвестно": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sensor state unknown"
+          }
+        }
+      }
+    },
+    "срок истёк": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expired"
+          }
+        }
+      }
+    },
+    "срок сенсора истёк": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the sensor has expired"
+          }
+        }
+      }
+    },
+    "стабильно": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stable"
+          }
+        }
+      }
+    },
+    "только что": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "just now"
+          }
+        }
+      }
+    },
+    "− убавить": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "− subtract"
+          }
+        }
+      }
+    }
+  }
+}

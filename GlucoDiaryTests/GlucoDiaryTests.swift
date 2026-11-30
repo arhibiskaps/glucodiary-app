@@ -653,4 +653,32 @@ final class GlucoDiaryTests: XCTestCase {
         XCTAssertTrue(csv.contains("\"вручную\""))
         XCTAssertTrue(csv.contains("\"сенсор\""))
     }
+
+    // MARK: Localization
+
+    func testEnglishTranslationIsComplete() throws {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings",
+                                                  inDirectory: nil, forLocalization: "en"))
+        let table = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
+        XCTAssertGreaterThan(table.count, 300)
+        XCTAssertEqual(table["Глюкоза"], "Glucose")
+        XCTAssertEqual(table["ХЕ"], "BU")
+        let cyrillic = table.filter { $0.value.range(of: "[А-Яа-яЁё]", options: .regularExpression) != nil }
+        XCTAssertTrue(cyrillic.isEmpty, "Untranslated: \(cyrillic.keys.sorted().prefix(5))")
+    }
+
+    func testNumbersFollowTheRegionButCSVStaysFixed() {
+        XCTAssertEqual(NumberInput.display(5.5, locale: Locale(identifier: "en_US")), "5.5")
+        XCTAssertEqual(NumberInput.display(5.5, locale: Locale(identifier: "ru_RU")), "5,5")
+        let calculation = InsulinCalculator.calculate(breadUnits: 4, coefficient: 1.5, correction: 1, roundingStep: nil)
+        XCTAssertEqual(calculation.csvFormula, "4 ХЕ × 1,5 + 1 = 7 ед.")
+        var entry = DiaryEntry(date: Date(timeIntervalSince1970: 0), glucose: 5.5, breadUnits: 4, insulin: 7,
+                               insulinKind: .rapid, context: .beforeMeal, note: "")
+        entry.calculation = calculation
+        let csv = CSVExport.make([entry])
+        XCTAssertTrue(csv.contains("\"5,5\""))
+        XCTAssertTrue(csv.contains("\"Быстрый / короткий\""))
+        XCTAssertTrue(csv.contains("\"До еды\""))
+        XCTAssertTrue(csv.contains("ID;Дата UTC (ISO 8601);Глюкоза (ммоль/л)"))
+    }
 }

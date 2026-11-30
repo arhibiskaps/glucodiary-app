@@ -45,6 +45,10 @@ NFC Tag Reading доступен только с платной учётной �
 
 В комплектном `.xcodeproj` выставлена версия 1.3, build 4. При ручном обновлении исходников можно выставить эти значения в настройках target.
 
+## Язык
+
+Приложение на русском и английском; язык выбирается по языку iPhone (или Настройки iOS → GlucoDiary → Язык). Тексты: `GlucoDiary/Localizable.xcstrings` и `GlucoDiary/InfoPlist.xcstrings` — их удобно править в Xcode (String Catalog). Новые русские тексты в коде Xcode добавляет в каталог сам при сборке; перевод нужно вписать. CSV-экспорт всегда остаётся в прежнем русском формате.
+
 ## Сенсор FreeStyle Libre 2 Plus (EU)
 
 Путь данных: сенсор → iPhone (один раз NFC, затем Bluetooth) → GlucoDiary → файлы на этом iPhone. Без облака Abbott, LibreLinkUp, Nightscout и Apple Health; сетевых запросов нет.

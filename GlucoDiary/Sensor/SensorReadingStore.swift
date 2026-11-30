@@ -74,7 +74,7 @@ final class SensorReadingStore: ObservableObject {
                 let failed = Set(added.filter { dayKey($0.date) == key }.map(\.id))
                 days[key]?.removeAll { failed.contains($0.id) }
                 added.removeAll { failed.contains($0.id) }
-                lastError = "Не удалось сохранить показания сенсора: \(error.localizedDescription)"
+                lastError = String(localized: "Не удалось сохранить показания сенсора: \(error.localizedDescription)")
             }
         }
         if let newest = added.max(by: { $0.date < $1.date }), newest.date > (latest?.date ?? .distantPast) {
@@ -126,12 +126,12 @@ final class SensorReadingStore: ObservableObject {
         do {
             let decoded = try JSONDecoder().decode(DayFile.self, from: Data(contentsOf: file))
             guard decoded.version <= Self.currentVersion else {
-                lastError = "Файл показаний сенсора \(key) создан более новой версией и не изменён."
+                lastError = String(localized: "Файл показаний сенсора \(key) создан более новой версией и не изменён.")
                 return []
             }
             return decoded.readings
         } catch {
-            lastError = "Файл показаний сенсора \(key) не прочитан и не изменён: \(error.localizedDescription)"
+            lastError = String(localized: "Файл показаний сенсора \(key) не прочитан и не изменён: \(error.localizedDescription)")
             return []
         }
     }
@@ -186,11 +186,11 @@ enum SensorStats {
 
         var title: String {
             switch self {
-            case .risingQuickly: "быстро растёт"
-            case .rising: "растёт"
-            case .stable: "стабильно"
-            case .falling: "снижается"
-            case .fallingQuickly: "быстро снижается"
+            case .risingQuickly: String(localized: "быстро растёт")
+            case .rising: String(localized: "растёт")
+            case .stable: String(localized: "стабильно")
+            case .falling: String(localized: "снижается")
+            case .fallingQuickly: String(localized: "быстро снижается")
             }
         }
     }
