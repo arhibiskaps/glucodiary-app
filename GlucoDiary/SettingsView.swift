@@ -110,7 +110,7 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
                 Section("О приложении") {
-                    LabeledContent("GlucoDiary", value: "1.3")
+                    LabeledContent("GlucoDiary", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.4")
                     Text("Личный дневник ручных записей, не медицинское изделие. Нет расчёта доз, тревог об опасной глюкозе, фонового мониторинга и экстренных уведомлений.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
