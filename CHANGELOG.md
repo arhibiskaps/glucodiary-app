@@ -1,4 +1,4 @@
-# GlucoDiary 1.4 (App Store)
+# GlucoDiary Lite 1.0 (App Store; внутренне 1.4)
 
 Версия 1.3 с исправлениями ниже. Сенсора и калькулятора инсулина нет.
 Bundle Identifier `com.myprivatediary.glucodiary2026`, Team `VA36V9Z94Y`, build 8. `ITSAppUsesNonExemptEncryption = NO`: шифрование не используется. Номер версии в настройках берётся из сборки.
