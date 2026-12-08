@@ -20,11 +20,11 @@ enum StorageError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsupportedVersion:
-            return "Эта версия файла не поддерживается. Исходный файл не изменён."
+            return String(localized: "Эта версия файла не поддерживается. Исходный файл не изменён.")
         case .invalidEntry:
-            return "Запись содержит некорректные данные. Файл не изменён."
+            return String(localized: "Запись содержит некорректные данные. Файл не изменён.")
         case .unavailable:
-            return "Хранилище недоступно. Повторите загрузку перед сохранением."
+            return String(localized: "Хранилище недоступно. Повторите загрузку перед сохранением.")
         }
     }
 }
@@ -87,7 +87,7 @@ final class DiaryStore: ObservableObject {
             loadError = nil
         } catch {
             // Never silently replace a corrupt/unreadable archive with an empty one.
-            loadError = "Не удалось прочитать дневник. \(error.localizedDescription)"
+            loadError = String(localized: "Не удалось прочитать дневник. \(error.localizedDescription)")
         }
     }
 

@@ -16,8 +16,10 @@ final class GlucoDiaryTests: XCTestCase {
         XCTAssertEqual(NumberInput.parse(" 5,5 "), 5.5)
         XCTAssertEqual(NumberInput.parse("5.5"), 5.5)
         XCTAssertEqual(NumberInput.parse("0"), 0)
-        XCTAssertEqual(NumberInput.parse(NumberInput.editable(0.000001)), 0.000001)
-        XCTAssertEqual(NumberInput.display(0.025), "0,025")
+        XCTAssertEqual(NumberInput.parse(NumberInput.editable(0.000001, locale: Locale(identifier: "ru_RU"))), 0.000001)
+        XCTAssertEqual(NumberInput.parse(NumberInput.editable(0.000001, locale: Locale(identifier: "en_US"))), 0.000001)
+        XCTAssertEqual(NumberInput.display(0.025, locale: Locale(identifier: "ru_RU")), "0,025")
+        XCTAssertEqual(NumberInput.display(0.025, locale: Locale(identifier: "en_US")), "0.025")
         XCTAssertNil(NumberInput.parse("0,0000001"))
         for text in ["", "-2", "1,2.3", "NaN", "inf", "1e6", "2,", "a", "1 000"] {
             XCTAssertNil(NumberInput.parse(text), text)
@@ -452,7 +454,7 @@ final class GlucoDiaryTests: XCTestCase {
         XCTAssertEqual(GlucoseUnit.mgdl.display(5.5), "99")
         XCTAssertEqual(GlucoseUnit.mgdl.display(3.9, digits: 1), "70")
         XCTAssertEqual(GlucoseUnit.mgdl.display(10, digits: 1), "180")
-        XCTAssertEqual(GlucoseUnit.mmol.display(5.5), "5,5")
+        XCTAssertEqual(GlucoseUnit.mmol.display(5.5), NumberInput.display(5.5))
         // Typed mg/dL is stored as mmol/L and shows the same whole number again.
         for typed in [40.0, 70, 99, 100, 120, 180, 250, 400] {
             let stored = GlucoseUnit.mgdl.mmol(typed)

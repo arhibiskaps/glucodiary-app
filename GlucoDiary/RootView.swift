@@ -10,7 +10,7 @@ struct RootView: View {
                 ContentUnavailableView {
                     Label("Дневник не загружен", systemImage: "externaldrive.badge.exclamationmark")
                 } description: {
-                    Text(error + "\nДанные не будут перезаписаны.")
+                    Text(error + String(localized: "\nДанные не будут перезаписаны."))
                 } actions: {
                     VStack(spacing: 12) {
                         Button("Повторить загрузку") { store.reload() }
@@ -68,19 +68,19 @@ struct DiaryView: View {
                     DayChartCard(entries: entries, date: date, low: low, high: high)
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(alignment: .top, spacing: 10) {
-                            MetricTile(title: "Средняя",
+                            MetricTile(title: String(localized: "Средняя"),
                                        value: unit.display(DiaryStats.mean(entries), digits: 1),
                                        unit: unit.label)
-                            MetricTile(title: carbUnit == .breadUnits ? "ХЕ" : "Углеводы",
+                            MetricTile(title: carbUnit == .breadUnits ? String(localized: "ХЕ") : String(localized: "Углеводы"),
                                        value: NumberInput.display(DiaryStats.meanCarbs(entries, unit: carbUnit),
                                                                   digits: carbUnit == .breadUnits ? 1 : 0),
-                                       unit: carbUnit == .breadUnits ? "за приём" : "г за приём")
-                            MetricTile(title: "Инсулин", value: total(\.insulin), unit: "ед. за день")
+                                       unit: carbUnit == .breadUnits ? String(localized: "за приём") : String(localized: "г за приём"))
+                            MetricTile(title: String(localized: "Инсулин"), value: total(\.insulin), unit: String(localized: "ед. за день"))
                         }
                         .fixedSize(horizontal: false, vertical: true)
                         Text(carbUnit == .breadUnits
-                             ? "ХЕ — среднее за приём пищи (записи с ХЕ больше нуля). Инсулин — сумма за день."
-                             : "Углеводы — среднее за приём пищи (записи с граммами больше нуля). Инсулин — сумма за день.")
+                             ? String(localized: "ХЕ — среднее за приём пищи (записи с ХЕ больше нуля). Инсулин — сумма за день.")
+                             : String(localized: "Углеводы — среднее за приём пищи (записи с граммами больше нуля). Инсулин — сумма за день."))
                             .font(.footnote).foregroundStyle(Theme.secondaryText)
                             .padding(.horizontal, 4)
                     }
@@ -166,15 +166,15 @@ struct DiaryView: View {
                 .accessibilityLabel("Выбранный день: \(dayTitle). Выбрать другой день")
             }
             Spacer(minLength: 0)
-            DayStepButton(systemImage: "chevron.left", label: "Предыдущий день") { move(-1) }
-            DayStepButton(systemImage: "chevron.right", label: "Следующий день") { move(1) }
+            DayStepButton(systemImage: "chevron.left", label: String(localized: "Предыдущий день")) { move(-1) }
+            DayStepButton(systemImage: "chevron.right", label: String(localized: "Следующий день")) { move(1) }
                 .disabled(isToday)
         }
         .padding(.horizontal, 4)
     }
 
     private var dayTitle: String {
-        if isToday { return "Сегодня, " + date.formatted(.dateTime.day().month(.wide)) }
+        if isToday { return String(localized: "Сегодня, \(date.formatted(.dateTime.day().month(.wide)))") }
         let sameYear = Calendar.current.isDate(date, equalTo: .now, toGranularity: .year)
         let text = sameYear
             ? date.formatted(.dateTime.weekday(.wide).day().month(.wide))
@@ -191,7 +191,7 @@ struct DiaryView: View {
     private var dayEntries: some View {
         Panel {
             HStack {
-                Text(isToday ? "Записи за сегодня" : "Записи за день").font(.title3.bold())
+                Text(isToday ? String(localized: "Записи за сегодня") : String(localized: "Записи за день")).font(.title3.bold())
                 Spacer()
                 if !entries.isEmpty {
                     Text("\(entries.count) зап.").font(.subheadline).foregroundStyle(Theme.secondaryText)
@@ -199,8 +199,8 @@ struct DiaryView: View {
             }
             if entries.isEmpty {
                 Text(store.entries.isEmpty
-                     ? "Пока нет записей. Добавьте глюкозу, съеденные углеводы или уже введённый инсулин."
-                     : "За этот день записей нет.")
+                     ? String(localized: "Пока нет записей. Добавьте глюкозу, съеденные углеводы или уже введённый инсулин.")
+                     : String(localized: "За этот день записей нет."))
                     .font(.body).foregroundStyle(Theme.secondaryText)
             } else {
                 ForEach(entries) { entry in
@@ -271,8 +271,8 @@ private struct LastReadingCard: View {
                 } else {
                     Text("Пока нет замеров").font(Theme.number(34))
                     Text(latest == nil
-                         ? "Нажмите «Новая запись», чтобы добавить первый замер."
-                         : "Последняя запись: \(DiaryText.ago(latest!.date, now: now)). В ней нет глюкозы.")
+                         ? String(localized: "Нажмите «Новая запись», чтобы добавить первый замер.")
+                         : String(localized: "Последняя запись: \(DiaryText.ago(latest!.date, now: now)). В ней нет глюкозы."))
                         .font(.body).foregroundStyle(Theme.secondaryText)
                 }
                 if streak > 0, !hasEntryToday {
@@ -313,7 +313,7 @@ private struct DayChartCard: View {
     var body: some View {
         Panel(spacing: 10) {
             HStack {
-                Text(Calendar.current.isDateInToday(date) ? "Сегодня" : "Глюкоза за день")
+                Text(Calendar.current.isDateInToday(date) ? String(localized: "Сегодня") : String(localized: "Глюкоза за день"))
                     .font(.title3.bold())
                 Spacer()
                 Button { showInfo = true } label: {
@@ -345,18 +345,18 @@ private struct DayChartCard: View {
 
     private var chart: some View {
         Chart {
-            RectangleMark(xStart: .value("Начало", start), xEnd: .value("Конец", end),
-                          yStart: .value("Нижняя граница", unit.value(low)),
-                          yEnd: .value("Верхняя граница", unit.value(high)))
+            RectangleMark(xStart: .value(String(localized: "Начало"), start), xEnd: .value(String(localized: "Конец"), end),
+                          yStart: .value(String(localized: "Нижняя граница"), unit.value(low)),
+                          yEnd: .value(String(localized: "Верхняя граница"), unit.value(high)))
                 .foregroundStyle(Theme.greenTint)
             ForEach(readings) { entry in
-                LineMark(x: .value("Время", entry.date), y: .value("Глюкоза", unit.value(entry.glucose ?? 0)))
+                LineMark(x: .value(String(localized: "Время"), entry.date), y: .value(String(localized: "Глюкоза"), unit.value(entry.glucose ?? 0)))
                     .foregroundStyle(Theme.chartLine)
                     .lineStyle(StrokeStyle(lineWidth: 2.5))
             }
             ForEach(readings) { entry in
                 let value = entry.glucose ?? 0
-                PointMark(x: .value("Время", entry.date), y: .value("Глюкоза", unit.value(value)))
+                PointMark(x: .value(String(localized: "Время"), entry.date), y: .value(String(localized: "Глюкоза"), unit.value(value)))
                     .symbol {
                         Circle().fill(Theme.glucoseColor(value, low: low, high: high))
                             .frame(width: 16, height: 16)
@@ -393,22 +393,15 @@ private struct DayChartCard: View {
         let inRange = values.filter { $0 >= low && $0 <= high }.count
         let above = values.filter { $0 > high }.count
         let below = values.filter { $0 < low }.count
-        return "Глюкоза за день: замеров \(values.count), в диапазоне \(inRange), выше \(above), ниже \(below)"
+        return String(localized: "Глюкоза за день: замеров \(values.count), в диапазоне \(inRange), выше \(above), ниже \(below)")
     }
 }
 
-/// Russian wording helpers (plurals, "ago"). Replaced by the string catalog
-/// when the app is localized.
+/// Wording helpers ("ago", plurals). Text comes from the string catalog.
 enum DiaryText {
-    static func plural(_ n: Int, _ one: String, _ few: String, _ many: String) -> String {
-        let mod10 = n % 10, mod100 = n % 100
-        if mod10 == 1 && mod100 != 11 { return one }
-        if (2...4).contains(mod10) && !(12...14).contains(mod100) { return few }
-        return many
-    }
-
+    /// Plural forms come from the string catalog.
     static func daysInARow(_ n: Int) -> String {
-        "\(n) \(plural(n, "день", "дня", "дней")) подряд"
+        String(localized: "\(n) дней подряд")
     }
 
     /// "14:20 · 42 мин назад", or the date for older readings.
@@ -418,10 +411,10 @@ enum DiaryText {
         if !Calendar.current.isDate(date, inSameDayAs: now), minutes >= 24 * 60 {
             return date.formatted(.dateTime.day().month().hour().minute())
         }
-        if minutes < 1 { return "\(time) · только что" }
-        if minutes < 60 { return "\(time) · \(minutes) мин назад" }
+        if minutes < 1 { return String(localized: "\(time) · только что") }
+        if minutes < 60 { return String(localized: "\(time) · \(minutes) мин назад") }
         let hours = minutes / 60, rest = minutes % 60
-        return rest == 0 ? "\(time) · \(hours) ч назад" : "\(time) · \(hours) ч \(rest) мин назад"
+        return rest == 0 ? String(localized: "\(time) · \(hours) ч назад") : String(localized: "\(time) · \(hours) ч \(rest) мин назад")
     }
 }
 
@@ -477,13 +470,13 @@ private struct DiaryEntryRow: View {
             value(unit.display(glucose), unit.label)
         }
         if let carbs = entry.breadUnits {
-            value(NumberInput.display(carbs), "ХЕ")
+            value(NumberInput.display(carbs), String(localized: "ХЕ"))
         }
         if let grams = entry.carbGrams {
-            value(NumberInput.display(grams), "г")
+            value(NumberInput.display(grams), String(localized: "г"))
         }
         if let insulin = entry.insulin {
-            value(NumberInput.display(insulin), "ед. · \(entry.insulinKind.shortTitle)")
+            value(NumberInput.display(insulin), String(localized: "ед. · \(entry.insulinKind.shortTitle)"))
         }
     }
 

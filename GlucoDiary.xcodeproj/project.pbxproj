@@ -20,6 +20,7 @@
 		A1000000000000000000000A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000A /* PrivacyInfo.xcprivacy */; };
 		A1000000000000000000000B /* ReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000D /* ReminderManager.swift */; };
 		A1000000000000000000000C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000E /* Assets.xcassets */; };
+		D1LOCALIZABLEXCSTRINGS00 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C1LOCALIZABLEXCSTRINGS00 /* Localizable.xcstrings */; };
 		A1000000000000000000000D /* MedicationChecklist.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000F /* MedicationChecklist.swift */; };
 /* End PBXBuildFile section */
 
@@ -49,6 +50,7 @@
 		B1000000000000000000000C /* GlucoDiaryTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GlucoDiaryTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B1000000000000000000000D /* ReminderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderManager.swift; sourceTree = "<group>"; };
 		B1000000000000000000000E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C1LOCALIZABLEXCSTRINGS00 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		B1000000000000000000000F /* MedicationChecklist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationChecklist.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -94,6 +96,7 @@
 				B1000000000000000000000A /* PrivacyInfo.xcprivacy */,
 				B1000000000000000000000D /* ReminderManager.swift */,
 				B1000000000000000000000E /* Assets.xcassets */,
+				C1LOCALIZABLEXCSTRINGS00 /* Localizable.xcstrings */,
 				B1000000000000000000000F /* MedicationChecklist.swift */,
 			);
 			path = GlucoDiary;
@@ -175,7 +178,7 @@
 			};
 			buildConfigurationList = F20000000000000000000001 /* Build configuration list for PBXProject "GlucoDiary" */;
 			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = ru;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				ru,
@@ -200,6 +203,7 @@
 			files = (
 				A1000000000000000000000A /* PrivacyInfo.xcprivacy in Resources */,
 				A1000000000000000000000C /* Assets.xcassets in Resources */,
+				D1LOCALIZABLEXCSTRINGS00 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

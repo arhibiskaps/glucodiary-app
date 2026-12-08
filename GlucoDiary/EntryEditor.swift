@@ -49,20 +49,20 @@ struct EntryEditor: View {
 
     private var validationError: String? {
         let fields: [(String, String)] = [
-            ("Глюкоза", glucose), ("ХЕ", breadUnits), ("Углеводы", carbGrams), ("Инсулин", insulin)
+            (String(localized: "Глюкоза"), glucose), (String(localized: "ХЕ"), breadUnits), (String(localized: "Углеводы"), carbGrams), (String(localized: "Инсулин"), insulin)
         ]
         let filled = fields.filter { !$0.1.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        guard !filled.isEmpty else { return "Заполните хотя бы один показатель." }
+        guard !filled.isEmpty else { return String(localized: "Заполните хотя бы один показатель.") }
         for (name, text) in filled {
             guard let value = NumberInput.parse(text) else {
-                return "\(name): введите неотрицательное число, например 5,5. Не больше 6 знаков после запятой."
+                return String(localized: "\(name): введите неотрицательное число, например 5,5. Не больше 6 знаков после запятой.")
             }
             if value > NumberInput.maximum {
-                return "\(name): превышен технический предел ввода 1 000 000. Проверьте число."
+                return String(localized: "\(name): превышен технический предел ввода 1 000 000. Проверьте число.")
             }
-            if name == "Глюкоза", value == 0 { return "Глюкоза должна быть больше нуля." }
+            if name == String(localized: "Глюкоза"), value == 0 { return String(localized: "Глюкоза должна быть больше нуля.") }
         }
-        if date > .now { return "Нельзя записать уже выполненное действие будущим временем." }
+        if date > .now { return String(localized: "Нельзя записать уже выполненное действие будущим временем.") }
         return nil
     }
 
@@ -71,9 +71,9 @@ struct EntryEditor: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     VStack(alignment: .leading, spacing: 14) {
-                        fieldHeader("Глюкоза")
+                        fieldHeader(String(localized: "Глюкоза"))
                         numberRow(unit: glucoseUnit.label, placeholder: glucoseUnit.placeholder, value: $glucose,
-                                  label: "Глюкоза, \(glucoseUnit.label)", identifier: "entry.glucose", size: 52)
+                                  label: String(localized: "Глюкоза, \(glucoseUnit.label)"), identifier: "entry.glucose", size: 52)
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)],
                                   spacing: 8) {
                             ForEach(MealContext.allCases.filter { $0 != .unspecified }) { value in
@@ -91,9 +91,9 @@ struct EntryEditor: View {
                         carbCard(carbUnit)
                             .card()
                         VStack(alignment: .leading, spacing: 8) {
-                            fieldHeader("Введено")
-                            numberRow(unit: "ед.", placeholder: "1,5", value: $insulin,
-                                      label: "Инсулин введён, единиц", identifier: "entry.insulin", size: 34)
+                            fieldHeader(String(localized: "Введено"))
+                            numberRow(unit: String(localized: "ед."), placeholder: NumberInput.display(1.5), value: $insulin,
+                                      label: String(localized: "Инсулин введён, единиц"), identifier: "entry.insulin", size: 34)
                         }
                         .card()
                     }
@@ -130,7 +130,7 @@ struct EntryEditor: View {
                     }
                     .card()
 
-                    Text(validationError ?? "Можно заполнить одно, два или три поля. Пустое поле означает «не указано», а не ноль.")
+                    Text(validationError ?? String(localized: "Можно заполнить одно, два или три поля. Пустое поле означает «не указано», а не ноль."))
                         .font(.footnote).foregroundStyle(Theme.secondaryText)
                         .padding(.horizontal, 4)
 
@@ -156,7 +156,7 @@ struct EntryEditor: View {
                 VStack(spacing: 8) {
                     Text("Запись сохранится только после нажатия кнопки")
                         .font(.footnote).foregroundStyle(Theme.secondaryText)
-                    Button(existing == nil ? "Сохранить" : "Сохранить изменения") { save() }
+                    Button(existing == nil ? String(localized: "Сохранить") : String(localized: "Сохранить изменения")) { save() }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(validationError != nil)
                         .accessibilityIdentifier("entry.save")
@@ -165,7 +165,7 @@ struct EntryEditor: View {
                 .background(Theme.background.opacity(0.97).ignoresSafeArea(edges: .bottom))
                 .overlay(alignment: .top) { Theme.border.frame(height: 1) }
             }
-            .navigationTitle(existing == nil ? "Новая запись" : "Изменить запись")
+            .navigationTitle(existing == nil ? String(localized: "Новая запись") : String(localized: "Изменить запись"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -213,13 +213,13 @@ struct EntryEditor: View {
     @ViewBuilder
     private func carbCard(_ unit: CarbUnit) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            fieldHeader("Съедено")
+            fieldHeader(String(localized: "Съедено"))
             if unit == .breadUnits {
-                numberRow(unit: "ХЕ", placeholder: "2", value: $breadUnits,
-                          label: "Съедено, ХЕ", identifier: "entry.breadUnits", size: 34)
+                numberRow(unit: String(localized: "ХЕ"), placeholder: "2", value: $breadUnits,
+                          label: String(localized: "Съедено, ХЕ"), identifier: "entry.breadUnits", size: 34)
             } else {
-                numberRow(unit: "г", placeholder: "30", value: $carbGrams,
-                          label: "Съедено, граммов углеводов", identifier: "entry.carbGrams", size: 34)
+                numberRow(unit: String(localized: "г"), placeholder: "30", value: $carbGrams,
+                          label: String(localized: "Съедено, граммов углеводов"), identifier: "entry.carbGrams", size: 34)
             }
         }
     }

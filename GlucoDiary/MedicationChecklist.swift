@@ -13,10 +13,10 @@ enum MedicationSlot: String, CaseIterable, Identifiable, Codable, CodingKeyRepre
 
     var defaultTitle: String {
         switch self {
-        case .morning: "Утром"
-        case .daytime: "Днём"
-        case .evening: "Вечером"
-        case .bedtime: "Перед сном"
+        case .morning: String(localized: "Утром")
+        case .daytime: String(localized: "Днём")
+        case .evening: String(localized: "Вечером")
+        case .bedtime: String(localized: "Перед сном")
         }
     }
 }
@@ -175,7 +175,7 @@ final class MedicationStore: ObservableObject {
             slots = archive.slots
             loadError = nil
         } catch {
-            loadError = "Не удалось прочитать отметки таблеток. \(error.localizedDescription)"
+            loadError = String(localized: "Не удалось прочитать отметки таблеток. \(error.localizedDescription)")
         }
     }
 
@@ -312,7 +312,7 @@ struct MedicationChecklist: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(setting.title).font(.body.weight(.semibold))
                         .lineLimit(1).minimumScaleFactor(0.7)
-                    Text(markedAt.map { "в \($0.formatted(.dateTime.hour().minute()))" } ?? "не отмечено")
+                    Text(markedAt.map { String(localized: "в \($0.formatted(.dateTime.hour().minute()))") } ?? String(localized: "не отмечено"))
                         .font(.footnote)
                         .foregroundStyle(taken ? Theme.greenText : Theme.secondaryText)
                 }
@@ -330,7 +330,7 @@ struct MedicationChecklist: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier("medication.\(slot.rawValue)")
         .accessibilityLabel("Таблетки: \(setting.title), \(taken ? "приём отмечен" : "не отмечено")")
-        .accessibilityHint(taken ? "Снять отметку с подтверждением" : "Отметить уже выполненный приём")
+        .accessibilityHint(taken ? String(localized: "Снять отметку с подтверждением") : String(localized: "Отметить уже выполненный приём"))
     }
 
     private func setTaken(_ taken: Bool, slot: MedicationSlot) {

@@ -2,13 +2,18 @@ import SwiftUI
 import Charts
 
 private enum ReportKind: String, CaseIterable, Identifiable {
-    case daily = "Суточный график"
-    case profile = "Суточный профиль"
-    case range = "Измерения в диапазоне"
-    case average = "Средняя глюкоза"
-    case outside = "Значения вне нормы"
-    case a1c = "О HbA1c"
+    case daily, profile, range, average, outside, a1c
     var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .daily: String(localized: "Суточный график")
+        case .profile: String(localized: "Суточный профиль")
+        case .range: String(localized: "Измерения в диапазоне")
+        case .average: String(localized: "Средняя глюкоза")
+        case .outside: String(localized: "Значения вне нормы")
+        case .a1c: String(localized: "О HbA1c")
+        }
+    }
 }
 
 @MainActor
@@ -41,11 +46,11 @@ struct ReportsView: View {
                     .padding(.horizontal, 4)
                     Menu {
                         Picker("Тип отчёта", selection: $report) {
-                            ForEach(ReportKind.allCases) { kind in Text(kind.rawValue).tag(kind) }
+                            ForEach(ReportKind.allCases) { kind in Text(kind.title).tag(kind) }
                         }
                     } label: {
                         HStack {
-                            Text(report.rawValue).font(.title3.weight(.semibold))
+                            Text(report.title).font(.title3.weight(.semibold))
                             Spacer()
                             Image(systemName: "chevron.up.chevron.down").font(.body.weight(.semibold))
                         }
@@ -54,14 +59,14 @@ struct ReportsView: View {
                         .frame(minHeight: 56)
                         .background(Theme.blueTint, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     }
-                    .accessibilityLabel("Тип отчёта: \(report.rawValue)")
+                    .accessibilityLabel("Тип отчёта: \(report.title)")
                     if report != .a1c {
                         DaySelector(date: $date)
                     }
                     if report != .daily && report != .a1c {
                         HStack(spacing: 8) {
                             ForEach([7, 14, 30, 90], id: \.self) { count in
-                                ChoiceChip(title: "\(count) дн.", selected: days == count) { days = count }
+                                ChoiceChip(title: String(localized: "\(count) дн."), selected: days == count) { days = count }
                             }
                         }
                         .accessibilityElement(children: .contain)
@@ -82,18 +87,18 @@ struct ReportsView: View {
                         reportContent
                         HStack(alignment: .top, spacing: 10) {
                             if report == .daily {
-                                MetricTile(title: "Средняя",
+                                MetricTile(title: String(localized: "Средняя"),
                                            value: unit.display(DiaryStats.mean(entries), digits: 1),
                                            unit: unit.label)
                             }
-                            MetricTile(title: "Замеров", value: String(measurements.count),
-                                       unit: report == .daily ? "за день" : "за период")
-                            MetricTile(title: "Дни",
-                                       value: "\(DiaryStats.coverage(entries)) из \(selectedDays)",
-                                       unit: "с замерами")
+                            MetricTile(title: String(localized: "Замеров"), value: String(measurements.count),
+                                       unit: report == .daily ? String(localized: "за день") : String(localized: "за период"))
+                            MetricTile(title: String(localized: "Дни"),
+                                       value: String(localized: "\(DiaryStats.coverage(entries)) из \(selectedDays)"),
+                                       unit: String(localized: "с замерами"))
                         }
                         .fixedSize(horizontal: false, vertical: true)
-                        InfoNote(text: "Отчёты описывают только введённые значения. Это не данные непрерывного мониторинга и не рекомендации по лечению.")
+                        InfoNote(text: String(localized: "Отчёты описывают только введённые значения. Это не данные непрерывного мониторинга и не рекомендации по лечению."))
                             .padding(.horizontal, 4)
                     }
                 }
@@ -108,7 +113,6 @@ struct ReportsView: View {
     private var periodLabel: String {
         let start = DiaryStats.periodStart(ending: date, days: days)
         let style = Date.FormatStyle(date: .abbreviated, time: .omitted)
-            .locale(Locale(identifier: "ru_RU"))
         return "\(start.formatted(style)) – \(date.formatted(style))"
     }
 
@@ -133,7 +137,7 @@ struct ReportsView: View {
         Panel {
             Text("Глюкоза · \(unit.label)").font(.title3.bold())
             DailyGlucoseChart(entries: measurements, date: date, low: low, high: high)
-            InfoNote(text: "Каждая точка — отдельный ручной замер. Между точками нет данных. Зелёная область показывает диапазон из настроек.")
+            InfoNote(text: String(localized: "Каждая точка — отдельный ручной замер. Между точками нет данных. Зелёная область показывает диапазон из настроек."))
             DisclosureGroup("Значения и время") {
                 ForEach(measurements) { entry in
                     HStack {
@@ -151,20 +155,20 @@ struct ReportsView: View {
         Panel {
             Text("Разброс по времени суток").font(.title3.bold())
             Chart(buckets.filter { $0.mean != nil }) { bucket in
-                RuleMark(x: .value("Часы", bucket.label),
-                         yStart: .value("Минимум", unit.value(bucket.minimum ?? 0)),
-                         yEnd: .value("Максимум", unit.value(bucket.maximum ?? 0)))
+                RuleMark(x: .value(String(localized: "Часы"), bucket.label),
+                         yStart: .value(String(localized: "Минимум"), unit.value(bucket.minimum ?? 0)),
+                         yEnd: .value(String(localized: "Максимум"), unit.value(bucket.maximum ?? 0)))
                     .foregroundStyle(Theme.blue.opacity(0.4))
                     .lineStyle(StrokeStyle(lineWidth: 10, lineCap: .round))
-                PointMark(x: .value("Часы", bucket.label),
-                          y: .value("Средняя", unit.value(bucket.mean ?? 0)))
+                PointMark(x: .value(String(localized: "Часы"), bucket.label),
+                          y: .value(String(localized: "Средняя"), unit.value(bucket.mean ?? 0)))
                     .foregroundStyle(Theme.blue).symbolSize(55)
             }
             .chartXScale(domain: buckets.map(\.label))
             .chartYAxisLabel(unit.label)
             .frame(height: 280)
             .accessibilityHidden(true)
-            InfoNote(text: "Линия: минимум–максимум; точка: среднее в трёхчасовом интервале. Это профиль ручных замеров, не AGP и не процентили датчика.")
+            InfoNote(text: String(localized: "Линия: минимум–максимум; точка: среднее в трёхчасовом интервале. Это профиль ручных замеров, не AGP и не процентили датчика."))
             bucketTable(showRange: true)
         }
     }
@@ -173,8 +177,8 @@ struct ReportsView: View {
         Panel {
             Text("Среднее по времени суток").font(.title3.bold())
             Chart(buckets.filter { $0.mean != nil }) { bucket in
-                BarMark(x: .value("Часы", bucket.label),
-                        y: .value("Средняя", unit.value(bucket.mean ?? 0)))
+                BarMark(x: .value(String(localized: "Часы"), bucket.label),
+                        y: .value(String(localized: "Средняя"), unit.value(bucket.mean ?? 0)))
                     .foregroundStyle(Theme.blue)
                     .cornerRadius(4)
             }
@@ -182,7 +186,7 @@ struct ReportsView: View {
             .chartYAxisLabel(unit.label)
             .frame(height: 280)
             .accessibilityHidden(true)
-            InfoNote(text: "Среднее арифметическое ручных замеров в каждом трёхчасовом интервале. Отсутствующие значения не включены.")
+            InfoNote(text: String(localized: "Среднее арифметическое ручных замеров в каждом трёхчасовом интервале. Отсутствующие значения не включены."))
             bucketTable(showRange: false)
         }
     }
@@ -196,7 +200,7 @@ struct ReportsView: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("\(NumberInput.display(counts[1].percent, digits: 0)) %")
                     .font(Theme.number(56)).monospacedDigit()
-                Text("из \(total) \(DiaryText.plural(total, "замера", "замеров", "замеров"))")
+                Text("из \(total) замеров")
                     .font(.title3).foregroundStyle(Theme.secondaryText)
             }
             .accessibilityElement(children: .combine)
@@ -221,7 +225,7 @@ struct ReportsView: View {
                             .foregroundStyle(.white)
                             .frame(width: 26, height: 26)
                             .background(colors[item.id], in: Circle())
-                        Text(item.id == 1 ? "В диапазоне" : item.label)
+                        Text(item.id == 1 ? String(localized: "В диапазоне") : item.label)
                             .font(.body.weight(.medium))
                         Spacer()
                         Text("\(NumberInput.display(item.percent, digits: 0)) %")
@@ -233,7 +237,7 @@ struct ReportsView: View {
                     .accessibilityElement(children: .combine)
                 }
             }
-            InfoNote(text: "Это доля замеров, а не время в диапазоне (TIR). Каждое измерение имеет одинаковый вес. Границы диапазона (\(unit.display(low, digits: 1))–\(unit.display(high, digits: 1)) \(unit.label)) включены в среднюю категорию.")
+            InfoNote(text: String(localized: "Это доля замеров, а не время в диапазоне (TIR). Каждое измерение имеет одинаковый вес. Границы диапазона (\(unit.display(low, digits: 1))–\(unit.display(high, digits: 1)) \(unit.label)) включены в среднюю категорию."))
         }
     }
 
@@ -244,18 +248,18 @@ struct ReportsView: View {
         return Panel {
             Text("Ниже и выше диапазона").font(.title3.bold())
             Chart(counts) { bucket in
-                BarMark(x: .value("Часы", bucket.label),
-                        y: .value("Замеров", bucket.below))
-                    .foregroundStyle(by: .value("Категория", "Ниже"))
-                    .position(by: .value("Категория", "Ниже"))
+                BarMark(x: .value(String(localized: "Часы"), bucket.label),
+                        y: .value(String(localized: "Замеров"), bucket.below))
+                    .foregroundStyle(by: .value(String(localized: "Категория"), String(localized: "Ниже")))
+                    .position(by: .value(String(localized: "Категория"), String(localized: "Ниже")))
                     .cornerRadius(3)
-                BarMark(x: .value("Часы", bucket.label),
-                        y: .value("Замеров", bucket.above))
-                    .foregroundStyle(by: .value("Категория", "Выше"))
-                    .position(by: .value("Категория", "Выше"))
+                BarMark(x: .value(String(localized: "Часы"), bucket.label),
+                        y: .value(String(localized: "Замеров"), bucket.above))
+                    .foregroundStyle(by: .value(String(localized: "Категория"), String(localized: "Выше")))
+                    .position(by: .value(String(localized: "Категория"), String(localized: "Выше")))
                     .cornerRadius(3)
             }
-            .chartForegroundStyleScale(["Ниже": Theme.red, "Выше": Theme.orange])
+            .chartForegroundStyleScale([String(localized: "Ниже"): Theme.red, String(localized: "Выше"): Theme.orange])
             .chartYScale(domain: 0...max(1, counts.map { max($0.below, $0.above) }.max() ?? 1))
             .chartYAxis {
                 AxisMarks(values: .automatic(desiredCount: 4)) { value in
@@ -272,7 +276,7 @@ struct ReportsView: View {
                 .font(.subheadline)
             Text("Выше \(unit.display(high, digits: 1)) \(unit.label): \(above)")
                 .font(.subheadline)
-            InfoNote(text: "«Вне нормы» здесь означает вне диапазона из настроек, а не медицинский диагноз. Подсчитываются отдельные замеры, не клинические эпизоды. Значения ровно на границах не включаются.")
+            InfoNote(text: String(localized: "«Вне нормы» здесь означает вне диапазона из настроек, а не медицинский диагноз. Подсчитываются отдельные замеры, не клинические эпизоды. Значения ровно на границах не включаются."))
             DisclosureGroup("Количество по интервалам") {
                 ForEach(counts) { bucket in
                     HStack {
@@ -291,7 +295,7 @@ struct ReportsView: View {
             Text("В этой версии нет расчётного A1c из референса: дневник хранит отдельные ручные записи и не выдаёт по ним оценку HbA1c.")
             Text("Лабораторный результат можно сохранить текстом в заметке к записи. Отдельный журнал лабораторных результатов пока не реализован.")
                 .foregroundStyle(.secondary)
-            InfoNote(text: "Приложение не рассчитывает дозы инсулина и не заменяет согласованный с врачом план лечения.")
+            InfoNote(text: String(localized: "Приложение не рассчитывает дозы инсулина и не заменяет согласованный с врачом план лечения."))
         }
     }
 
@@ -305,8 +309,8 @@ struct ReportsView: View {
                         Text("\(unit.display(bucket.mean, digits: 2)) \(unit.label)")
                     }
                     Text(showRange && !bucket.values.isEmpty
-                         ? "Мин. \(unit.display(bucket.minimum)), макс. \(unit.display(bucket.maximum)) · \(bucket.values.count) зам."
-                         : "\(bucket.values.count) зам.")
+                         ? String(localized: "Мин. \(unit.display(bucket.minimum)), макс. \(unit.display(bucket.maximum)) · \(bucket.values.count) зам.")
+                         : String(localized: "\(bucket.values.count) зам."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 .font(.subheadline).padding(.vertical, 4)
@@ -329,20 +333,20 @@ private struct DailyGlucoseChart: View {
 
     var body: some View {
         Chart {
-            RectangleMark(xStart: .value("Начало", start), xEnd: .value("Конец", end),
-                          yStart: .value("Нижняя граница", unit.value(low)),
-                          yEnd: .value("Верхняя граница", unit.value(high)))
+            RectangleMark(xStart: .value(String(localized: "Начало"), start), xEnd: .value(String(localized: "Конец"), end),
+                          yStart: .value(String(localized: "Нижняя граница"), unit.value(low)),
+                          yEnd: .value(String(localized: "Верхняя граница"), unit.value(high)))
                 .foregroundStyle(Theme.greenTint)
-            RuleMark(y: .value("Нижняя граница", unit.value(low)))
+            RuleMark(y: .value(String(localized: "Нижняя граница"), unit.value(low)))
                 .foregroundStyle(Theme.green.opacity(0.6))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-            RuleMark(y: .value("Верхняя граница", unit.value(high)))
+            RuleMark(y: .value(String(localized: "Верхняя граница"), unit.value(high)))
                 .foregroundStyle(Theme.green.opacity(0.6))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
             ForEach(entries) { entry in
                 if let glucose = entry.glucose {
-                    PointMark(x: .value("Время", entry.date),
-                              y: .value("Глюкоза", unit.value(glucose)))
+                    PointMark(x: .value(String(localized: "Время"), entry.date),
+                              y: .value(String(localized: "Глюкоза"), unit.value(glucose)))
                         .foregroundStyle(Theme.glucoseColor(glucose, low: low, high: high))
                         .symbolSize(65)
                 }

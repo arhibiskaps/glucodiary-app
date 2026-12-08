@@ -51,7 +51,7 @@ enum Theme {
     }
 
     static func glucoseLabel(_ value: Double, low: Double, high: Double) -> String {
-        value < low ? "Ниже диапазона" : value > high ? "Выше диапазона" : "В диапазоне"
+        value < low ? String(localized: "Ниже диапазона") : value > high ? String(localized: "Выше диапазона") : String(localized: "В диапазоне")
     }
 }
 
@@ -147,11 +147,11 @@ struct DaySelector: View {
     }
     var body: some View {
         HStack(spacing: 8) {
-            DayStepButton(systemImage: "chevron.left", label: "Предыдущий день") { move(-1) }
+            DayStepButton(systemImage: "chevron.left", label: String(localized: "Предыдущий день")) { move(-1) }
             DatePicker("Дата", selection: $date, in: ...Date.now, displayedComponents: .date)
                 .labelsHidden()
                 .frame(maxWidth: .infinity)
-            DayStepButton(systemImage: "chevron.right", label: "Следующий день") { move(1) }
+            DayStepButton(systemImage: "chevron.right", label: String(localized: "Следующий день")) { move(1) }
                 .disabled(!canGoForward)
         }
     }

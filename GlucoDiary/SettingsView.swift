@@ -235,7 +235,7 @@ struct RestoreBackupButton: View {
                     let data = try Data(contentsOf: url)
                     pending = PendingRestore(backup: try DiaryBackup.decode(data))
                 } catch {
-                    message = "Файл не является резервной копией дневника или повреждён. \(error.localizedDescription)"
+                    message = String(localized: "Файл не является резервной копией дневника или повреждён. \(error.localizedDescription)")
                 }
             case .failure(let error):
                 if (error as NSError).code != NSUserCancelledError {
@@ -250,24 +250,24 @@ struct RestoreBackupButton: View {
                     do {
                         try store.restore(from: restore.backup.diaryData())
                     } catch {
-                        message = "Восстановление не выполнено, дневник не изменён. \(error.localizedDescription)"
+                        message = String(localized: "Восстановление не выполнено, дневник не изменён. \(error.localizedDescription)")
                         return
                     }
                     guard let medication = restore.backup.medication else {
-                        message = "Восстановлено записей: \(restore.count). В этой копии нет отметок таблеток, текущие отметки не изменены."
+                        message = String(localized: "Восстановлено записей: \(restore.count). В этой копии нет отметок таблеток, текущие отметки не изменены.")
                         return
                     }
                     do {
                         try medications.restore(medication)
-                        message = "Восстановлено записей: \(restore.count), отметок таблеток: \(restore.backup.pillMarkCount)."
+                        message = String(localized: "Восстановлено записей: \(restore.count), отметок таблеток: \(restore.backup.pillMarkCount).")
                     } catch {
-                        message = "Записи восстановлены (\(restore.count)), но отметки таблеток не удалось восстановить; текущие отметки не изменены. \(error.localizedDescription)"
+                        message = String(localized: "Записи восстановлены (\(restore.count)), но отметки таблеток не удалось восстановить; текущие отметки не изменены. \(error.localizedDescription)")
                     }
                 }
             } message: { restore in
                 Text(restore.backup.medication == nil
-                     ? "В копии \(restore.count) зап. и нет отметок таблеток. Текущий дневник будет заменён, отметки таблеток останутся. Перед заменой файл копируется внутри приложения и не удаляется."
-                     : "В копии \(restore.count) зап. и \(restore.backup.pillMarkCount) отметок таблеток. Текущие записи и отметки будут заменены; перед заменой их файлы копируются внутри приложения и не удаляются.")
+                     ? String(localized: "В копии \(restore.count) зап. и нет отметок таблеток. Текущий дневник будет заменён, отметки таблеток останутся. Перед заменой файл копируется внутри приложения и не удаляется.")
+                     : String(localized: "В копии \(restore.count) зап. и \(restore.backup.pillMarkCount) отметок таблеток. Текущие записи и отметки будут заменены; перед заменой их файлы копируются внутри приложения и не удаляются."))
             }
         .alert("Резервная копия",
                isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
@@ -339,7 +339,7 @@ private struct RangeEditor: View {
                 }
                 Section {
                     Text("Выбрано: \(text(lowStep))–\(text(highStep)) \(unit.label)")
-                    Text("Шаг \(unit == .mmol ? "0,1 ммоль/л" : "1 мг/дл"). Используйте согласованные с врачом значения. При пересечении границ второе колесо автоматически сдвинется на один шаг. Технический предел не является медицинской рекомендацией.")
+                    Text("Шаг \(unit == .mmol ? String(localized: "0,1 ммоль/л") : String(localized: "1 мг/дл")). Используйте согласованные с врачом значения. При пересечении границ второе колесо автоматически сдвинется на один шаг. Технический предел не является медицинской рекомендацией.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }

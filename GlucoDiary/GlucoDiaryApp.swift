@@ -14,7 +14,6 @@ struct GlucoDiaryApp: App {
                 .environmentObject(store)
                 .environmentObject(reminders)
                 .environmentObject(medications)
-                .environment(\.locale, Locale(identifier: "ru_RU"))
                 .tint(Theme.blue)
                 .onChange(of: store.entries, initial: true) { _, entries in
                     reminders.update(entries: entries, storageAvailable: store.loadError == nil)

@@ -10,17 +10,17 @@ enum InsulinKind: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .rapid: "Быстрый / короткий"
-        case .basal: "Базальный / длительный"
-        case .other: "Другой"
+        case .rapid: String(localized: "Быстрый / короткий")
+        case .basal: String(localized: "Базальный / длительный")
+        case .other: String(localized: "Другой")
         }
     }
 
     var shortTitle: String {
         switch self {
-        case .rapid: "быстрый"
-        case .basal: "базальный"
-        case .other: "другой"
+        case .rapid: String(localized: "быстрый")
+        case .basal: String(localized: "базальный")
+        case .other: String(localized: "другой")
         }
     }
 
@@ -53,11 +53,11 @@ enum MealContext: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .unspecified: "Без отметки"
-        case .fasting: "Натощак"
-        case .beforeMeal: "До еды"
-        case .afterMeal: "После еды"
-        case .bedtime: "Перед сном"
+        case .unspecified: String(localized: "Без отметки")
+        case .fasting: String(localized: "Натощак")
+        case .beforeMeal: String(localized: "До еды")
+        case .afterMeal: String(localized: "После еды")
+        case .bedtime: String(localized: "Перед сном")
         }
     }
 
@@ -97,8 +97,8 @@ enum GlucoseUnit: String, CaseIterable, Identifiable {
         GlucoseUnit(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .mmol
     }
 
-    var label: String { self == .mmol ? "ммоль/л" : "мг/дл" }
-    var title: String { self == .mmol ? "ммоль/л" : "мг/дл (США)" }
+    var label: String { self == .mmol ? String(localized: "ммоль/л") : String(localized: "мг/дл") }
+    var title: String { self == .mmol ? String(localized: "ммоль/л") : String(localized: "мг/дл (США)") }
 
     func value(_ mmol: Double) -> Double { self == .mmol ? mmol : mmol * Self.factor }
     func mmol(_ value: Double) -> Double { self == .mmol ? value : value / Self.factor }
@@ -115,7 +115,7 @@ enum GlucoseUnit: String, CaseIterable, Identifiable {
         return self == .mmol ? NumberInput.editable(mmol) : NumberInput.editable(value(mmol).rounded())
     }
 
-    var placeholder: String { self == .mmol ? "5,5" : "100" }
+    var placeholder: String { self == .mmol ? NumberInput.display(5.5) : "100" }
 }
 
 /// How carbohydrates are typed. Each entry keeps the unit it was typed in
@@ -130,8 +130,8 @@ enum CarbUnit: String, CaseIterable, Identifiable {
         CarbUnit(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .breadUnits
     }
 
-    var label: String { self == .breadUnits ? "ХЕ" : "г" }
-    var title: String { self == .breadUnits ? "ХЕ (хлебные единицы)" : "Граммы углеводов" }
+    var label: String { self == .breadUnits ? String(localized: "ХЕ") : String(localized: "г") }
+    var title: String { self == .breadUnits ? String(localized: "ХЕ (хлебные единицы)") : String(localized: "Граммы углеводов") }
     var keyPath: KeyPath<DiaryEntry, Double?> { self == .breadUnits ? \.breadUnits : \.carbGrams }
 }
 
@@ -173,15 +173,16 @@ enum NumberInput {
         return number
     }
 
-    static func display(_ value: Double?, digits: Int = 6) -> String {
+    /// Numbers follow the iPhone's region: 5,5 or 5.5.
+    static func display(_ value: Double?, digits: Int = 6, locale: Locale = .autoupdatingCurrent) -> String {
         guard let value else { return "—" }
-        return value.formatted(.number.locale(Locale(identifier: "ru_RU"))
+        return value.formatted(.number.locale(locale)
             .precision(.fractionLength(0...digits)))
     }
 
-    static func editable(_ value: Double?) -> String {
+    static func editable(_ value: Double?, locale: Locale = .autoupdatingCurrent) -> String {
         guard let value else { return "" }
-        return value.formatted(.number.locale(Locale(identifier: "ru_RU"))
+        return value.formatted(.number.locale(locale)
             .grouping(.never).precision(.fractionLength(0...6)))
     }
 }
@@ -199,20 +200,20 @@ enum Plausibility {
         var unusual: [String] = []
         if let glucose = entry.glucose, !Self.glucose.contains(glucose) {
             let unit = GlucoseUnit.current
-            unusual.append("глюкоза \(unit.display(glucose)) \(unit.label)")
+            unusual.append(String(localized: "глюкоза \(unit.display(glucose)) \(unit.label)"))
         }
         if let breadUnits = entry.breadUnits, breadUnits > maxBreadUnits {
-            unusual.append("\(NumberInput.display(breadUnits)) ХЕ")
+            unusual.append(String(localized: "\(NumberInput.display(breadUnits)) ХЕ"))
         }
         if let grams = entry.carbGrams, grams > maxCarbGrams {
-            unusual.append("\(NumberInput.display(grams)) г углеводов")
+            unusual.append(String(localized: "\(NumberInput.display(grams)) г углеводов"))
         }
         if let insulin = entry.insulin, insulin > maxInsulin {
-            unusual.append("инсулин \(NumberInput.display(insulin)) ед.")
+            unusual.append(String(localized: "инсулин \(NumberInput.display(insulin)) ед."))
         }
         guard !unusual.isEmpty else { return nil }
-        let example = GlucoseUnit.current == .mmol ? "55 вместо 5,5" : "1000 вместо 100"
-        return "Необычное значение: \(unusual.joined(separator: ", ")). Проверьте, нет ли опечатки (например, \(example))."
+        let example = GlucoseUnit.current == .mmol ? String(localized: "55 вместо 5,5") : String(localized: "1000 вместо 100")
+        return String(localized: "Необычное значение: \(unusual.joined(separator: "), String(localized: ")). Проверьте, нет ли опечатки (например, \(example)).")
     }
 }
 
@@ -308,7 +309,7 @@ enum DiaryStats {
         let days = seconds / 86_400
         let clock = String(format: "%02d:%02d:%02d",
                            (seconds % 86_400) / 3_600, (seconds % 3_600) / 60, seconds % 60)
-        return days > 0 ? "\(days) дн. \(clock)" : clock
+        return days > 0 ? String(localized: "\(days) дн. \(clock)") : clock
     }
 
     static func outsideRange(_ entries: [DiaryEntry], low: Double, high: Double,
@@ -358,11 +359,11 @@ enum DiaryStats {
     static func distribution(_ entries: [DiaryEntry], low: Double, high: Double) -> [RangeCount] {
         let values = entries.compactMap(\.glucose)
         return [
-            RangeCount(id: 0, label: "Ниже \(GlucoseUnit.current.display(low, digits: 1))",
+            RangeCount(id: 0, label: String(localized: "Ниже \(GlucoseUnit.current.display(low, digits: 1))"),
                        count: values.filter { $0 < low }.count, total: values.count),
             RangeCount(id: 1, label: "\(GlucoseUnit.current.display(low, digits: 1))–\(GlucoseUnit.current.display(high, digits: 1))",
                        count: values.filter { $0 >= low && $0 <= high }.count, total: values.count),
-            RangeCount(id: 2, label: "Выше \(GlucoseUnit.current.display(high, digits: 1))",
+            RangeCount(id: 2, label: String(localized: "Выше \(GlucoseUnit.current.display(high, digits: 1))"),
                        count: values.filter { $0 > high }.count, total: values.count)
         ]
     }
