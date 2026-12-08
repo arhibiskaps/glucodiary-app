@@ -12,10 +12,12 @@ struct GlucoDiaryApp: App {
     @AppStorage(CarbUnit.key) private var carbUnit = CarbUnit.breadUnits
     @AppStorage(RangeSettings.lowKey) private var low = RangeSettings.defaultLow
     @AppStorage(RangeSettings.highKey) private var high = RangeSettings.defaultHigh
+    @AppStorage(WidgetShared.showWhenLockedKey) private var showWhenLocked = false
 
     private var widgetSnapshot: WidgetSnapshot {
         WidgetSync.snapshot(entries: store.loadError == nil ? store.entries : [], medications: medications,
-                            locked: lock.isEnabled, unit: unit, carbUnit: carbUnit, low: low, high: high)
+                            locked: lock.isEnabled, unit: unit, carbUnit: carbUnit, low: low, high: high,
+                            showWhenLocked: showWhenLocked)
     }
 
     var body: some Scene {

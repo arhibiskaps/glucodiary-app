@@ -1301,18 +1301,18 @@
         }
       }
     },
-    "Дневник хранится только на этом iPhone. Приложение не выходит в интернет. Блокировка закрывает дневник каждый раз, когда вы уходите из приложения, и скрывает значения в виджетах.": {
+    "Дневник хранится только на этом iPhone. Приложение не выходит в интернет. Блокировка закрывает дневник каждый раз, когда вы уходите из приложения, и скрывает значения в виджетах. Без блокировки значения в виджетах всё равно скрыты, пока iPhone заблокирован, если не включить показ выше.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The diary is stored only on this iPhone. The app never goes online. The lock closes the diary every time you leave the app and hides values in widgets."
+            "value": "The diary is stored only on this iPhone. The app never goes online. The lock closes the diary every time you leave the app and hides values in widgets. Without the lock, widget values are still hidden while the iPhone is locked, unless you turn on showing them above."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дневник хранится только на этом iPhone. Приложение не выходит в интернет. Блокировка закрывает дневник каждый раз, когда вы уходите из приложения, и скрывает значения в виджетах."
+            "value": "Дневник хранится только на этом iPhone. Приложение не выходит в интернет. Блокировка закрывает дневник каждый раз, когда вы уходите из приложения, и скрывает значения в виджетах. Без блокировки значения в виджетах всё равно скрыты, пока iPhone заблокирован, если не включить показ выше."
           }
         }
       }
@@ -1665,6 +1665,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Зашифрованная копия"
+          }
+        }
+      }
+    },
+    "Значения в виджетах при заблокированном iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show widget values while iPhone is locked"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Значения в виджетах при заблокированном iPhone"
           }
         }
       }

@@ -7,6 +7,7 @@ import Foundation
 /// diary lock on, the snapshot holds no values at all.
 enum WidgetShared {
     static let appGroup = "group.com.example.GlucoDiary"
+    static let showWhenLockedKey = "widgetShowWhenLocked"
     static let newEntryURL = URL(string: "glucodiary://new")!
     static let diaryURL = URL(string: "glucodiary://diary")!
 
@@ -47,6 +48,10 @@ struct WidgetSnapshot: Codable, Equatable {
     var todayAverage: Double?
     var todayReadings: Int
     var todayCarbs: Double?
+    /// Average of the last 7 days including today.
+    var weekAverage: Double? = nil
+    /// Off by default: values are hidden while the iPhone is locked.
+    var showWhenLocked: Bool = false
     var pills: [Pill]
 
     static let empty = WidgetSnapshot(locked: false, mgdl: false, grams: false, low: 3.9, high: 10.0,
@@ -76,6 +81,7 @@ struct WidgetSnapshot: Codable, Equatable {
         copy.todayAverage = nil
         copy.todayReadings = 0
         copy.todayCarbs = nil
+        copy.weekAverage = nil
         copy.pills = pills.map { Pill(slot: $0.slot, title: $0.title, takenAt: nil) }
         return copy
     }

@@ -7,6 +7,7 @@ import WidgetKit
 enum WidgetSync {
     static func snapshot(entries: [DiaryEntry], medications: MedicationStore, locked: Bool,
                          unit: GlucoseUnit, carbUnit: CarbUnit, low: Double, high: Double,
+                         showWhenLocked: Bool = false,
                          inbox: WidgetPillInbox = .load(),
                          now: Date = .now, calendar: Calendar = .current) -> WidgetSnapshot {
         let dayKey = WidgetShared.dayKey(for: now, calendar: calendar)
@@ -22,12 +23,16 @@ enum WidgetSync {
             return snapshot
         }
         let last = entries.filter { $0.glucose != nil && $0.date <= now }.max { $0.date < $1.date }
+        snapshot.showWhenLocked = showWhenLocked
         snapshot.lastGlucose = last?.glucose
         snapshot.lastGlucoseDate = last?.date
         let today = entries.filter { calendar.isDate($0.date, inSameDayAs: now) }
         let readings = today.compactMap(\.glucose)
         snapshot.todayReadings = readings.count
         snapshot.todayAverage = readings.isEmpty ? nil : readings.reduce(0, +) / Double(readings.count)
+        let weekStart = calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: now)) ?? now
+        let week = entries.filter { $0.date >= weekStart && $0.date <= now }.compactMap(\.glucose)
+        snapshot.weekAverage = week.isEmpty ? nil : week.reduce(0, +) / Double(week.count)
         let carbs = today.compactMap { $0[keyPath: carbUnit.keyPath] }
         snapshot.todayCarbs = carbs.isEmpty ? nil : carbs.reduce(0, +)
         if medications.loadError == nil {

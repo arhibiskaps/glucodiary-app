@@ -21,6 +21,7 @@ struct SettingsView: View {
     @EnvironmentObject private var reminders: ReminderManager
     @EnvironmentObject private var medications: MedicationStore
     @EnvironmentObject private var lock: AppLock
+    @AppStorage(WidgetShared.showWhenLockedKey) private var widgetShowWhenLocked = false
     @Environment(\.openURL) private var openURL
     @AppStorage(RangeSettings.lowKey) private var low = RangeSettings.defaultLow
     @AppStorage(RangeSettings.highKey) private var high = RangeSettings.defaultHigh
@@ -116,8 +117,11 @@ struct SettingsView: View {
                     if let error = lock.error {
                         Text(error).font(.footnote).foregroundStyle(.red)
                     }
+                    Toggle("Значения в виджетах при заблокированном iPhone", isOn: $widgetShowWhenLocked)
+                        .disabled(lock.isEnabled)
+                        .accessibilityIdentifier("settings.widgetShowWhenLocked")
                 } header: { Text("Данные и конфиденциальность") } footer: {
-                    Text("Дневник хранится только на этом iPhone. Приложение не выходит в интернет. Блокировка закрывает дневник каждый раз, когда вы уходите из приложения, и скрывает значения в виджетах.")
+                    Text("Дневник хранится только на этом iPhone. Приложение не выходит в интернет. Блокировка закрывает дневник каждый раз, когда вы уходите из приложения, и скрывает значения в виджетах. Без блокировки значения в виджетах всё равно скрыты, пока iPhone заблокирован, если не включить показ выше.")
                 }
                 Section("О приложении") {
                     LabeledContent("GlucoDiary", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.4")

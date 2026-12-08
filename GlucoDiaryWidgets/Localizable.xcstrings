@@ -17,6 +17,22 @@
         }
       }
     },
+    "7 дн. Ø %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 days Ø %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 дн. Ø %@"
+          }
+        }
+      }
+    },
     "GlucoDiary": {
       "shouldTranslate": false
     },

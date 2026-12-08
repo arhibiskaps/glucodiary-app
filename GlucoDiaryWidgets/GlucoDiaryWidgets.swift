@@ -86,6 +86,7 @@ extension WidgetSnapshot {
     var carbsText: String? {
         todayCarbs.map { $0.formatted(.number.precision(.fractionLength(0...1))) + " " + carbLabel }
     }
+    var weekLine: String? { weekAverage.map { String(localized: "7 дн. Ø \(glucose($0))") } }
     var todayLine: String? {
         let parts = [averageText, carbsText].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
@@ -126,7 +127,7 @@ struct TodayView: View {
         if snapshot.locked {
             Label("Дневник закрыт", systemImage: "lock.fill")
         } else if let line = snapshot.todayLine {
-            Label { Text(line).privacySensitive() } icon: { Image(systemName: "drop.fill") }
+            Label { Text(line).privacySensitive(!snapshot.showWhenLocked) } icon: { Image(systemName: "drop.fill") }
         } else {
             Label("Сегодня нет записей", systemImage: "drop")
         }
@@ -141,7 +142,7 @@ struct TodayView: View {
                 VStack(spacing: 0) {
                     Text(snapshot.glucose(value))
                         .font(WTheme.number(20)).minimumScaleFactor(0.6).lineLimit(1)
-                        .privacySensitive()
+                        .privacySensitive(!snapshot.showWhenLocked)
                     Text(snapshot.unitLabel).font(.system(size: 9, weight: .medium)).lineLimit(1)
                 }
                 .padding(4)
@@ -161,14 +162,14 @@ struct TodayView: View {
                 Text("Нажмите, чтобы открыть").font(.caption)
             } else if let value = snapshot.lastGlucose {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(snapshot.glucose(value)).font(WTheme.number(22)).privacySensitive()
+                    Text(snapshot.glucose(value)).font(WTheme.number(22)).privacySensitive(!snapshot.showWhenLocked)
                     Text(snapshot.unitLabel).font(.caption)
                     if let date = snapshot.lastGlucoseDate {
-                        Text(date, style: .time).font(.caption).privacySensitive()
+                        Text(date, style: .time).font(.caption).privacySensitive(!snapshot.showWhenLocked)
                     }
                 }
                 Text(snapshot.todayLine ?? String(localized: "Сегодня нет записей"))
-                    .font(.caption).lineLimit(1).privacySensitive()
+                    .font(.caption).lineLimit(1).privacySensitive(!snapshot.showWhenLocked)
             } else {
                 Text("Нет замеров").font(.headline)
                 Label("Новая запись", systemImage: "plus").font(.caption)
@@ -198,7 +199,7 @@ struct TodayView: View {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text(snapshot.glucose(value))
                             .font(WTheme.number(40)).minimumScaleFactor(0.6).lineLimit(1)
-                            .privacySensitive()
+                            .privacySensitive(!snapshot.showWhenLocked)
                         Circle().fill(WTheme.glucoseColor(value, snapshot)).frame(width: 9, height: 9)
                             .accessibilityHidden(true)
                     }
@@ -206,7 +207,7 @@ struct TodayView: View {
                         Text(snapshot.unitLabel)
                         if let date = snapshot.lastGlucoseDate {
                             Text("·")
-                            Text(date, style: .time).privacySensitive()
+                            Text(date, style: .time).privacySensitive(!snapshot.showWhenLocked)
                         }
                     }
                     .font(.caption).foregroundStyle(WTheme.secondaryText).lineLimit(1)
@@ -214,11 +215,14 @@ struct TodayView: View {
                     Text("Нет замеров").font(.headline)
                 }
                 Spacer(minLength: 0)
-                Text(snapshot.todayLine.map { String(localized: "Сегодня \($0)") }
-                     ?? String(localized: "Сегодня нет записей"))
-                    .font(.caption2.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
-                    .foregroundStyle(WTheme.secondaryText)
-                    .privacySensitive()
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(snapshot.todayLine.map { String(localized: "Сегодня \($0)") }
+                         ?? String(localized: "Сегодня нет записей"))
+                    if let week = snapshot.weekLine { Text(week) }
+                }
+                .font(.caption2.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
+                .foregroundStyle(WTheme.secondaryText)
+                .privacySensitive(!snapshot.showWhenLocked)
             }
         }
     }
@@ -268,7 +272,7 @@ struct PillsView: View {
                 Text("Таблетки").font(.caption.weight(.semibold)).foregroundStyle(WTheme.secondaryText)
                 VStack(spacing: snapshot.pills.count > 2 ? 4 : 6) {
                     ForEach(snapshot.pills) { pill in
-                        PillButton(pill: pill, dayKey: snapshot.dayKey, count: snapshot.pills.count)
+                        PillButton(pill: pill, dayKey: snapshot.dayKey, showWhenLocked: snapshot.showWhenLocked, count: snapshot.pills.count)
                     }
                 }
                 Spacer(minLength: 0)
@@ -281,6 +285,7 @@ struct PillsView: View {
 struct PillButton: View {
     let pill: WidgetSnapshot.Pill
     let dayKey: String
+    let showWhenLocked: Bool
     let count: Int
 
     /// Three or four pills: one row each, so the names fit.
@@ -314,7 +319,7 @@ struct PillButton: View {
                     Image(systemName: icon).font(.caption.weight(.bold))
                     Text(pill.title).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
                     Spacer(minLength: 2)
-                    if pill.takenAt != nil { detail.font(.caption2).privacySensitive() }
+                    if pill.takenAt != nil { detail.font(.caption2).privacySensitive(!showWhenLocked) }
                 }
             } else {
                 VStack(alignment: .leading, spacing: 2) {
@@ -322,7 +327,7 @@ struct PillButton: View {
                         Image(systemName: icon).font(.caption.weight(.bold))
                         Text(pill.title).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
                     }
-                    detail.font(.caption2).privacySensitive()
+                    detail.font(.caption2).privacySensitive(!showWhenLocked)
                 }
             }
         }

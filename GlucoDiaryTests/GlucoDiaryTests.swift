@@ -719,6 +719,8 @@ final class GlucoDiaryTests: XCTestCase {
         XCTAssertEqual(open.todayAverage, 7.5)
         XCTAssertEqual(open.todayReadings, 2)
         XCTAssertEqual(open.todayCarbs, 2)
+        XCTAssertEqual(open.weekAverage ?? 0, 9, accuracy: 0.0001) // 6, 9, 12
+        XCTAssertFalse(open.showWhenLocked)
         XCTAssertEqual(open.pills.map(\.slot), ["daytime", "bedtime"])
         XCTAssertNotNil(open.pills[0].takenAt)
         XCTAssertNil(open.pills[1].takenAt)
