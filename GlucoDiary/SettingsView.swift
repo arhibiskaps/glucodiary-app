@@ -23,6 +23,8 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @AppStorage(RangeSettings.lowKey) private var low = RangeSettings.defaultLow
     @AppStorage(RangeSettings.highKey) private var high = RangeSettings.defaultHigh
+    @AppStorage(GlucoseUnit.key) private var glucoseUnit = GlucoseUnit.mmol
+    @AppStorage(CarbUnit.key) private var carbUnit = CarbUnit.breadUnits
     @State private var editRange = false
     @State private var confirmExport = false
     @State private var showExporter = false
@@ -33,33 +35,31 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    HStack {
-                        Text("Единицы глюкозы")
-                        Spacer()
-                        Text("ммоль/л").foregroundStyle(.secondary)
+                    Picker("Глюкоза", selection: $glucoseUnit) {
+                        ForEach(GlucoseUnit.allCases) { Text($0.title).tag($0) }
                     }
-                    HStack {
-                        Text("Углеводы")
-                        Spacer()
-                        Text("ХЕ").foregroundStyle(.secondary)
+                    .accessibilityIdentifier("settings.glucoseUnit")
+                    Picker("Углеводы", selection: $carbUnit) {
+                        ForEach(CarbUnit.allCases) { Text($0.title).tag($0) }
                     }
+                    .accessibilityIdentifier("settings.carbUnit")
                     HStack {
                         Text("Инсулин")
                         Spacer()
                         Text("ед.").foregroundStyle(.secondary)
                     }
                 } header: { Text("Единицы") } footer: {
-                    Text("ХЕ вводятся напрямую. Автоматического перевода граммов углеводов в ХЕ нет.")
+                    Text("Глюкоза хранится в ммоль/л и только показывается в выбранных единицах (1 ммоль/л = 18,016 мг/дл), поэтому переключение не меняет записи. Углеводы сохраняются так, как введены: ХЕ и граммы не пересчитываются друг в друга.")
                 }
                 Section {
                     Button {
                         editRange = true
                     } label: {
                         LabeledContent("Диапазон глюкозы",
-                                       value: "\(NumberInput.display(low))–\(NumberInput.display(high))")
+                                       value: "\(glucoseUnit.display(low, digits: 1))–\(glucoseUnit.display(high, digits: 1)) \(glucoseUnit.label)")
                     }
                 } header: { Text("Отображение отчётов") } footer: {
-                    Text("Начальные границы 3,9–10,0 взяты из ваших референсов и не являются персональным назначением. Установите границы, согласованные с врачом. Изменение пересчитает все отчёты, но не изменит записи.")
+                    Text("Начальные границы 3,9–10,0 ммоль/л (70–180 мг/дл) взяты из ваших референсов и не являются персональным назначением. Установите границы, согласованные с врачом. Изменение пересчитает все отчёты, но не изменит записи.")
                 }
                 Section {
                     Toggle("Напоминать через 3 часа", isOn: Binding(
@@ -292,43 +292,54 @@ private struct ReminderScheduleLabel: View {
     }
 }
 
+/// Wheels step 0,1 mmol/L, or 1 mg/dL. Bounds are saved in mmol/L.
 private struct RangeEditor: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(RangeSettings.lowKey) private var savedLow = RangeSettings.defaultLow
     @AppStorage(RangeSettings.highKey) private var savedHigh = RangeSettings.defaultHigh
     @State private var lowStep: Int
     @State private var highStep: Int
+    private let unit = GlucoseUnit.current
+
+    /// mmol/L: tenths (1 = 0,1 … 1000 = 100,0). mg/dL: whole numbers (2 … 1800).
+    private var steps: ClosedRange<Int> { unit == .mmol ? 1...1000 : 2...1800 }
+    private func value(_ step: Int) -> Double { unit == .mmol ? Double(step) / 10 : Double(step) }
+    private func text(_ step: Int) -> String {
+        NumberInput.display(value(step), digits: unit == .mmol ? 1 : 0)
+    }
 
     init(low: Double, high: Double) {
-        let startLow = max(1, min(999, Int((low * 10).rounded())))
-        let startHigh = max(startLow + 1, min(1000, Int((high * 10).rounded())))
+        let unit = GlucoseUnit.current
+        let range = unit == .mmol ? 1...1000 : 2...1800
+        func step(_ mmol: Double) -> Int {
+            let raw = unit == .mmol ? Int((mmol * 10).rounded()) : Int(unit.value(mmol).rounded())
+            return max(range.lowerBound, min(range.upperBound, raw))
+        }
+        let startLow = min(step(low), range.upperBound - 1)
         _lowStep = State(initialValue: startLow)
-        _highStep = State(initialValue: startHigh)
+        _highStep = State(initialValue: max(startLow + 1, step(high)))
     }
+
     var body: some View {
         NavigationStack {
             Form {
-                Section("Нижняя граница, ммоль/л") {
+                Section("Нижняя граница, \(unit.label)") {
                     Picker("Нижняя граница", selection: $lowStep) {
-                        ForEach(1..<1000, id: \.self) { step in
-                            Text(NumberInput.display(Double(step) / 10, digits: 1)).tag(step)
-                        }
+                        ForEach(steps.lowerBound..<steps.upperBound, id: \.self) { Text(text($0)).tag($0) }
                     }
                     .pickerStyle(.wheel).frame(height: 150).clipped()
                     .accessibilityIdentifier("range.lowerWheel")
                 }
-                Section("Верхняя граница, ммоль/л") {
+                Section("Верхняя граница, \(unit.label)") {
                     Picker("Верхняя граница", selection: $highStep) {
-                        ForEach(2...1000, id: \.self) { step in
-                            Text(NumberInput.display(Double(step) / 10, digits: 1)).tag(step)
-                        }
+                        ForEach((steps.lowerBound + 1)...steps.upperBound, id: \.self) { Text(text($0)).tag($0) }
                     }
                     .pickerStyle(.wheel).frame(height: 150).clipped()
                     .accessibilityIdentifier("range.upperWheel")
                 }
                 Section {
-                    Text("Выбрано: \(NumberInput.display(Double(lowStep) / 10))–\(NumberInput.display(Double(highStep) / 10)) ммоль/л")
-                    Text("Шаг 0,1 ммоль/л. Используйте согласованные с врачом значения. При пересечении границ второе колесо автоматически сдвинется на один шаг. Технический предел 100 не является медицинской рекомендацией.")
+                    Text("Выбрано: \(text(lowStep))–\(text(highStep)) \(unit.label)")
+                    Text("Шаг \(unit == .mmol ? "0,1 ммоль/л" : "1 мг/дл"). Используйте согласованные с врачом значения. При пересечении границ второе колесо автоматически сдвинется на один шаг. Технический предел не является медицинской рекомендацией.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
@@ -342,8 +353,8 @@ private struct RangeEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Сохранить") {
                         guard lowStep < highStep else { return }
-                        savedLow = Double(lowStep) / 10
-                        savedHigh = Double(highStep) / 10
+                        savedLow = unit.mmol(value(lowStep))
+                        savedHigh = unit.mmol(value(highStep))
                         dismiss()
                     }.disabled(lowStep >= highStep)
                 }

@@ -16,6 +16,7 @@ struct ReportsView: View {
     @EnvironmentObject private var store: DiaryStore
     @AppStorage(RangeSettings.lowKey) private var low = RangeSettings.defaultLow
     @AppStorage(RangeSettings.highKey) private var high = RangeSettings.defaultHigh
+    @AppStorage(GlucoseUnit.key) private var unit = GlucoseUnit.mmol
     @State private var report: ReportKind = .daily
     @State private var date = Date.now
     @State private var days = 7
@@ -82,8 +83,8 @@ struct ReportsView: View {
                         HStack(alignment: .top, spacing: 10) {
                             if report == .daily {
                                 MetricTile(title: "Средняя",
-                                           value: NumberInput.display(DiaryStats.mean(entries), digits: 1),
-                                           unit: "ммоль/л")
+                                           value: unit.display(DiaryStats.mean(entries), digits: 1),
+                                           unit: unit.label)
                             }
                             MetricTile(title: "Замеров", value: String(measurements.count),
                                        unit: report == .daily ? "за день" : "за период")
@@ -130,7 +131,7 @@ struct ReportsView: View {
 
     private var dailyReport: some View {
         Panel {
-            Text("Глюкоза · ммоль/л").font(.title3.bold())
+            Text("Глюкоза · \(unit.label)").font(.title3.bold())
             DailyGlucoseChart(entries: measurements, date: date, low: low, high: high)
             InfoNote(text: "Каждая точка — отдельный ручной замер. Между точками нет данных. Зелёная область показывает диапазон из настроек.")
             DisclosureGroup("Значения и время") {
@@ -138,7 +139,7 @@ struct ReportsView: View {
                     HStack {
                         Text(entry.date, format: .dateTime.hour().minute())
                         Spacer()
-                        Text("\(NumberInput.display(entry.glucose)) ммоль/л")
+                        Text("\(unit.display(entry.glucose)) \(unit.label)")
                     }
                     .font(.subheadline).padding(.vertical, 4)
                 }
@@ -151,16 +152,16 @@ struct ReportsView: View {
             Text("Разброс по времени суток").font(.title3.bold())
             Chart(buckets.filter { $0.mean != nil }) { bucket in
                 RuleMark(x: .value("Часы", bucket.label),
-                         yStart: .value("Минимум", bucket.minimum ?? 0),
-                         yEnd: .value("Максимум", bucket.maximum ?? 0))
+                         yStart: .value("Минимум", unit.value(bucket.minimum ?? 0)),
+                         yEnd: .value("Максимум", unit.value(bucket.maximum ?? 0)))
                     .foregroundStyle(Theme.blue.opacity(0.4))
                     .lineStyle(StrokeStyle(lineWidth: 10, lineCap: .round))
                 PointMark(x: .value("Часы", bucket.label),
-                          y: .value("Средняя", bucket.mean ?? 0))
+                          y: .value("Средняя", unit.value(bucket.mean ?? 0)))
                     .foregroundStyle(Theme.blue).symbolSize(55)
             }
             .chartXScale(domain: buckets.map(\.label))
-            .chartYAxisLabel("ммоль/л")
+            .chartYAxisLabel(unit.label)
             .frame(height: 280)
             .accessibilityHidden(true)
             InfoNote(text: "Линия: минимум–максимум; точка: среднее в трёхчасовом интервале. Это профиль ручных замеров, не AGP и не процентили датчика.")
@@ -173,12 +174,12 @@ struct ReportsView: View {
             Text("Среднее по времени суток").font(.title3.bold())
             Chart(buckets.filter { $0.mean != nil }) { bucket in
                 BarMark(x: .value("Часы", bucket.label),
-                        y: .value("Средняя", bucket.mean ?? 0))
+                        y: .value("Средняя", unit.value(bucket.mean ?? 0)))
                     .foregroundStyle(Theme.blue)
                     .cornerRadius(4)
             }
             .chartXScale(domain: buckets.map(\.label))
-            .chartYAxisLabel("ммоль/л")
+            .chartYAxisLabel(unit.label)
             .frame(height: 280)
             .accessibilityHidden(true)
             InfoNote(text: "Среднее арифметическое ручных замеров в каждом трёхчасовом интервале. Отсутствующие значения не включены.")
@@ -232,7 +233,7 @@ struct ReportsView: View {
                     .accessibilityElement(children: .combine)
                 }
             }
-            InfoNote(text: "Это доля замеров, а не время в диапазоне (TIR). Каждое измерение имеет одинаковый вес. Границы диапазона (\(NumberInput.display(low))–\(NumberInput.display(high)) ммоль/л) включены в среднюю категорию.")
+            InfoNote(text: "Это доля замеров, а не время в диапазоне (TIR). Каждое измерение имеет одинаковый вес. Границы диапазона (\(unit.display(low, digits: 1))–\(unit.display(high, digits: 1)) \(unit.label)) включены в среднюю категорию.")
         }
     }
 
@@ -267,9 +268,9 @@ struct ReportsView: View {
             .frame(height: 260)
             .accessibilityHidden(true)
             Text("Всего вне диапазона: \(below + above)").font(.headline)
-            Text("Ниже \(NumberInput.display(low)) ммоль/л: \(below)")
+            Text("Ниже \(unit.display(low, digits: 1)) \(unit.label): \(below)")
                 .font(.subheadline)
-            Text("Выше \(NumberInput.display(high)) ммоль/л: \(above)")
+            Text("Выше \(unit.display(high, digits: 1)) \(unit.label): \(above)")
                 .font(.subheadline)
             InfoNote(text: "«Вне нормы» здесь означает вне диапазона из настроек, а не медицинский диагноз. Подсчитываются отдельные замеры, не клинические эпизоды. Значения ровно на границах не включаются.")
             DisclosureGroup("Количество по интервалам") {
@@ -301,10 +302,10 @@ struct ReportsView: View {
                     HStack {
                         Text(bucket.label)
                         Spacer()
-                        Text("\(NumberInput.display(bucket.mean, digits: 2)) ммоль/л")
+                        Text("\(unit.display(bucket.mean, digits: 2)) \(unit.label)")
                     }
                     Text(showRange && !bucket.values.isEmpty
-                         ? "Мин. \(NumberInput.display(bucket.minimum)), макс. \(NumberInput.display(bucket.maximum)) · \(bucket.values.count) зам."
+                         ? "Мин. \(unit.display(bucket.minimum)), макс. \(unit.display(bucket.maximum)) · \(bucket.values.count) зам."
                          : "\(bucket.values.count) зам.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -319,28 +320,29 @@ private struct DailyGlucoseChart: View {
     let date: Date
     let low: Double
     let high: Double
+    @AppStorage(GlucoseUnit.key) private var unit = GlucoseUnit.mmol
     private var start: Date { Calendar.current.startOfDay(for: date) }
     private var end: Date { Calendar.current.date(byAdding: .day, value: 1, to: start)! }
     private var upper: Double {
-        max(high + 2, (entries.compactMap(\.glucose).max() ?? high) + 2)
+        unit.value(max(high + 2, (entries.compactMap(\.glucose).max() ?? high) + 2))
     }
 
     var body: some View {
         Chart {
             RectangleMark(xStart: .value("Начало", start), xEnd: .value("Конец", end),
-                          yStart: .value("Нижняя граница", low),
-                          yEnd: .value("Верхняя граница", high))
+                          yStart: .value("Нижняя граница", unit.value(low)),
+                          yEnd: .value("Верхняя граница", unit.value(high)))
                 .foregroundStyle(Theme.greenTint)
-            RuleMark(y: .value("Нижняя граница", low))
+            RuleMark(y: .value("Нижняя граница", unit.value(low)))
                 .foregroundStyle(Theme.green.opacity(0.6))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-            RuleMark(y: .value("Верхняя граница", high))
+            RuleMark(y: .value("Верхняя граница", unit.value(high)))
                 .foregroundStyle(Theme.green.opacity(0.6))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
             ForEach(entries) { entry in
                 if let glucose = entry.glucose {
                     PointMark(x: .value("Время", entry.date),
-                              y: .value("Глюкоза", glucose))
+                              y: .value("Глюкоза", unit.value(glucose)))
                         .foregroundStyle(Theme.glucoseColor(glucose, low: low, high: high))
                         .symbolSize(65)
                 }

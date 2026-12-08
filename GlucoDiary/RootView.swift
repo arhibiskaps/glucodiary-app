@@ -43,6 +43,8 @@ struct DiaryView: View {
     @EnvironmentObject private var store: DiaryStore
     @AppStorage(RangeSettings.lowKey) private var low = RangeSettings.defaultLow
     @AppStorage(RangeSettings.highKey) private var high = RangeSettings.defaultHigh
+    @AppStorage(GlucoseUnit.key) private var unit = GlucoseUnit.mmol
+    @AppStorage(CarbUnit.key) private var carbUnit = CarbUnit.breadUnits
     @State private var date = Date.now
     @State private var showNewEntry = false
     @State private var showDatePicker = false
@@ -67,15 +69,18 @@ struct DiaryView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(alignment: .top, spacing: 10) {
                             MetricTile(title: "Средняя",
-                                       value: NumberInput.display(DiaryStats.mean(entries), digits: 1),
-                                       unit: "ммоль/л")
-                            MetricTile(title: "ХЕ",
-                                       value: NumberInput.display(DiaryStats.meanBreadUnits(entries), digits: 1),
-                                       unit: "за приём")
+                                       value: unit.display(DiaryStats.mean(entries), digits: 1),
+                                       unit: unit.label)
+                            MetricTile(title: carbUnit == .breadUnits ? "ХЕ" : "Углеводы",
+                                       value: NumberInput.display(DiaryStats.meanCarbs(entries, unit: carbUnit),
+                                                                  digits: carbUnit == .breadUnits ? 1 : 0),
+                                       unit: carbUnit == .breadUnits ? "за приём" : "г за приём")
                             MetricTile(title: "Инсулин", value: total(\.insulin), unit: "ед. за день")
                         }
                         .fixedSize(horizontal: false, vertical: true)
-                        Text("ХЕ — среднее за приём пищи (записи с ХЕ больше нуля). Инсулин — сумма за день.")
+                        Text(carbUnit == .breadUnits
+                             ? "ХЕ — среднее за приём пищи (записи с ХЕ больше нуля). Инсулин — сумма за день."
+                             : "Углеводы — среднее за приём пищи (записи с граммами больше нуля). Инсулин — сумма за день.")
                             .font(.footnote).foregroundStyle(Theme.secondaryText)
                             .padding(.horizontal, 4)
                     }
@@ -194,7 +199,7 @@ struct DiaryView: View {
             }
             if entries.isEmpty {
                 Text(store.entries.isEmpty
-                     ? "Пока нет записей. Добавьте глюкозу, съеденные ХЕ или уже введённый инсулин."
+                     ? "Пока нет записей. Добавьте глюкозу, съеденные углеводы или уже введённый инсулин."
                      : "За этот день записей нет.")
                     .font(.body).foregroundStyle(Theme.secondaryText)
             } else {
@@ -224,6 +229,7 @@ private struct LastReadingCard: View {
     let entries: [DiaryEntry]
     let low: Double
     let high: Double
+    @AppStorage(GlucoseUnit.key) private var unit = GlucoseUnit.mmol
 
     var body: some View {
         TimelineView(.everyMinute) { timeline in
@@ -248,10 +254,10 @@ private struct LastReadingCard: View {
                 }
                 if let reading, let glucose = reading.glucose {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(NumberInput.display(glucose))
+                        Text(unit.display(glucose))
                             .font(Theme.number(68)).monospacedDigit()
                             .lineLimit(1).minimumScaleFactor(0.5)
-                        Text("ммоль/л").font(.title3).foregroundStyle(Theme.secondaryText)
+                        Text(unit.label).font(.title3).foregroundStyle(Theme.secondaryText)
                     }
                     .accessibilityElement(children: .combine)
                     ViewThatFits(in: .horizontal) {
@@ -292,14 +298,16 @@ private struct DayChartCard: View {
     let low: Double
     let high: Double
     @State private var showInfo = false
+    @AppStorage(GlucoseUnit.key) private var unit = GlucoseUnit.mmol
 
     private var readings: [DiaryEntry] {
         entries.filter { $0.glucose != nil }.sorted { $0.date < $1.date }
     }
     private var start: Date { Calendar.current.startOfDay(for: date) }
     private var end: Date { Calendar.current.date(byAdding: .day, value: 1, to: start)! }
+    /// Plotted in the display unit, so axis labels read naturally.
     private var upper: Double {
-        max(high + 2, (readings.compactMap(\.glucose).max() ?? high) + 1.5)
+        unit.value(max(high + 2, (readings.compactMap(\.glucose).max() ?? high) + 1.5))
     }
 
     var body: some View {
@@ -315,7 +323,7 @@ private struct DayChartCard: View {
                 .padding(.vertical, -10).padding(.trailing, -10)
                 .accessibilityLabel("Как читать график")
                 .popover(isPresented: $showInfo) {
-                    Text("Каждая точка — отдельный ручной замер; между точками данных нет. Зелёная полоса — ваш диапазон из настроек (\(NumberInput.display(low))–\(NumberInput.display(high)) ммоль/л). Цвет точки повторяет подпись: зелёный — в диапазоне, оранжевый — выше, красный — ниже.")
+                    Text("Каждая точка — отдельный ручной замер; между точками данных нет. Зелёная полоса — ваш диапазон из настроек (\(unit.display(low, digits: 1))–\(unit.display(high, digits: 1)) \(unit.label)). Цвет точки повторяет подпись: зелёный — в диапазоне, оранжевый — выше, красный — ниже.")
                         .font(.body).padding(20)
                         .frame(idealWidth: 320)
                         .fixedSize(horizontal: false, vertical: true)
@@ -338,16 +346,17 @@ private struct DayChartCard: View {
     private var chart: some View {
         Chart {
             RectangleMark(xStart: .value("Начало", start), xEnd: .value("Конец", end),
-                          yStart: .value("Нижняя граница", low), yEnd: .value("Верхняя граница", high))
+                          yStart: .value("Нижняя граница", unit.value(low)),
+                          yEnd: .value("Верхняя граница", unit.value(high)))
                 .foregroundStyle(Theme.greenTint)
             ForEach(readings) { entry in
-                LineMark(x: .value("Время", entry.date), y: .value("Глюкоза", entry.glucose ?? 0))
+                LineMark(x: .value("Время", entry.date), y: .value("Глюкоза", unit.value(entry.glucose ?? 0)))
                     .foregroundStyle(Theme.chartLine)
                     .lineStyle(StrokeStyle(lineWidth: 2.5))
             }
             ForEach(readings) { entry in
                 let value = entry.glucose ?? 0
-                PointMark(x: .value("Время", entry.date), y: .value("Глюкоза", value))
+                PointMark(x: .value("Время", entry.date), y: .value("Глюкоза", unit.value(value)))
                     .symbol {
                         Circle().fill(Theme.glucoseColor(value, low: low, high: high))
                             .frame(width: 16, height: 16)
@@ -368,10 +377,11 @@ private struct DayChartCard: View {
             }
         }
         .chartYAxis {
-            AxisMarks(position: .trailing, values: [low, high]) { value in
+            AxisMarks(position: .trailing, values: [unit.value(low), unit.value(high)]) { value in
                 AxisValueLabel {
                     if let number = value.as(Double.self) {
-                        Text(NumberInput.display(number)).foregroundStyle(Theme.secondaryText)
+                        Text(NumberInput.display(number, digits: unit == .mmol ? 1 : 0))
+                            .foregroundStyle(Theme.secondaryText)
                     }
                 }
             }
@@ -420,6 +430,7 @@ private struct DiaryEntryRow: View {
     let low: Double
     let high: Double
     var showDate = false
+    @AppStorage(GlucoseUnit.key) private var unit = GlucoseUnit.mmol
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -463,10 +474,13 @@ private struct DiaryEntryRow: View {
 
     @ViewBuilder private var metrics: some View {
         if let glucose = entry.glucose {
-            value(NumberInput.display(glucose), "ммоль/л")
+            value(unit.display(glucose), unit.label)
         }
         if let carbs = entry.breadUnits {
             value(NumberInput.display(carbs), "ХЕ")
+        }
+        if let grams = entry.carbGrams {
+            value(NumberInput.display(grams), "г")
         }
         if let insulin = entry.insulin {
             value(NumberInput.display(insulin), "ед. · \(entry.insulinKind.shortTitle)")

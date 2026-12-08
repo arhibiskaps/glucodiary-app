@@ -2,11 +2,11 @@ import Foundation
 
 /// A backup file: diary entries plus pill slots and marks (since 1.1).
 ///
-/// Versions 1 and 2 are the diary file format itself (entries only, as
-/// saved by 1.0). Version 3 adds `medication`. All three are read; 3 is
-/// written. The diary file inside the app stays at version 2.
+/// Versions 1–3 are the diary file format itself (entries only; 1 and 2 as
+/// saved by 1.0, 3 with grams). Version 4 adds `medication`. All are read;
+/// 4 is written.
 struct DiaryBackup: Equatable {
-    static let currentVersion = 3
+    static let currentVersion = 4
 
     var entries: [DiaryEntry]
     /// nil for backups from 1.0: they had no pill marks.
@@ -22,7 +22,7 @@ struct DiaryBackup: Equatable {
     static func decode(_ data: Data) throws -> DiaryBackup {
         let version = try JSONDecoder().decode(Version.self, from: data).version
         switch version {
-        case 1, 2:
+        case 1...DiaryStore.currentVersion:
             return DiaryBackup(entries: try DiaryStore.decode(data), medication: nil)
         case currentVersion:
             let archive = try JSONDecoder().decode(Archive.self, from: data)

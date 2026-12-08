@@ -9,6 +9,7 @@ struct EntryEditor: View {
     @State private var date: Date
     @State private var glucose: String
     @State private var breadUnits: String
+    @State private var carbGrams: String
     @State private var insulin: String
     @State private var kind: InsulinKind
     @State private var context: MealContext
@@ -17,12 +18,18 @@ struct EntryEditor: View {
     @State private var showDiscard = false
     @State private var showDelete = false
     @State private var plausibilityWarning: String?
+    /// Fixed while the sheet is open, so a value never changes unit mid-edit.
+    private let glucoseUnit = GlucoseUnit.current
+    private let carbUnit = CarbUnit.current
+    private let initialGlucose: String
 
     init(existing: DiaryEntry? = nil, initialDate: Date) {
         self.existing = existing
         _date = State(initialValue: existing?.date ?? initialDate)
-        _glucose = State(initialValue: NumberInput.editable(existing?.glucose))
+        initialGlucose = GlucoseUnit.current.editable(existing?.glucose)
+        _glucose = State(initialValue: initialGlucose)
         _breadUnits = State(initialValue: NumberInput.editable(existing?.breadUnits))
+        _carbGrams = State(initialValue: NumberInput.editable(existing?.carbGrams))
         _insulin = State(initialValue: NumberInput.editable(existing?.insulin))
         _kind = State(initialValue: existing?.insulinKind ?? .rapid)
         _context = State(initialValue: existing?.context ?? .unspecified)
@@ -30,8 +37,9 @@ struct EntryEditor: View {
     }
 
     private var hasChanges: Bool {
-        glucose != NumberInput.editable(existing?.glucose)
+        glucose != initialGlucose
         || breadUnits != NumberInput.editable(existing?.breadUnits)
+        || carbGrams != NumberInput.editable(existing?.carbGrams)
         || insulin != NumberInput.editable(existing?.insulin)
         || note != (existing?.note ?? "")
         || context != (existing?.context ?? .unspecified)
@@ -41,7 +49,7 @@ struct EntryEditor: View {
 
     private var validationError: String? {
         let fields: [(String, String)] = [
-            ("Глюкоза", glucose), ("ХЕ", breadUnits), ("Инсулин", insulin)
+            ("Глюкоза", glucose), ("ХЕ", breadUnits), ("Углеводы", carbGrams), ("Инсулин", insulin)
         ]
         let filled = fields.filter { !$0.1.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         guard !filled.isEmpty else { return "Заполните хотя бы один показатель." }
@@ -64,8 +72,8 @@ struct EntryEditor: View {
                 VStack(alignment: .leading, spacing: 12) {
                     VStack(alignment: .leading, spacing: 14) {
                         fieldHeader("Глюкоза")
-                        numberRow(unit: "ммоль/л", placeholder: "5,5", value: $glucose,
-                                  label: "Глюкоза, ммоль/л", identifier: "entry.glucose", size: 52)
+                        numberRow(unit: glucoseUnit.label, placeholder: glucoseUnit.placeholder, value: $glucose,
+                                  label: "Глюкоза, \(glucoseUnit.label)", identifier: "entry.glucose", size: 52)
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)],
                                   spacing: 8) {
                             ForEach(MealContext.allCases.filter { $0 != .unspecified }) { value in
@@ -80,18 +88,19 @@ struct EntryEditor: View {
                     .card()
 
                     HStack(alignment: .top, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            fieldHeader("Съедено")
-                            numberRow(unit: "ХЕ", placeholder: "2", value: $breadUnits,
-                                      label: "Съедено, ХЕ", identifier: "entry.breadUnits", size: 34)
-                        }
-                        .card()
+                        carbCard(carbUnit)
+                            .card()
                         VStack(alignment: .leading, spacing: 8) {
                             fieldHeader("Введено")
                             numberRow(unit: "ед.", placeholder: "1,5", value: $insulin,
                                       label: "Инсулин введён, единиц", identifier: "entry.insulin", size: 34)
                         }
                         .card()
+                    }
+                    // An entry typed in the other carb unit keeps its own field.
+                    if showsOtherCarbField {
+                        carbCard(carbUnit == .breadUnits ? .grams : .breadUnits)
+                            .card()
                     }
 
                     if !insulin.isEmpty {
@@ -196,6 +205,25 @@ struct EntryEditor: View {
         }
     }
 
+    private var showsOtherCarbField: Bool {
+        carbUnit == .breadUnits ? !carbGrams.isEmpty || existing?.carbGrams != nil
+                                : !breadUnits.isEmpty || existing?.breadUnits != nil
+    }
+
+    @ViewBuilder
+    private func carbCard(_ unit: CarbUnit) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            fieldHeader("Съедено")
+            if unit == .breadUnits {
+                numberRow(unit: "ХЕ", placeholder: "2", value: $breadUnits,
+                          label: "Съедено, ХЕ", identifier: "entry.breadUnits", size: 34)
+            } else {
+                numberRow(unit: "г", placeholder: "30", value: $carbGrams,
+                          label: "Съедено, граммов углеводов", identifier: "entry.carbGrams", size: 34)
+            }
+        }
+    }
+
     private func fieldHeader(_ title: String) -> some View {
         Text(title).font(.body).foregroundStyle(Theme.secondaryText)
     }
@@ -218,11 +246,14 @@ struct EntryEditor: View {
         guard validationError == nil else { return }
         let entry = DiaryEntry(
             id: existing?.id ?? UUID(), date: date,
-            glucose: NumberInput.parse(glucose),
+            // An unchanged field keeps the stored value exactly (no mg/dL round trip).
+            glucose: glucose == initialGlucose ? existing?.glucose
+                : NumberInput.parse(glucose).map(glucoseUnit.mmol),
             breadUnits: NumberInput.parse(breadUnits),
             insulin: NumberInput.parse(insulin),
             insulinKind: kind, context: context,
-            note: note.trimmingCharacters(in: .whitespacesAndNewlines)
+            note: note.trimmingCharacters(in: .whitespacesAndNewlines),
+            carbGrams: NumberInput.parse(carbGrams)
         )
         if !confirmed, let warning = Plausibility.warning(for: entry) {
             plausibilityWarning = warning

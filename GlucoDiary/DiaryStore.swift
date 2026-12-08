@@ -42,8 +42,9 @@ let storageWriteOptions: Data.WritingOptions = {
 @MainActor
 final class DiaryStore: ObservableObject {
     /// 1: enum values stored as Russian display text (up to 1.3).
-    /// 2: enum values stored as stable keys. Both are read; 2 is written.
-    nonisolated static let currentVersion = 2
+    /// 2: enum values stored as stable keys.
+    /// 3: entries may have `carbGrams` (1.1). All three are read; 3 is written.
+    nonisolated static let currentVersion = 3
 
     @Published private(set) var entries: [DiaryEntry] = []
     @Published private(set) var loadError: String?

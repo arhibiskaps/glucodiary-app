@@ -82,6 +82,59 @@ extension MealContext: Codable {
     }
 }
 
+/// How glucose is shown and typed. The diary always stores mmol/L; mg/dL is
+/// converted for display and input only, so switching never changes records.
+enum GlucoseUnit: String, CaseIterable, Identifiable {
+    case mmol
+    case mgdl
+    var id: String { rawValue }
+
+    static let key = "glucoseUnit"
+    /// mg/dL per mmol/L (glucose molar mass 180.16 g/mol).
+    static let factor = 18.016
+
+    static var current: GlucoseUnit {
+        GlucoseUnit(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .mmol
+    }
+
+    var label: String { self == .mmol ? "ммоль/л" : "мг/дл" }
+    var title: String { self == .mmol ? "ммоль/л" : "мг/дл (США)" }
+
+    func value(_ mmol: Double) -> Double { self == .mmol ? mmol : mmol * Self.factor }
+    func mmol(_ value: Double) -> Double { self == .mmol ? value : value / Self.factor }
+
+    /// mg/dL is always a whole number; mmol/L keeps up to `digits` decimals.
+    func display(_ mmol: Double?, digits: Int = 6) -> String {
+        guard let mmol else { return "—" }
+        return self == .mmol ? NumberInput.display(mmol, digits: digits)
+            : NumberInput.display(value(mmol).rounded(), digits: 0)
+    }
+
+    func editable(_ mmol: Double?) -> String {
+        guard let mmol else { return "" }
+        return self == .mmol ? NumberInput.editable(mmol) : NumberInput.editable(value(mmol).rounded())
+    }
+
+    var placeholder: String { self == .mmol ? "5,5" : "100" }
+}
+
+/// How carbohydrates are typed. Each entry keeps the unit it was typed in
+/// (`breadUnits` or `carbGrams`); the app never converts between them.
+enum CarbUnit: String, CaseIterable, Identifiable {
+    case breadUnits
+    case grams
+    var id: String { rawValue }
+
+    static let key = "carbUnit"
+    static var current: CarbUnit {
+        CarbUnit(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .breadUnits
+    }
+
+    var label: String { self == .breadUnits ? "ХЕ" : "г" }
+    var title: String { self == .breadUnits ? "ХЕ (хлебные единицы)" : "Граммы углеводов" }
+    var keyPath: KeyPath<DiaryEntry, Double?> { self == .breadUnits ? \.breadUnits : \.carbGrams }
+}
+
 struct DiaryEntry: Identifiable, Codable, Equatable {
     var id = UUID()
     var date: Date
@@ -91,9 +144,11 @@ struct DiaryEntry: Identifiable, Codable, Equatable {
     var insulinKind: InsulinKind
     var context: MealContext
     var note: String
+    /// Carbohydrates in grams, as typed (since 1.1). Never derived from XE.
+    var carbGrams: Double? = nil
 
     var isValid: Bool {
-        let values = [glucose, breadUnits, insulin].compactMap { $0 }
+        let values = [glucose, breadUnits, insulin, carbGrams].compactMap { $0 }
         guard date.timeIntervalSince1970.isFinite,
               !values.isEmpty,
               values.allSatisfy({ $0.isFinite && $0 >= 0 && $0 <= NumberInput.maximum }) else {
@@ -137,21 +192,27 @@ enum Plausibility {
     /// Home meters typically read about 0,6–33,3 mmol/L.
     static let glucose = 1.0...35.0
     static let maxBreadUnits = 30.0
+    static let maxCarbGrams = 300.0
     static let maxInsulin = 100.0
 
     static func warning(for entry: DiaryEntry) -> String? {
         var unusual: [String] = []
         if let glucose = entry.glucose, !Self.glucose.contains(glucose) {
-            unusual.append("глюкоза \(NumberInput.display(glucose)) ммоль/л")
+            let unit = GlucoseUnit.current
+            unusual.append("глюкоза \(unit.display(glucose)) \(unit.label)")
         }
         if let breadUnits = entry.breadUnits, breadUnits > maxBreadUnits {
             unusual.append("\(NumberInput.display(breadUnits)) ХЕ")
+        }
+        if let grams = entry.carbGrams, grams > maxCarbGrams {
+            unusual.append("\(NumberInput.display(grams)) г углеводов")
         }
         if let insulin = entry.insulin, insulin > maxInsulin {
             unusual.append("инсулин \(NumberInput.display(insulin)) ед.")
         }
         guard !unusual.isEmpty else { return nil }
-        return "Необычное значение: \(unusual.joined(separator: ", ")). Проверьте, нет ли опечатки (например, 55 вместо 5,5)."
+        let example = GlucoseUnit.current == .mmol ? "55 вместо 5,5" : "1000 вместо 100"
+        return "Необычное значение: \(unusual.joined(separator: ", ")). Проверьте, нет ли опечатки (например, \(example))."
     }
 }
 
@@ -199,7 +260,12 @@ enum ReminderPlan {
 enum DiaryStats {
     /// One positive-XE entry represents one meal. Missing/zero XE is not a meal.
     static func meanBreadUnits(_ entries: [DiaryEntry]) -> Double? {
-        let meals = entries.compactMap(\.breadUnits).filter { $0 > 0 }
+        meanCarbs(entries, unit: .breadUnits)
+    }
+
+    /// Mean per meal in one unit; entries typed in the other unit are not counted.
+    static func meanCarbs(_ entries: [DiaryEntry], unit: CarbUnit) -> Double? {
+        let meals = entries.compactMap { $0[keyPath: unit.keyPath] }.filter { $0 > 0 }
         return meals.isEmpty ? nil : meals.reduce(0, +) / Double(meals.count)
     }
 
@@ -292,11 +358,11 @@ enum DiaryStats {
     static func distribution(_ entries: [DiaryEntry], low: Double, high: Double) -> [RangeCount] {
         let values = entries.compactMap(\.glucose)
         return [
-            RangeCount(id: 0, label: "Ниже \(NumberInput.display(low))",
+            RangeCount(id: 0, label: "Ниже \(GlucoseUnit.current.display(low, digits: 1))",
                        count: values.filter { $0 < low }.count, total: values.count),
-            RangeCount(id: 1, label: "\(NumberInput.display(low))–\(NumberInput.display(high))",
+            RangeCount(id: 1, label: "\(GlucoseUnit.current.display(low, digits: 1))–\(GlucoseUnit.current.display(high, digits: 1))",
                        count: values.filter { $0 >= low && $0 <= high }.count, total: values.count),
-            RangeCount(id: 2, label: "Выше \(NumberInput.display(high))",
+            RangeCount(id: 2, label: "Выше \(GlucoseUnit.current.display(high, digits: 1))",
                        count: values.filter { $0 > high }.count, total: values.count)
         ]
     }
@@ -306,8 +372,8 @@ enum DiaryStats {
 /// decimal point in numbers, one row per diary entry and per pill mark.
 enum CSVExport {
     static let header = ["Type", "ID", "Date UTC (ISO 8601)", "Local date", "Local time",
-                         "Glucose (mmol/L)", "BU", "Insulin (units)", "Insulin type",
-                         "Context", "Note", "Pill"]
+                         "Glucose (mmol/L)", "Glucose (mg/dL)", "BU", "Carbs (g)",
+                         "Insulin (units)", "Insulin type", "Context", "Note", "Pill"]
 
     static func cell(_ text: String) -> String {
         // Prevent notes from being interpreted as spreadsheet formulas.
@@ -341,7 +407,9 @@ enum CSVExport {
         var rows: [(date: Date, cells: [String])] = entries.map { entry in
             (entry.date, ["entry", entry.id.uuidString, utc.string(from: entry.date),
                           day.string(from: entry.date), time.string(from: entry.date),
-                          number(entry.glucose), number(entry.breadUnits), number(entry.insulin),
+                          number(entry.glucose),
+                          number(entry.glucose.map { GlucoseUnit.mgdl.value($0).rounded() }),
+                          number(entry.breadUnits), number(entry.carbGrams), number(entry.insulin),
                           entry.insulin == nil ? "" : entry.insulinKind.csvName,
                           entry.context.csvName, entry.note, ""])
         }
@@ -353,7 +421,7 @@ enum CSVExport {
                     // "Local date" is the day the mark is for, which can differ
                     // from the day it was made (marking yesterday's pill).
                     rows.append((markedAt, ["pill", "", utc.string(from: markedAt), record.dayKey,
-                                            time.string(from: markedAt), "", "", "", "", "", "",
+                                            time.string(from: markedAt), "", "", "", "", "", "", "", "",
                                             names[slot] ?? slot.defaultTitle]))
                 }
             }

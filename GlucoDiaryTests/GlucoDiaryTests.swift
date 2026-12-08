@@ -404,7 +404,7 @@ final class GlucoDiaryTests: XCTestCase {
 
         try store.save(entry(glucose: 6))
         let text = try String(contentsOf: url, encoding: .utf8)
-        XCTAssertTrue(text.contains("\"version\" : 2"))
+        XCTAssertTrue(text.contains("\"version\" : 3"))
         XCTAssertTrue(text.contains("\"beforeMeal\""))
         XCTAssertTrue(text.contains("\"basal\""))
         XCTAssertFalse(text.contains("До еды"))
@@ -424,7 +424,7 @@ final class GlucoDiaryTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: folder) }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appendingPathComponent("diary.json")
-        let original = Data(#"{"version": 3, "entries": [], "somethingNew": true}"#.utf8)
+        let original = Data(#"{"version": 4, "entries": [], "somethingNew": true}"#.utf8)
         try original.write(to: url)
         let store = DiaryStore(fileURL: url)
         XCTAssertNotNil(store.loadError)
@@ -442,10 +442,52 @@ final class GlucoDiaryTests: XCTestCase {
         let lines = csv.dropFirst().components(separatedBy: "\r\n")
         XCTAssertEqual(lines.first, CSVExport.header.map(CSVExport.cell).joined(separator: ","))
         XCTAssertTrue(lines[1].hasPrefix("\"entry\","))
-        XCTAssertTrue(lines[1].contains("\"2026-11-30\",\"00:53\",\"5.5\",\"2.25\",\"10\",\"Rapid / short-acting\",\"\""))
+        XCTAssertTrue(lines[1].contains("\"2026-11-30\",\"00:53\",\"5.5\",\"99\",\"2.25\",\"\",\"10\",\"Rapid / short-acting\",\"\""))
         XCTAssertFalse(csv.contains("5,5"))
         XCTAssertEqual(CSVExport.number(0.000001), "0.000001")
         XCTAssertEqual(CSVExport.number(1_000_000), "1000000")
+    }
+
+    func testMgdlIsDisplayOnlyAndRoundTrips() {
+        XCTAssertEqual(GlucoseUnit.mgdl.display(5.5), "99")
+        XCTAssertEqual(GlucoseUnit.mgdl.display(3.9, digits: 1), "70")
+        XCTAssertEqual(GlucoseUnit.mgdl.display(10, digits: 1), "180")
+        XCTAssertEqual(GlucoseUnit.mmol.display(5.5), "5,5")
+        // Typed mg/dL is stored as mmol/L and shows the same whole number again.
+        for typed in [40.0, 70, 99, 100, 120, 180, 250, 400] {
+            let stored = GlucoseUnit.mgdl.mmol(typed)
+            XCTAssertEqual(GlucoseUnit.mgdl.editable(stored), NumberInput.editable(typed))
+        }
+    }
+
+    @MainActor
+    func testGramsAreSavedAsTypedAndOldFilesStillLoad() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("diary.json")
+        var record = entry(glucose: nil)
+        record.carbGrams = 45
+        XCTAssertTrue(record.isValid)
+        let store = DiaryStore(fileURL: url)
+        try store.save(record)
+        XCTAssertEqual(DiaryStore(fileURL: url).entries.first?.carbGrams, 45)
+        XCTAssertNil(DiaryStore(fileURL: url).entries.first?.breadUnits)
+        // A 1.0 file (version 2, no grams) still loads; grams stay empty.
+        let old = try DiaryStore.decode(Data(#"{"version":2,"entries":[{"id":"6D3A1C5E-0000-4000-8000-000000000001","date":786000000,"breadUnits":3,"insulinKind":"rapid","context":"unspecified","note":""}]}"#.utf8))
+        XCTAssertEqual(old.first?.breadUnits, 3)
+        XCTAssertNil(old.first?.carbGrams)
+        XCTAssertEqual(DiaryStats.meanCarbs([record] + old, unit: .grams), 45)
+        XCTAssertEqual(DiaryStats.meanCarbs([record] + old, unit: .breadUnits), 3)
+        var big = entry(glucose: nil)
+        big.carbGrams = 450
+        XCTAssertNotNil(Plausibility.warning(for: big))
+    }
+
+    func testCSVHasGramsColumn() throws {
+        var record = entry(glucose: nil, date: Date(timeIntervalSince1970: 1_796_000_000))
+        record.carbGrams = 42.5
+        let csv = CSVExport.make([record], timeZone: try XCTUnwrap(TimeZone(secondsFromGMT: 0)))
+        XCTAssertTrue(csv.contains("\"\",\"\",\"\",\"42.5\""))
     }
 
     func testCSVAddsPillRowsWithSlotNames() throws {
@@ -589,7 +631,7 @@ final class GlucoDiaryTests: XCTestCase {
         try sourcePills.setTaken(true, slot: .evening, date: .now)
         let records = [entry(glucose: 7.4, note: "x")]
         let data = try DiaryBackup(entries: records, medication: sourcePills.archive).encoded()
-        XCTAssertEqual(try JSONDecoder().decode([String: AnyDecodableVersion].self, from: data)["version"]?.value, 3)
+        XCTAssertEqual(try JSONDecoder().decode([String: AnyDecodableVersion].self, from: data)["version"]?.value, 4)
 
         let backup = try DiaryBackup.decode(data)
         XCTAssertEqual(backup.entries, records)
@@ -612,7 +654,7 @@ final class GlucoDiaryTests: XCTestCase {
         let backup = try DiaryBackup.decode(DiaryStore.encode(records))
         XCTAssertEqual(backup.entries, records)
         XCTAssertNil(backup.medication)
-        XCTAssertThrowsError(try DiaryBackup.decode(Data(#"{"version":4,"entries":[]}"#.utf8))) {
+        XCTAssertThrowsError(try DiaryBackup.decode(Data(#"{"version":5,"entries":[]}"#.utf8))) {
             XCTAssertEqual($0 as? StorageError, .unsupportedVersion)
         }
     }
