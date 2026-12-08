@@ -117,7 +117,7 @@ struct SettingsView: View {
                         Text(error).font(.footnote).foregroundStyle(.red)
                     }
                 } header: { Text("Данные и конфиденциальность") } footer: {
-                    Text("Дневник хранится только на этом iPhone. Приложение не выходит в интернет. Блокировка закрывает дневник каждый раз, когда вы уходите из приложения.")
+                    Text("Дневник хранится только на этом iPhone. Приложение не выходит в интернет. Блокировка закрывает дневник каждый раз, когда вы уходите из приложения, и скрывает значения в виджетах.")
                 }
                 Section("О приложении") {
                     LabeledContent("GlucoDiary", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.4")

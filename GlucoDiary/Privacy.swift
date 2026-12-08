@@ -252,6 +252,7 @@ struct MyDataView: View {
                 Label("Только на этом iPhone, в папке приложения, с защитой данных iOS.", systemImage: "iphone")
                 Label("Приложение не выходит в интернет: нет сервера, аккаунта, аналитики и рекламы.", systemImage: "wifi.slash")
                 Label("Данные покидают iPhone, только когда вы сами сохраняете CSV или резервную копию.", systemImage: "hand.raised")
+                Label("Виджеты видят только последний замер, итоги дня и отметки таблеток за сегодня. При включённой блокировке — ничего.", systemImage: "square.grid.2x2")
                 Label("Резервная копия iPhone (iCloud или компьютер) может включать дневник. Это настраивается в iOS.", systemImage: "icloud")
                     .foregroundStyle(Theme.secondaryText)
             } header: { Text("Где и кто видит") }
@@ -308,6 +309,7 @@ struct MyDataView: View {
         do {
             try store.deleteAll()
             try medications.deleteAll()
+            WidgetSync.clearInbox()
             message = String(localized: "Все данные удалены с этого iPhone.")
         } catch {
             message = String(localized: "Не всё удалось удалить. \(error.localizedDescription)")

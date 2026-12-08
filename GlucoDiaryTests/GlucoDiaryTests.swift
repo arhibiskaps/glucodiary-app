@@ -698,6 +698,76 @@ final class GlucoDiaryTests: XCTestCase {
         XCTAssertEqual(reloaded.enabledSlots.first?.title, "Утренние") // settings stay
     }
 
+    @MainActor
+    func testWidgetSnapshotHoldsOnlyTodayAndHidesEverythingWhenLocked() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let calendar = Calendar(identifier: .gregorian)
+        let now = Date(timeIntervalSince1970: 1_796_040_000) // 2026-11-30 12:00 UTC
+        let pills = MedicationStore(fileURL: folder.appendingPathComponent("medication-v1.json"))
+        try pills.setTaken(true, slot: .daytime, date: now, now: now, calendar: calendar)
+        var grams = entry(glucose: nil, date: now.addingTimeInterval(-600))
+        grams.carbGrams = 40
+        let entries = [entry(glucose: 6, carbs: 2, date: now.addingTimeInterval(-3_600)),
+                       entry(glucose: 9, date: now.addingTimeInterval(-7_200), note: "секрет"),
+                       grams,
+                       entry(glucose: 12, date: now.addingTimeInterval(-90_000))] // yesterday
+        let open = WidgetSync.snapshot(entries: entries, medications: pills, locked: false,
+                                       unit: .mmol, carbUnit: .breadUnits, low: 4, high: 10,
+                                       inbox: WidgetPillInbox(), now: now, calendar: calendar)
+        XCTAssertEqual(open.lastGlucose, 6)
+        XCTAssertEqual(open.todayAverage, 7.5)
+        XCTAssertEqual(open.todayReadings, 2)
+        XCTAssertEqual(open.todayCarbs, 2)
+        XCTAssertEqual(open.pills.map(\.slot), ["daytime", "bedtime"])
+        XCTAssertNotNil(open.pills[0].takenAt)
+        XCTAssertNil(open.pills[1].takenAt)
+        XCTAssertNil(String(data: try open.encoded(), encoding: .utf8)?.range(of: "секрет"))
+        let inGrams = WidgetSync.snapshot(entries: entries, medications: pills, locked: false,
+                                          unit: .mgdl, carbUnit: .grams, low: 4, high: 10,
+                                          inbox: WidgetPillInbox(), now: now, calendar: calendar)
+        XCTAssertEqual(inGrams.todayCarbs, 40)
+        XCTAssertTrue(inGrams.mgdl)
+        // After midnight the widget shows a fresh day.
+        let tomorrow = open.asOf(now.addingTimeInterval(86_400), calendar: calendar)
+        XCTAssertNil(tomorrow.todayAverage)
+        XCTAssertTrue(tomorrow.pills.allSatisfy { $0.takenAt == nil })
+        XCTAssertEqual(tomorrow.lastGlucose, 6)
+        // Locked: no values, no pill names.
+        let locked = WidgetSync.snapshot(entries: entries, medications: pills, locked: true,
+                                         unit: .mmol, carbUnit: .breadUnits, low: 4, high: 10,
+                                         inbox: WidgetPillInbox(), now: now, calendar: calendar)
+        XCTAssertTrue(locked.locked)
+        XCTAssertNil(locked.lastGlucose)
+        XCTAssertNil(locked.todayAverage)
+        XCTAssertTrue(locked.pills.isEmpty)
+    }
+
+    @MainActor
+    func testPillMarkedInWidgetIsSavedOnceByTheApp() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder); WidgetSync.clearInbox() }
+        let pills = MedicationStore(fileURL: folder.appendingPathComponent("medication-v1.json"))
+        let markedAt = Date.now.addingTimeInterval(-60)
+        let today = WidgetShared.dayKey(for: markedAt)
+        var inbox = WidgetPillInbox()
+        inbox.add(slot: "bedtime", dayKey: today, at: markedAt)
+        inbox.add(slot: "bedtime", dayKey: today, at: .now) // second tap: ignored
+        inbox.add(slot: "unknown", dayKey: today, at: markedAt) // malformed: dropped
+        XCTAssertEqual(inbox.marks.count, 2)
+        try inbox.save()
+        // Shown as taken even before the app has saved it.
+        let pending = WidgetSync.snapshot(entries: [], medications: pills, locked: false, unit: .mmol,
+                                          carbUnit: .breadUnits, low: 4, high: 10)
+        XCTAssertNotNil(pending.pills.first { $0.slot == "bedtime" }?.takenAt)
+        WidgetSync.takeInbox(into: pills)
+        XCTAssertEqual(pills.day(for: markedAt)?.markedAt(.bedtime)?.timeIntervalSince1970 ?? 0,
+                       markedAt.timeIntervalSince1970, accuracy: 0.001)
+        XCTAssertTrue(WidgetPillInbox.load().marks.isEmpty)
+        WidgetSync.takeInbox(into: pills) // nothing left: no change
+        XCTAssertEqual(pills.days.count, 1)
+    }
+
     func testOldBackupsStillRestoreWithoutPills() throws {
         let records = [entry(glucose: 5.1)]
         let backup = try DiaryBackup.decode(DiaryStore.encode(records))

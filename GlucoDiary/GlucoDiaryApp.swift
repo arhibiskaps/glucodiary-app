@@ -8,6 +8,15 @@ struct GlucoDiaryApp: App {
     @StateObject private var reminders = ReminderManager()
     @StateObject private var medications = MedicationStore()
     @StateObject private var lock = AppLock()
+    @AppStorage(GlucoseUnit.key) private var unit = GlucoseUnit.mmol
+    @AppStorage(CarbUnit.key) private var carbUnit = CarbUnit.breadUnits
+    @AppStorage(RangeSettings.lowKey) private var low = RangeSettings.defaultLow
+    @AppStorage(RangeSettings.highKey) private var high = RangeSettings.defaultHigh
+
+    private var widgetSnapshot: WidgetSnapshot {
+        WidgetSync.snapshot(entries: store.loadError == nil ? store.entries : [], medications: medications,
+                            locked: lock.isEnabled, unit: unit, carbUnit: carbUnit, low: low, high: high)
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -27,11 +36,15 @@ struct GlucoDiaryApp: App {
                 .onChange(of: store.entries, initial: true) { _, entries in
                     reminders.update(entries: entries, storageAvailable: store.loadError == nil)
                 }
+                .onChange(of: widgetSnapshot, initial: true) { _, snapshot in
+                    WidgetSync.publish(snapshot)
+                }
                 .onChange(of: store.loadError) { _, error in
                     reminders.update(entries: store.entries, storageAvailable: error == nil)
                 }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
+                        WidgetSync.takeInbox(into: medications)
                         reminders.update(entries: store.entries, storageAvailable: store.loadError == nil)
                         Task { await lock.unlockAutomatically() }
                     } else if phase == .background {

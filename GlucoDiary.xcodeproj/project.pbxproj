@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AW0000000000000000000001 /* WidgetShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = BW0000000000000000000001 /* WidgetShared.swift */; };
+		AW0000000000000000000002 /* WidgetShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = BW0000000000000000000001 /* WidgetShared.swift */; };
+		AW0000000000000000000003 /* GlucoDiaryWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = BW0000000000000000000002 /* GlucoDiaryWidgets.swift */; };
+		AW0000000000000000000004 /* WidgetSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = BW0000000000000000000003 /* WidgetSync.swift */; };
+		AW0000000000000000000005 /* GlucoDiaryWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BW0000000000000000000004 /* GlucoDiaryWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		AW0000000000000000000006 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = BW0000000000000000000005 /* Localizable.xcstrings */; };
 		A10000000000000000000001 /* GlucoDiaryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* GlucoDiaryApp.swift */; };
 		A10000000000000000000002 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* Models.swift */; };
 		A10000000000000000000003 /* DiaryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* DiaryStore.swift */; };
@@ -34,9 +40,38 @@
 			remoteGlobalIDString = E10000000000000000000001;
 			remoteInfo = GlucoDiary;
 		};
+		CW0000000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F10000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EW0000000000000000000001;
+			remoteInfo = GlucoDiaryWidgets;
+		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		CW0000000000000000000002 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AW0000000000000000000005 /* GlucoDiaryWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		BW0000000000000000000001 /* WidgetShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetShared.swift; sourceTree = "<group>"; };
+		BW0000000000000000000002 /* GlucoDiaryWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoDiaryWidgets.swift; sourceTree = "<group>"; };
+		BW0000000000000000000003 /* WidgetSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSync.swift; sourceTree = "<group>"; };
+		BW0000000000000000000004 /* GlucoDiaryWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = GlucoDiaryWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BW0000000000000000000005 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		BW0000000000000000000006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		BW0000000000000000000007 /* GlucoDiaryWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GlucoDiaryWidgets.entitlements; sourceTree = "<group>"; };
+		BW0000000000000000000008 /* GlucoDiary.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GlucoDiary.entitlements; sourceTree = "<group>"; };
 		B10000000000000000000001 /* GlucoDiaryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoDiaryApp.swift; sourceTree = "<group>"; };
 		B10000000000000000000002 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		B10000000000000000000003 /* DiaryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryStore.swift; sourceTree = "<group>"; };
@@ -66,6 +101,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CW0000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C20000000000000000000002 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -80,6 +122,8 @@
 			isa = PBXGroup;
 			children = (
 				D10000000000000000000002 /* GlucoDiary */,
+				DW0000000000000000000001 /* Shared */,
+				DW0000000000000000000002 /* GlucoDiaryWidgets */,
 				D10000000000000000000003 /* GlucoDiaryTests */,
 				D10000000000000000000004 /* Products */,
 			);
@@ -104,8 +148,29 @@
 				C1INFOPLISTXCSTRINGS0000 /* InfoPlist.xcstrings */,
 				C1LOCALIZABLEXCSTRINGS00 /* Localizable.xcstrings */,
 				B1000000000000000000000F /* MedicationChecklist.swift */,
+				BW0000000000000000000003 /* WidgetSync.swift */,
+				BW0000000000000000000008 /* GlucoDiary.entitlements */,
 			);
 			path = GlucoDiary;
+			sourceTree = "<group>";
+		};
+		DW0000000000000000000001 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				BW0000000000000000000001 /* WidgetShared.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		DW0000000000000000000002 /* GlucoDiaryWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				BW0000000000000000000002 /* GlucoDiaryWidgets.swift */,
+				BW0000000000000000000005 /* Localizable.xcstrings */,
+				BW0000000000000000000006 /* Info.plist */,
+				BW0000000000000000000007 /* GlucoDiaryWidgets.entitlements */,
+			);
+			path = GlucoDiaryWidgets;
 			sourceTree = "<group>";
 		};
 		D10000000000000000000003 /* GlucoDiaryTests */ = {
@@ -121,6 +186,7 @@
 			children = (
 				B1000000000000000000000B /* GlucoDiary.app */,
 				B1000000000000000000000C /* GlucoDiaryTests.xctest */,
+				BW0000000000000000000004 /* GlucoDiaryWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -135,10 +201,12 @@
 				C30000000000000000000001 /* Sources */,
 				C20000000000000000000001 /* Frameworks */,
 				C40000000000000000000001 /* Resources */,
+				CW0000000000000000000002 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				CW0000000000000000000005 /* PBXTargetDependency */,
 			);
 			name = GlucoDiary;
 			productName = GlucoDiary;
@@ -163,6 +231,23 @@
 			productReference = B1000000000000000000000C /* GlucoDiaryTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		EW0000000000000000000001 /* GlucoDiaryWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FW0000000000000000000001 /* Build configuration list for PBXNativeTarget "GlucoDiaryWidgets" */;
+			buildPhases = (
+				CW0000000000000000000004 /* Sources */,
+				CW0000000000000000000003 /* Frameworks */,
+				CW0000000000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GlucoDiaryWidgets;
+			productName = GlucoDiaryWidgets;
+			productReference = BW0000000000000000000004 /* GlucoDiaryWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -174,6 +259,9 @@
 				LastUpgradeCheck = 1500;
 				TargetAttributes = {
 					E10000000000000000000001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					EW0000000000000000000001 = {
 						CreatedOnToolsVersion = 15.0;
 					};
 					E10000000000000000000002 = {
@@ -198,6 +286,7 @@
 			targets = (
 				E10000000000000000000001 /* GlucoDiary */,
 				E10000000000000000000002 /* GlucoDiaryTests */,
+				EW0000000000000000000001 /* GlucoDiaryWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -221,6 +310,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CW0000000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AW0000000000000000000006 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -240,6 +337,8 @@
 				A10000000000000000000008 /* SettingsView.swift in Sources */,
 				A1000000000000000000000B /* ReminderManager.swift in Sources */,
 				A1000000000000000000000D /* MedicationChecklist.swift in Sources */,
+				AW0000000000000000000001 /* WidgetShared.swift in Sources */,
+				AW0000000000000000000004 /* WidgetSync.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -251,6 +350,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CW0000000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AW0000000000000000000002 /* WidgetShared.swift in Sources */,
+				AW0000000000000000000003 /* GlucoDiaryWidgets.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -258,6 +366,11 @@
 			isa = PBXTargetDependency;
 			target = E10000000000000000000001 /* GlucoDiary */;
 			targetProxy = C10000000000000000000001 /* PBXContainerItemProxy */;
+		};
+		CW0000000000000000000005 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EW0000000000000000000001 /* GlucoDiaryWidgets */;
+			targetProxy = CW0000000000000000000001 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -297,6 +410,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = GlucoDiary/GlucoDiary.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 12;
 				DEVELOPMENT_TEAM = VA36V9Z94Y;
@@ -328,6 +442,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = GlucoDiary/GlucoDiary.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 12;
 				DEVELOPMENT_TEAM = VA36V9Z94Y;
@@ -395,6 +510,62 @@
 			};
 			name = Release;
 		};
+		FW0000000000000000000002 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = GlucoDiaryWidgets/GlucoDiaryWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 12;
+				DEVELOPMENT_TEAM = VA36V9Z94Y;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GlucoDiaryWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = GlucoDiary;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.GlucoDiary.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		FW0000000000000000000003 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = GlucoDiaryWidgets/GlucoDiaryWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 12;
+				DEVELOPMENT_TEAM = VA36V9Z94Y;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GlucoDiaryWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = GlucoDiary;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.GlucoDiary.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -421,6 +592,15 @@
 			buildConfigurations = (
 				F30000000000000000000005 /* Debug */,
 				F30000000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FW0000000000000000000001 /* Build configuration list for PBXNativeTarget "GlucoDiaryWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FW0000000000000000000002 /* Debug */,
+				FW0000000000000000000003 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

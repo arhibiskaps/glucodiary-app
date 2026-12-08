@@ -645,6 +645,22 @@
         }
       }
     },
+    "Виджеты видят только последний замер, итоги дня и отметки таблеток за сегодня. При включённой блокировке — ничего.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets see only the last reading, today's totals and today's pill check-offs. With the lock on, nothing."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виджеты видят только последний замер, итоги дня и отметки таблеток за сегодня. При включённой блокировке — ничего."
+          }
+        }
+      }
+    },
     "Включите от одного до четырёх приёмов. Нажмите на название, чтобы изменить его; пустое название возвращает стандартное. Выключенный приём не удаляет прошлые отметки: они остаются в резервной копии и CSV.": {
       "localizations": {
         "en": {
@@ -1285,18 +1301,18 @@
         }
       }
     },
-    "Дневник хранится только на этом iPhone. Приложение не выходит в интернет. Блокировка закрывает дневник каждый раз, когда вы уходите из приложения.": {
+    "Дневник хранится только на этом iPhone. Приложение не выходит в интернет. Блокировка закрывает дневник каждый раз, когда вы уходите из приложения, и скрывает значения в виджетах.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The diary is stored only on this iPhone. The app never goes online. The lock closes the diary every time you leave the app."
+            "value": "The diary is stored only on this iPhone. The app never goes online. The lock closes the diary every time you leave the app and hides values in widgets."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дневник хранится только на этом iPhone. Приложение не выходит в интернет. Блокировка закрывает дневник каждый раз, когда вы уходите из приложения."
+            "value": "Дневник хранится только на этом iPhone. Приложение не выходит в интернет. Блокировка закрывает дневник каждый раз, когда вы уходите из приложения, и скрывает значения в виджетах."
           }
         }
       }

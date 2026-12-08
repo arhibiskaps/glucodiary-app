@@ -4,6 +4,11 @@ import Charts
 @MainActor
 struct RootView: View {
     @EnvironmentObject private var store: DiaryStore
+    @State private var tab = Tab.diary
+    @State private var newEntryFromWidget = false
+
+    enum Tab { case diary, reports, settings }
+
     var body: some View {
         Group {
             if let error = store.loadError {
@@ -27,15 +32,27 @@ struct RootView: View {
                     }
                 }
             } else {
-                TabView {
+                TabView(selection: $tab) {
                     DiaryView()
                         .tabItem { Label("Дневник", systemImage: "book.closed") }
+                        .tag(Tab.diary)
                     ReportsView()
                         .tabItem { Label("Отчёты", systemImage: "chart.xyaxis.line") }
+                        .tag(Tab.reports)
                     SettingsView()
                         .tabItem { Label("Настройки", systemImage: "slider.horizontal.3") }
+                        .tag(Tab.settings)
+                }
+                .sheet(isPresented: $newEntryFromWidget) {
+                    EntryEditor(initialDate: .now)
                 }
             }
+        }
+        // Widget taps: glucodiary://new opens a new entry, anything else the diary.
+        .onOpenURL { url in
+            guard url.scheme == WidgetShared.newEntryURL.scheme, store.loadError == nil else { return }
+            tab = .diary
+            if url.host() == WidgetShared.newEntryURL.host() { newEntryFromWidget = true }
         }
     }
 }
