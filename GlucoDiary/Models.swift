@@ -16,6 +16,14 @@ enum InsulinKind: String, CaseIterable, Identifiable {
         }
     }
 
+    var shortTitle: String {
+        switch self {
+        case .rapid: "быстрый"
+        case .basal: "базальный"
+        case .other: "другой"
+        }
+    }
+
     /// Frozen: the exact strings written by versions up to 1.3. Never edit.
     fileprivate static let legacyValues: [String: InsulinKind] = [
         "Быстрый / короткий": .rapid,

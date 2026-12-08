@@ -127,6 +127,7 @@ struct SettingsView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
+            .v2Background()
             .navigationTitle("Настройки")
             .onAppear { reminders.refresh() }
             .sheet(isPresented: $editRange) { RangeEditor(low: low, high: high) }
@@ -331,6 +332,7 @@ private struct RangeEditor: View {
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
+            .v2Background()
             .navigationTitle("Диапазон")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
