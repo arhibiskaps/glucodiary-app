@@ -20,16 +20,13 @@ struct SettingsView: View {
     @EnvironmentObject private var store: DiaryStore
     @EnvironmentObject private var reminders: ReminderManager
     @EnvironmentObject private var medications: MedicationStore
+    @EnvironmentObject private var lock: AppLock
     @Environment(\.openURL) private var openURL
     @AppStorage(RangeSettings.lowKey) private var low = RangeSettings.defaultLow
     @AppStorage(RangeSettings.highKey) private var high = RangeSettings.defaultHigh
     @AppStorage(GlucoseUnit.key) private var glucoseUnit = GlucoseUnit.mmol
     @AppStorage(CarbUnit.key) private var carbUnit = CarbUnit.breadUnits
     @State private var editRange = false
-    @State private var confirmExport = false
-    @State private var showExporter = false
-    @State private var exportDocument = CSVDocument(text: "")
-    @State private var exportError: String?
 
     var body: some View {
         NavigationStack {
@@ -105,21 +102,22 @@ struct SettingsView: View {
                     Text("От одного до четырёх приёмов в день, с вашими названиями.")
                 }
                 Section {
-                    LabeledContent("Всего записей", value: String(store.entries.count))
-                    Button("Экспортировать дневник в CSV", systemImage: "square.and.arrow.up") {
-                        confirmExport = true
+                    NavigationLink {
+                        MyDataView()
+                    } label: {
+                        LabeledContent("Мои данные", value: String(localized: "\(store.entries.count) зап."))
                     }
-                    .disabled(store.entries.isEmpty)
-                    BackupExportButton()
-                    RestoreBackupButton()
-                } header: { Text("Ваши данные") } footer: {
-                    Text("CSV — для просмотра в таблицах. Резервная копия (JSON) — для восстановления дневника на этом или другом устройстве. Обе включают записи показателей, заметки, дозы инсулина и отметки таблеток. Файлы не зашифрованы. Вы сами выбираете место сохранения.")
-                }
-                Section("Конфиденциальность") {
-                    Text("Приложение не отправляет данные на сервер, не использует аналитику и не подключается к датчику.")
-                    Text("Дневник хранится в файле приложения с защитой данных iOS. Системная резервная копия устройства может включать этот файл в зависимости от ваших настроек.")
-                    Text("Удаление приложения может удалить дневник. Регулярно сохраняйте резервную копию вне приложения.")
-                        .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("settings.myData")
+                    Toggle("Блокировка \(AppLock.methodName)", isOn: Binding(
+                        get: { lock.isEnabled },
+                        set: { enabled in Task { await lock.setEnabled(enabled) } }
+                    ))
+                    .accessibilityIdentifier("settings.appLock")
+                    if let error = lock.error {
+                        Text(error).font(.footnote).foregroundStyle(.red)
+                    }
+                } header: { Text("Данные и конфиденциальность") } footer: {
+                    Text("Дневник хранится только на этом iPhone. Приложение не выходит в интернет. Блокировка закрывает дневник каждый раз, когда вы уходите из приложения.")
                 }
                 Section("О приложении") {
                     LabeledContent("GlucoDiary", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.4")
@@ -131,36 +129,12 @@ struct SettingsView: View {
             .navigationTitle("Настройки")
             .onAppear { reminders.refresh() }
             .sheet(isPresented: $editRange) { RangeEditor(low: low, high: high) }
-            .confirmationDialog("Экспорт медицинских данных",
-                                isPresented: $confirmExport, titleVisibility: .visible) {
-                Button("Выбрать место сохранения") {
-                    exportDocument = CSVDocument(text: CSVExport.make(store.entries,
-                                                                      medication: medications.loadError == nil ? medications.archive : nil))
-                    showExporter = true
-                }
-            } message: {
-                Text("В CSV попадут все записи, включая заметки и дозы, и отметки таблеток. Таблица на английском: точка в числах, запятая между столбцами. Сохранённый файл не зашифрован.")
-            }
-            .fileExporter(isPresented: $showExporter, document: exportDocument,
-                          contentType: .commaSeparatedText,
-                          defaultFilename: "GlucoDiary-\(Date.now.formatted(.iso8601.year().month().day().dateSeparator(.dash)))") { result in
-                if case .failure(let error) = result {
-                    // Cancelling the system picker is not a failed write.
-                    if (error as NSError).code != NSUserCancelledError {
-                        exportError = error.localizedDescription
-                    }
-                }
-            }
-            .alert("Не удалось экспортировать",
-                   isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } })) {
-                Button("OK", role: .cancel) {}
-            } message: { Text(exportError ?? "") }
         }
     }
 }
 
 struct BackupDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.json] }
+    static var readableContentTypes: [UTType] { [.json, BackupCrypto.contentType] }
     var data: Data
     init(data: Data) { self.data = data }
     init(configuration: ReadConfiguration) throws {
@@ -171,48 +145,88 @@ struct BackupDocument: FileDocument {
     }
 }
 
+/// Saves a backup, with a password (encrypted) or without (plain JSON).
 /// Has its own exporter so it does not compete with the CSV exporter.
 @MainActor
-private struct BackupExportButton: View {
+struct BackupExportButton: View {
     @EnvironmentObject private var store: DiaryStore
     @EnvironmentObject private var medications: MedicationStore
+    @State private var choose = false
+    @State private var askPassword = false
+    @State private var isWorking = false
     @State private var document: BackupDocument?
+    @State private var contentType: UTType = .json
     @State private var error: String?
 
     var body: some View {
-        Button("Сохранить резервную копию (JSON)", systemImage: "externaldrive.badge.plus") {
-            do {
-                // backupData() refuses while the diary file is unreadable.
-                _ = try store.backupData()
-                guard medications.loadError == nil else { throw StorageError.unavailable }
-                document = BackupDocument(data: try DiaryBackup(entries: store.entries,
-                                                                medication: medications.archive).encoded())
-            } catch {
-                self.error = error.localizedDescription
+        Button("Резервная копия", systemImage: "externaldrive.badge.plus") { choose = true }
+            .disabled(isWorking || (store.entries.isEmpty && medications.days.isEmpty))
+            .overlay(alignment: .trailing) { if isWorking { ProgressView() } }
+            .confirmationDialog("Сохранить резервную копию", isPresented: $choose, titleVisibility: .visible) {
+                Button("С паролем (рекомендуется)") { askPassword = true }
+                Button("Без пароля") { prepare(password: nil) }
+            } message: {
+                Text("Файл покинет приложение и будет храниться там, где вы выберете. Копию с паролем никто не откроет без пароля. Копию без пароля сможет прочитать любой, у кого окажется файл.")
             }
-        }
-        .disabled(store.entries.isEmpty)
-        .fileExporter(isPresented: Binding(get: { document != nil }, set: { if !$0 { document = nil } }),
-                      document: document, contentType: .json,
-                      defaultFilename: "GlucoDiary-backup-\(Date.now.formatted(.iso8601.year().month().day().dateSeparator(.dash)))") { result in
-            if case .failure(let error) = result, (error as NSError).code != NSUserCancelledError {
-                self.error = error.localizedDescription
+            .sheet(isPresented: $askPassword) {
+                BackupPasswordSheet(mode: .create) { prepare(password: $0) }
             }
+            .fileExporter(isPresented: Binding(get: { document != nil }, set: { if !$0 { document = nil } }),
+                          document: document, contentType: contentType,
+                          defaultFilename: "GlucoDiary-backup-\(Date.now.formatted(.iso8601.year().month().day().dateSeparator(.dash)))") { result in
+                if case .failure(let error) = result, (error as NSError).code != NSUserCancelledError {
+                    self.error = error.localizedDescription
+                }
+            }
+            .alert("Не удалось сохранить копию",
+                   isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(error ?? "") }
+    }
+
+    private func prepare(password: String?) {
+        let plain: Data
+        do {
+            // backupData() refuses while the diary file is unreadable.
+            _ = try store.backupData()
+            guard medications.loadError == nil else { throw StorageError.unavailable }
+            plain = try DiaryBackup(entries: store.entries, medication: medications.archive).encoded()
+        } catch {
+            self.error = error.localizedDescription
+            return
         }
-        .alert("Не удалось сохранить копию",
-               isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: { Text(error ?? "") }
+        guard let password else {
+            contentType = .json
+            document = BackupDocument(data: plain)
+            return
+        }
+        isWorking = true
+        Task {
+            // Key derivation is deliberately slow; keep it off the main thread.
+            let result = await Task.detached { try? BackupCrypto.encrypt(plain, password: password) }.value
+            // Let the password sheet finish closing before the save dialog opens.
+            try? await Task.sleep(for: .milliseconds(400))
+            isWorking = false
+            guard let result else {
+                error = String(localized: "Не удалось зашифровать копию.")
+                return
+            }
+            contentType = BackupCrypto.contentType
+            document = BackupDocument(data: result)
+        }
     }
 }
 
-/// Picks a backup, validates it, shows what will change, and only then
-/// replaces the diary. Also offered on the "diary not loaded" screen.
+/// Picks a backup (plain or password-protected), validates it, shows what
+/// will change, and only then replaces the diary. Also offered on the
+/// "diary not loaded" screen.
 @MainActor
 struct RestoreBackupButton: View {
     @EnvironmentObject private var store: DiaryStore
     @EnvironmentObject private var medications: MedicationStore
     @State private var showImporter = false
+    @State private var encrypted: Data?
+    @State private var isWorking = false
     @State private var pending: PendingRestore?
     @State private var message: String?
 
@@ -223,17 +237,24 @@ struct RestoreBackupButton: View {
     }
 
     var body: some View {
-        Button("Восстановить из резервной копии", systemImage: "arrow.counterclockwise") {
+        Button("Восстановить из копии", systemImage: "arrow.counterclockwise") {
             showImporter = true
         }
-        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
+        .disabled(isWorking)
+        .overlay(alignment: .trailing) { if isWorking { ProgressView() } }
+        .fileImporter(isPresented: $showImporter,
+                      allowedContentTypes: [.json, BackupCrypto.contentType, .data]) { result in
             switch result {
             case .success(let url):
                 let scoped = url.startAccessingSecurityScopedResource()
                 defer { if scoped { url.stopAccessingSecurityScopedResource() } }
                 do {
                     let data = try Data(contentsOf: url)
-                    pending = PendingRestore(backup: try DiaryBackup.decode(data))
+                    if BackupCrypto.isEncrypted(data) {
+                        encrypted = data
+                    } else {
+                        pending = PendingRestore(backup: try DiaryBackup.decode(data))
+                    }
                 } catch {
                     message = String(localized: "Файл не является резервной копией дневника или повреждён. \(error.localizedDescription)")
                 }
@@ -242,6 +263,9 @@ struct RestoreBackupButton: View {
                     message = error.localizedDescription
                 }
             }
+        }
+        .sheet(isPresented: Binding(get: { encrypted != nil && !isWorking }, set: { if !$0 && !isWorking { encrypted = nil } })) {
+            BackupPasswordSheet(mode: .open) { open(with: $0) }
         }
         .confirmationDialog("Заменить дневник резервной копией?",
             isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
@@ -273,6 +297,23 @@ struct RestoreBackupButton: View {
                isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(message ?? "") }
+    }
+
+    private func open(with password: String) {
+        guard let data = encrypted else { return }
+        isWorking = true
+        Task {
+            let result: Result<DiaryBackup, Error> = await Task.detached {
+                Result { try DiaryBackup.decode(BackupCrypto.decrypt(data, password: password)) }
+            }.value
+            try? await Task.sleep(for: .milliseconds(400))
+            isWorking = false
+            encrypted = nil
+            switch result {
+            case .success(let backup): pending = PendingRestore(backup: backup)
+            case .failure(let error): message = error.localizedDescription
+            }
+        }
     }
 }
 

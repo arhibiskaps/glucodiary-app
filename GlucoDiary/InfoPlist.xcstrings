@@ -1,0 +1,13 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSFaceIDUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "GlucoDiary uses Face ID to unlock your diary." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "GlucoDiary использует Face ID, чтобы открыть дневник." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

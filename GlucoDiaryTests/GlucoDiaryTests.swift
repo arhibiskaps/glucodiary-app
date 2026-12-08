@@ -651,6 +651,53 @@ final class GlucoDiaryTests: XCTestCase {
         XCTAssertEqual(try DiaryStore.decode(Data(contentsOf: folder.appendingPathComponent("d.json"))), records)
     }
 
+    func testEncryptedBackupRoundTripAndWrongPassword() throws {
+        let plain = try DiaryBackup(entries: [entry(glucose: 6.2, note: "секрет")], medication: .empty).encoded()
+        let sealed = try BackupCrypto.encrypt(plain, password: "correct horse", rounds: 1_000)
+        XCTAssertTrue(BackupCrypto.isEncrypted(sealed))
+        XCTAssertFalse(BackupCrypto.isEncrypted(plain))
+        // Nothing readable inside the file.
+        XCTAssertNil(sealed.range(of: Data("секрет".utf8)))
+        XCTAssertNil(sealed.range(of: Data("glucose".utf8)))
+        XCTAssertEqual(try BackupCrypto.decrypt(sealed, password: "correct horse"), plain)
+        XCTAssertEqual(try DiaryBackup.decode(BackupCrypto.decrypt(sealed, password: "correct horse")).entries.first?.note, "секрет")
+        XCTAssertThrowsError(try BackupCrypto.decrypt(sealed, password: "wrong")) {
+            XCTAssertEqual($0 as? BackupCryptoError, .wrongPassword)
+        }
+        // Same password, different salt and nonce each time.
+        XCTAssertNotEqual(try BackupCrypto.encrypt(plain, password: "correct horse", rounds: 1_000), sealed)
+        // A changed byte (header or body) is rejected.
+        for index in [8, sealed.count - 5] {
+            var tampered = sealed
+            tampered[index] ^= 0x01
+            XCTAssertThrowsError(try BackupCrypto.decrypt(tampered, password: "correct horse"))
+        }
+        XCTAssertThrowsError(try BackupCrypto.decrypt(BackupCrypto.magic + Data([1, 2, 3]), password: "x"))
+    }
+
+    @MainActor
+    func testDeleteAllRemovesEntriesMarksAndRestoreCopies() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let diary = DiaryStore(fileURL: folder.appendingPathComponent("diary-v1.json"))
+        let pills = MedicationStore(fileURL: folder.appendingPathComponent("medication-v1.json"))
+        try diary.save(entry(glucose: 5))
+        try pills.setEnabled(true, slot: .morning)
+        try pills.rename(.morning, to: "Утренние")
+        try pills.setTaken(true, slot: .morning, date: .now)
+        try diary.restore(from: DiaryStore.encode([entry(glucose: 7)]))
+        try pills.restore(pills.archive)
+        let names = { try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted() }
+        XCTAssertEqual(try names().filter { $0.contains("before-restore") }.count, 2)
+        try diary.deleteAll()
+        try pills.deleteAll()
+        XCTAssertEqual(try names(), ["diary-v1.json", "medication-v1.json"])
+        XCTAssertTrue(DiaryStore(fileURL: folder.appendingPathComponent("diary-v1.json")).entries.isEmpty)
+        let reloaded = MedicationStore(fileURL: folder.appendingPathComponent("medication-v1.json"))
+        XCTAssertTrue(reloaded.days.isEmpty)
+        XCTAssertEqual(reloaded.enabledSlots.first?.title, "Утренние") // settings stay
+    }
+
     func testOldBackupsStillRestoreWithoutPills() throws {
         let records = [entry(glucose: 5.1)]
         let backup = try DiaryBackup.decode(DiaryStore.encode(records))

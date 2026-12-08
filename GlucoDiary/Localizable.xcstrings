@@ -177,6 +177,58 @@
         }
       }
     },
+    "%lld дней подряд": {
+      "localizations": {
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld день подряд"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld дня подряд"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld дней подряд"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld дня подряд"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day in a row"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days in a row"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld зам.": {
       "localizations": {
         "en": {
@@ -289,18 +341,18 @@
         }
       }
     },
-    "CSV — для просмотра в таблицах. Резервная копия (JSON) — для восстановления дневника на этом или другом устройстве. Обе включают записи показателей, заметки, дозы инсулина и отметки таблеток. Файлы не зашифрованы. Вы сами выбираете место сохранения.": {
+    "CSV — для врача и таблиц. Резервная копия — чтобы восстановить дневник на этом или другом iPhone; лучше с паролем. Удаление приложения удаляет дневник, поэтому сохраняйте копию вне приложения.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "CSV is for viewing in spreadsheets. The backup (JSON) restores the diary on this or another device. Both include your readings, notes, insulin doses and pill check-offs. The files are not encrypted. You choose where to save them."
+            "value": "CSV is for your doctor and spreadsheets. A backup restores the diary on this or another iPhone; a password is better. Deleting the app deletes the diary, so keep a copy outside the app."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "CSV — для просмотра в таблицах. Резервная копия (JSON) — для восстановления дневника на этом или другом устройстве. Обе включают записи показателей, заметки, дозы инсулина и отметки таблеток. Файлы не зашифрованы. Вы сами выбираете место сохранения."
+            "value": "CSV — для врача и таблиц. Резервная копия — чтобы восстановить дневник на этом или другом iPhone; лучше с паролем. Удаление приложения удаляет дневник, поэтому сохраняйте копию вне приложения."
           }
         }
       }
@@ -369,6 +421,38 @@
         }
       }
     },
+    "Без пароля": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without a password"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без пароля"
+          }
+        }
+      }
+    },
+    "Блокировка %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock with %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Блокировка %@"
+          }
+        }
+      }
+    },
     "Будет снята отметка «%@» за выбранный день.": {
       "localizations": {
         "en": {
@@ -397,22 +481,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Быстрый / короткий"
-          }
-        }
-      }
-    },
-    "В CSV попадут все записи, включая заметки и дозы, и отметки таблеток. Таблица на английском: точка в числах, запятая между столбцами. Сохранённый файл не зашифрован.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The CSV will contain all entries, including notes and doses, and pill check-offs. The table is in English: decimal point in numbers, commas between columns. The saved file is not encrypted."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В CSV попадут все записи, включая заметки и дозы, и отметки таблеток. Таблица на английском: точка в числах, запятая между столбцами. Сохранённый файл не зашифрован."
           }
         }
       }
@@ -481,18 +549,18 @@
         }
       }
     },
-    "Ваши данные": {
+    "Ваши данные хранятся только на этом iPhone.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your data"
+            "value": "Your data is stored only on this iPhone."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваши данные"
+            "value": "Ваши данные хранятся только на этом iPhone."
           }
         }
       }
@@ -509,6 +577,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Введено"
+          }
+        }
+      }
+    },
+    "Введите пароль, заданный при сохранении копии.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the password you set when saving the backup."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите пароль, заданный при сохранении копии."
           }
         }
       }
@@ -577,7 +661,23 @@
         }
       }
     },
-    "Восстановить из резервной копии": {
+    "Включить блокировку дневника": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on the diary lock"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить блокировку дневника"
+          }
+        }
+      }
+    },
+    "Восстановить из копии": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -588,7 +688,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Восстановить из резервной копии"
+            "value": "Восстановить из копии"
           }
         }
       }
@@ -657,6 +757,22 @@
         }
       }
     },
+    "Все данные удалены с этого iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All data has been deleted from this iPhone."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все данные удалены с этого iPhone."
+          }
+        }
+      }
+    },
     "Все записи": {
       "localizations": {
         "en": {
@@ -717,22 +833,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Всего вне диапазона: %lld"
-          }
-        }
-      }
-    },
-    "Всего записей": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Total entries"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Всего записей"
           }
         }
       }
@@ -881,6 +981,22 @@
         }
       }
     },
+    "Где и кто видит": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where it is and who sees it"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Где и кто видит"
+          }
+        }
+      }
+    },
     "Глюкоза": {
       "localizations": {
         "en": {
@@ -1025,6 +1141,38 @@
         }
       }
     },
+    "Данные и конфиденциальность": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data and privacy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Данные и конфиденциальность"
+          }
+        }
+      }
+    },
+    "Данные покидают iPhone, только когда вы сами сохраняете CSV или резервную копию.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data leaves the iPhone only when you save a CSV or a backup yourself."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Данные покидают iPhone, только когда вы сами сохраняете CSV или резервную копию."
+          }
+        }
+      }
+    },
     "Дата": {
       "localizations": {
         "en": {
@@ -1105,6 +1253,22 @@
         }
       }
     },
+    "Дневник закрыт": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diary locked"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дневник закрыт"
+          }
+        }
+      }
+    },
     "Дневник не загружен": {
       "localizations": {
         "en": {
@@ -1121,18 +1285,18 @@
         }
       }
     },
-    "Дневник хранится в файле приложения с защитой данных iOS. Системная резервная копия устройства может включать этот файл в зависимости от ваших настроек.": {
+    "Дневник хранится только на этом iPhone. Приложение не выходит в интернет. Блокировка закрывает дневник каждый раз, когда вы уходите из приложения.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The diary is stored in the app's file with iOS Data Protection. A device backup may include this file, depending on your settings."
+            "value": "The diary is stored only on this iPhone. The app never goes online. The lock closes the diary every time you leave the app."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дневник хранится в файле приложения с защитой данных iOS. Системная резервная копия устройства может включать этот файл в зависимости от ваших настроек."
+            "value": "Дневник хранится только на этом iPhone. Приложение не выходит в интернет. Блокировка закрывает дневник каждый раз, когда вы уходите из приложения."
           }
         }
       }
@@ -1233,6 +1397,22 @@
         }
       }
     },
+    "Забрать данные": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take your data"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Забрать данные"
+          }
+        }
+      }
+    },
     "Заменить (%lld зап.)": {
       "localizations": {
         "en": {
@@ -1309,6 +1489,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Заметка: еда, активность, самочувствие"
+          }
+        }
+      }
+    },
+    "Записей": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entries"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записей"
+          }
+        }
+      }
+    },
+    "Записей: %lld, отметок таблеток: %lld. Если данные могут понадобиться, сначала сохраните резервную копию.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entries: %lld, pill check-offs: %lld. If you may need this data, save a backup first."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записей: %lld, отметок таблеток: %lld. Если данные могут понадобиться, сначала сохраните резервную копию."
           }
         }
       }
@@ -1421,6 +1633,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Запрос разрешения…"
+          }
+        }
+      }
+    },
+    "Зашифрованная копия": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypted backup"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зашифрованная копия"
           }
         }
       }
@@ -1665,18 +1893,18 @@
         }
       }
     },
-    "Конфиденциальность": {
+    "Копий перед восстановлением": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Privacy"
+            "value": "Copies made before restores"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Конфиденциальность"
+            "value": "Копий перед восстановлением"
           }
         }
       }
@@ -1789,6 +2017,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Можно заполнить одно, два или три поля. Пустое поле означает «не указано», а не ноль."
+          }
+        }
+      }
+    },
+    "Мои данные": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My data"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мои данные"
+          }
+        }
+      }
+    },
+    "На iPhone не настроен код-пароль, поэтому блокировку включить нельзя.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone has no passcode set, so the lock can't be turned on."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На iPhone не настроен код-пароль, поэтому блокировку включить нельзя."
           }
         }
       }
@@ -1937,6 +2197,38 @@
         }
       }
     },
+    "Не всё удалось удалить. %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not everything could be deleted. %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не всё удалось удалить. %@"
+          }
+        }
+      }
+    },
+    "Не меньше %lld символов. Пароль нигде не сохраняется: если вы его забудете, открыть копию будет невозможно.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At least %lld characters. The password is not stored anywhere: if you forget it, the backup can't be opened."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не меньше %lld символов. Пароль нигде не сохраняется: если вы его забудете, открыть копию будет невозможно."
+          }
+        }
+      }
+    },
     "Не сохранять": {
       "localizations": {
         "en": {
@@ -1981,6 +2273,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось запросить разрешение: %@"
+          }
+        }
+      }
+    },
+    "Не удалось зашифровать копию.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't encrypt the backup."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось зашифровать копию."
           }
         }
       }
@@ -2081,18 +2389,18 @@
         }
       }
     },
-    "Не удалось экспортировать": {
+    "Неверный пароль или файл повреждён. Дневник не изменён.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Export failed"
+            "value": "Wrong password or damaged file. The diary was not changed."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось экспортировать"
+            "value": "Неверный пароль или файл повреждён. Дневник не изменён."
           }
         }
       }
@@ -2353,6 +2661,22 @@
         }
       }
     },
+    "Объём на iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Space on iPhone"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Объём на iPhone"
+          }
+        }
+      }
+    },
     "Одно локальное уведомление через 3 часа от времени последней записи. Новая запись переносит напоминание. Если 3 часа уже прошли, старое уведомление не отправляется заново. Текст не содержит глюкозу, ХЕ или дозы. Доставка и звук зависят от настроек iOS; это не медицинская тревога.": {
       "localizations": {
         "en": {
@@ -2385,6 +2709,22 @@
         }
       }
     },
+    "Открыть": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть"
+          }
+        }
+      }
+    },
     "Открыть для редактирования": {
       "localizations": {
         "en": {
@@ -2401,6 +2741,22 @@
         }
       }
     },
+    "Открыть дневник": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the diary"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть дневник"
+          }
+        }
+      }
+    },
     "Открыть настройки iOS": {
       "localizations": {
         "en": {
@@ -2413,6 +2769,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Открыть настройки iOS"
+          }
+        }
+      }
+    },
+    "Открыть с %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open with %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть с %@"
           }
         }
       }
@@ -2445,6 +2817,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отметить уже выполненный приём"
+          }
+        }
+      }
+    },
+    "Отметок таблеток": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pill check-offs"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отметок таблеток"
           }
         }
       }
@@ -2513,6 +2901,38 @@
         }
       }
     },
+    "Пароль": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль"
+          }
+        }
+      }
+    },
+    "Пароль для копии": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup password"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль для копии"
+          }
+        }
+      }
+    },
     "Перед сном": {
       "localizations": {
         "en": {
@@ -2541,6 +2961,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Период"
+          }
+        }
+      }
+    },
+    "Повторите пароль": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat password"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторите пароль"
           }
         }
       }
@@ -2705,18 +3141,18 @@
         }
       }
     },
-    "Приложение не отправляет данные на сервер, не использует аналитику и не подключается к датчику.": {
+    "Приложение не выходит в интернет: нет сервера, аккаунта, аналитики и рекламы.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The app sends no data to any server, uses no analytics and does not connect to a sensor."
+            "value": "The app never goes online: no server, no account, no analytics, no ads."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Приложение не отправляет данные на сервер, не использует аналитику и не подключается к датчику."
+            "value": "Приложение не выходит в интернет: нет сервера, аккаунта, аналитики и рекламы."
           }
         }
       }
@@ -2829,6 +3265,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Резервная копия"
+          }
+        }
+      }
+    },
+    "Резервная копия iPhone (iCloud или компьютер) может включать дневник. Это настраивается в iOS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your iPhone's own backup (iCloud or a computer) may include the diary. You control this in iOS Settings."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резервная копия iPhone (iCloud или компьютер) может включать дневник. Это настраивается в iOS."
+          }
+        }
+      }
+    },
+    "С паролем (рекомендуется)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With a password (recommended)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С паролем (рекомендуется)"
           }
         }
       }
@@ -3073,18 +3541,34 @@
         }
       }
     },
-    "Сохранить резервную копию (JSON)": {
+    "Сохранить резервную копию": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save backup (JSON)"
+            "value": "Save a backup"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сохранить резервную копию (JSON)"
+            "value": "Сохранить резервную копию"
+          }
+        }
+      }
+    },
+    "Сохранить таблицу CSV?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save a CSV table?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить таблицу CSV?"
           }
         }
       }
@@ -3265,6 +3749,22 @@
         }
       }
     },
+    "Таблица CSV": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV table"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таблица CSV"
+          }
+        }
+      }
+    },
     "Таблица значений": {
       "localizations": {
         "en": {
@@ -3329,6 +3829,38 @@
         }
       }
     },
+    "Только на этом iPhone, в папке приложения, с защитой данных iOS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only on this iPhone, in the app's folder, with iOS Data Protection."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только на этом iPhone, в папке приложения, с защитой данных iOS."
+          }
+        }
+      }
+    },
+    "Точно удалить? Отменить будет нельзя.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete for sure? This can't be undone."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Точно удалить? Отменить будет нельзя."
+          }
+        }
+      }
+    },
     "Уведомления запрещены в настройках iOS.": {
       "localizations": {
         "en": {
@@ -3377,22 +3909,6 @@
         }
       }
     },
-    "Удаление приложения может удалить дневник. Регулярно сохраняйте резервную копию вне приложения.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deleting the app may delete the diary. Save a backup outside the app regularly."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Удаление приложения может удалить дневник. Регулярно сохраняйте резервную копию вне приложения."
-          }
-        }
-      }
-    },
     "Удалить": {
       "localizations": {
         "en": {
@@ -3405,6 +3921,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Удалить"
+          }
+        }
+      }
+    },
+    "Удалить все данные": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all data"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить все данные"
+          }
+        }
+      }
+    },
+    "Удалить все данные с этого iPhone?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all data from this iPhone?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить все данные с этого iPhone?"
+          }
+        }
+      }
+    },
+    "Удалить всё": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete everything"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить всё"
           }
         }
       }
@@ -3441,6 +4005,22 @@
         }
       }
     },
+    "Удаляет записи, отметки таблеток и копии перед восстановлением с этого iPhone. Настройки остаются.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deletes entries, pill check-offs and the copies made before restores from this iPhone. Settings stay."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удаляет записи, отметки таблеток и копии перед восстановлением с этого iPhone. Настройки остаются."
+          }
+        }
+      }
+    },
     "Укажите фактически введённую дозу. Приложение не рекомендует и не рассчитывает дозировки.": {
       "localizations": {
         "en": {
@@ -3473,6 +4053,38 @@
         }
       }
     },
+    "Файл зашифрованной копии повреждён. Дневник не изменён.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The encrypted backup file is damaged. The diary was not changed."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл зашифрованной копии повреждён. Дневник не изменён."
+          }
+        }
+      }
+    },
+    "Файл не зашифрован и покинет приложение.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is not encrypted and will leave the app."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл не зашифрован и покинет приложение."
+          }
+        }
+      }
+    },
     "Файл не является резервной копией дневника или повреждён. %@": {
       "localizations": {
         "en": {
@@ -3485,6 +4097,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Файл не является резервной копией дневника или повреждён. %@"
+          }
+        }
+      }
+    },
+    "Файл покинет приложение и будет храниться там, где вы выберете. Копию с паролем никто не откроет без пароля. Копию без пароля сможет прочитать любой, у кого окажется файл.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file will leave the app and be stored where you choose. Nobody can open a password-protected backup without the password. Anyone who gets a backup without a password can read it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл покинет приложение и будет храниться там, где вы выберете. Копию с паролем никто не откроет без пароля. Копию без пароля сможет прочитать любой, у кого окажется файл."
+          }
+        }
+      }
+    },
+    "Файл покинет приложение: в нём все записи, заметки, дозы и отметки таблеток. Он не зашифрован, и любой, у кого он окажется, сможет его прочитать.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file will leave the app with all entries, notes, doses and pill check-offs. It is not encrypted: anyone who gets it can read it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл покинет приложение: в нём все записи, заметки, дозы и отметки таблеток. Он не зашифрован, и любой, у кого он окажется, сможет его прочитать."
           }
         }
       }
@@ -3569,6 +4213,22 @@
         }
       }
     },
+    "Что хранится": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is stored"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что хранится"
+          }
+        }
+      }
+    },
     "Шаг %@. Используйте согласованные с врачом значения. При пересечении границ второе колесо автоматически сдвинется на один шаг. Технический предел не является медицинской рекомендацией.": {
       "localizations": {
         "en": {
@@ -3581,38 +4241,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Шаг %@. Используйте согласованные с врачом значения. При пересечении границ второе колесо автоматически сдвинется на один шаг. Технический предел не является медицинской рекомендацией."
-          }
-        }
-      }
-    },
-    "Экспорт медицинских данных": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Export medical data"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Экспорт медицинских данных"
-          }
-        }
-      }
-    },
-    "Экспортировать дневник в CSV": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Export diary to CSV"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Экспортировать дневник в CSV"
           }
         }
       }
@@ -3857,6 +4485,58 @@
         }
       }
     },
+    "из %lld замеров": {
+      "localizations": {
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "из %lld замера"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "из %lld замеров"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "из %lld замеров"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "из %lld замера"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "of %lld reading"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "of %lld readings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "инсулин %@ ед.": {
       "localizations": {
         "en": {
@@ -3869,6 +4549,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "инсулин %@ ед."
+          }
+        }
+      }
+    },
+    "код-пароль": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "passcode"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "код-пароль"
           }
         }
       }
@@ -3949,110 +4645,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "с замерами"
-          }
-        }
-      }
-    },
-    "%lld дней подряд": {
-      "localizations": {
-        "ru": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld день подряд"
-                }
-              },
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld дня подряд"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld дней подряд"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld дня подряд"
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld day in a row"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld days in a row"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "из %lld замеров": {
-      "localizations": {
-        "ru": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "из %lld замера"
-                }
-              },
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "из %lld замеров"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "из %lld замеров"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "из %lld замера"
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "of %lld reading"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "of %lld readings"
-                }
-              }
-            }
           }
         }
       }

@@ -20,6 +20,8 @@ struct RootView: View {
                             ShareLink(item: store.storageURL) {
                                 Label("Сохранить копию файла", systemImage: "square.and.arrow.up")
                             }
+                            Text("Файл не зашифрован и покинет приложение.")
+                                .font(.footnote).foregroundStyle(Theme.secondaryText)
                         }
                         RestoreBackupButton()
                     }

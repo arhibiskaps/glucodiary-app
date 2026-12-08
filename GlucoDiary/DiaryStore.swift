@@ -131,6 +131,18 @@ final class DiaryStore: ObservableObject {
         return aside
     }
 
+    /// «Удалить все данные»: empties the diary (also when the file was
+    /// unreadable) and removes the copies kept before restores.
+    func deleteAll() throws {
+        try write([])
+        loadError = nil
+        let folder = fileURL.deletingLastPathComponent()
+        for file in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        where file.hasPrefix("diary-before-restore-") {
+            try FileManager.default.removeItem(at: folder.appendingPathComponent(file))
+        }
+    }
+
     private func commit(_ updated: [DiaryEntry]) throws {
         guard loadError == nil else { throw StorageError.unavailable }
         try write(updated)

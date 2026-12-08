@@ -250,6 +250,18 @@ final class MedicationStore: ObservableObject {
         return aside
     }
 
+    /// «Удалить все данные»: removes every mark (slot names and settings stay)
+    /// and the copies kept before restores.
+    func deleteAll() throws {
+        try write(MedicationArchive(slots: loadError == nil ? slots : MedicationSlotSetting.defaults, days: []))
+        loadError = nil
+        let folder = fileURL.deletingLastPathComponent()
+        for file in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        where file.hasPrefix("medication-before-restore-") {
+            try FileManager.default.removeItem(at: folder.appendingPathComponent(file))
+        }
+    }
+
     private func write(_ archive: MedicationArchive) throws {
         let data = try archive.encoded()
         try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(),

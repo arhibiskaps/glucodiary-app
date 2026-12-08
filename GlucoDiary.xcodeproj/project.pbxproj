@@ -11,6 +11,7 @@
 		A10000000000000000000002 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* Models.swift */; };
 		A10000000000000000000003 /* DiaryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* DiaryStore.swift */; };
 		A10000000000000000000004 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004 /* Components.swift */; };
+		D1D04F456BFE107330918B73 /* Privacy.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1D04F456BFE107330918B73 /* Privacy.swift */; };
 		D1041660CC40769403A77523 /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1041660CC40769403A77523 /* Backup.swift */; };
 		A10000000000000000000005 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000005 /* RootView.swift */; };
 		A10000000000000000000006 /* EntryEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000006 /* EntryEditor.swift */; };
@@ -20,6 +21,7 @@
 		A1000000000000000000000A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000A /* PrivacyInfo.xcprivacy */; };
 		A1000000000000000000000B /* ReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000D /* ReminderManager.swift */; };
 		A1000000000000000000000C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000E /* Assets.xcassets */; };
+		D1INFOPLISTXCSTRINGS0000 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C1INFOPLISTXCSTRINGS0000 /* InfoPlist.xcstrings */; };
 		D1LOCALIZABLEXCSTRINGS00 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C1LOCALIZABLEXCSTRINGS00 /* Localizable.xcstrings */; };
 		A1000000000000000000000D /* MedicationChecklist.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000F /* MedicationChecklist.swift */; };
 /* End PBXBuildFile section */
@@ -39,6 +41,7 @@
 		B10000000000000000000002 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		B10000000000000000000003 /* DiaryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryStore.swift; sourceTree = "<group>"; };
 		B10000000000000000000004 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		C1D04F456BFE107330918B73 /* Privacy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Privacy.swift; sourceTree = "<group>"; };
 		C1041660CC40769403A77523 /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
 		B10000000000000000000005 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		B10000000000000000000006 /* EntryEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryEditor.swift; sourceTree = "<group>"; };
@@ -50,6 +53,7 @@
 		B1000000000000000000000C /* GlucoDiaryTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GlucoDiaryTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B1000000000000000000000D /* ReminderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderManager.swift; sourceTree = "<group>"; };
 		B1000000000000000000000E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C1INFOPLISTXCSTRINGS0000 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		C1LOCALIZABLEXCSTRINGS00 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		B1000000000000000000000F /* MedicationChecklist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationChecklist.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -87,6 +91,7 @@
 				B10000000000000000000001 /* GlucoDiaryApp.swift */,
 				B10000000000000000000002 /* Models.swift */,
 				B10000000000000000000004 /* Components.swift */,
+				C1D04F456BFE107330918B73 /* Privacy.swift */,
 				C1041660CC40769403A77523 /* Backup.swift */,
 				B10000000000000000000003 /* DiaryStore.swift */,
 				B10000000000000000000005 /* RootView.swift */,
@@ -96,6 +101,7 @@
 				B1000000000000000000000A /* PrivacyInfo.xcprivacy */,
 				B1000000000000000000000D /* ReminderManager.swift */,
 				B1000000000000000000000E /* Assets.xcassets */,
+				C1INFOPLISTXCSTRINGS0000 /* InfoPlist.xcstrings */,
 				C1LOCALIZABLEXCSTRINGS00 /* Localizable.xcstrings */,
 				B1000000000000000000000F /* MedicationChecklist.swift */,
 			);
@@ -203,6 +209,7 @@
 			files = (
 				A1000000000000000000000A /* PrivacyInfo.xcprivacy in Resources */,
 				A1000000000000000000000C /* Assets.xcassets in Resources */,
+				D1INFOPLISTXCSTRINGS0000 /* InfoPlist.xcstrings in Resources */,
 				D1LOCALIZABLEXCSTRINGS00 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -225,6 +232,7 @@
 				A10000000000000000000002 /* Models.swift in Sources */,
 				A10000000000000000000003 /* DiaryStore.swift in Sources */,
 				A10000000000000000000004 /* Components.swift in Sources */,
+				D1D04F456BFE107330918B73 /* Privacy.swift in Sources */,
 				D1041660CC40769403A77523 /* Backup.swift in Sources */,
 				A10000000000000000000005 /* RootView.swift in Sources */,
 				A10000000000000000000006 /* EntryEditor.swift in Sources */,
@@ -295,6 +303,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = GlucoDiary;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "GlucoDiary uses Face ID to unlock your diary.";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -325,6 +334,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = GlucoDiary;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "GlucoDiary uses Face ID to unlock your diary.";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
