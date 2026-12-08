@@ -294,7 +294,13 @@ enum DiaryStats {
     }
 }
 
+/// Spreadsheet export, always in English (1.1): comma between columns,
+/// decimal point in numbers, one row per diary entry and per pill mark.
 enum CSVExport {
+    static let header = ["Type", "ID", "Date UTC (ISO 8601)", "Local date", "Local time",
+                         "Glucose (mmol/L)", "BU", "Insulin (units)", "Insulin type",
+                         "Context", "Note", "Pill"]
+
     static func cell(_ text: String) -> String {
         // Prevent notes from being interpreted as spreadsheet formulas.
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -304,21 +310,71 @@ enum CSVExport {
         return "\"" + guarded.replacingOccurrences(of: "\"", with: "\"\"") + "\""
     }
 
-    static func make(_ entries: [DiaryEntry]) -> String {
-        let formatter = ISO8601DateFormatter()
-        var rows = ["ID;Дата UTC (ISO 8601);Глюкоза (ммоль/л);ХЕ;Инсулин (ед.);Тип инсулина;Контекст;Заметка"]
-        rows += entries.sorted { $0.date < $1.date }.map { entry in
-            [
-                entry.id.uuidString, formatter.string(from: entry.date),
-                // Decimal comma, as Russian Excel expects with ";" separators;
-                // "5.5" would be auto-converted to a date (5 May).
-                NumberInput.editable(entry.glucose),
-                NumberInput.editable(entry.breadUnits),
-                NumberInput.editable(entry.insulin),
-                entry.insulin == nil ? "" : entry.insulinKind.title,
-                entry.context.title, entry.note
-            ].map(cell).joined(separator: ";")
+    /// Decimal point, no grouping, never an exponent: 7.4, 0.000001, 1000000.
+    static func number(_ value: Double?) -> String {
+        guard let value else { return "" }
+        return value.formatted(.number.locale(Locale(identifier: "en_US_POSIX"))
+            .grouping(.never).precision(.fractionLength(0...6)))
+    }
+
+    static func make(_ entries: [DiaryEntry], medication: MedicationArchive? = nil,
+                     timeZone: TimeZone = .current) -> String {
+        let utc = ISO8601DateFormatter()
+        func local(_ format: String) -> DateFormatter {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.calendar = Calendar(identifier: .gregorian)
+            formatter.timeZone = timeZone
+            formatter.dateFormat = format
+            return formatter
         }
-        return "\u{FEFF}" + rows.joined(separator: "\r\n")
+        let day = local("yyyy-MM-dd"), time = local("HH:mm")
+
+        var rows: [(date: Date, cells: [String])] = entries.map { entry in
+            (entry.date, ["entry", entry.id.uuidString, utc.string(from: entry.date),
+                          day.string(from: entry.date), time.string(from: entry.date),
+                          number(entry.glucose), number(entry.breadUnits), number(entry.insulin),
+                          entry.insulin == nil ? "" : entry.insulinKind.csvName,
+                          entry.context.csvName, entry.note, ""])
+        }
+        if let medication {
+            let names = Dictionary(uniqueKeysWithValues: medication.slots.map { ($0.slot, $0.title) })
+            for record in medication.days {
+                for slot in MedicationSlot.allCases {
+                    guard let markedAt = record.markedAt(slot) else { continue }
+                    // "Local date" is the day the mark is for, which can differ
+                    // from the day it was made (marking yesterday's pill).
+                    rows.append((markedAt, ["pill", "", utc.string(from: markedAt), record.dayKey,
+                                            time.string(from: markedAt), "", "", "", "", "", "",
+                                            names[slot] ?? slot.defaultTitle]))
+                }
+            }
+        }
+        let lines = [header.map(cell).joined(separator: ",")]
+            + rows.sorted { $0.date < $1.date }.map { $0.cells.map(cell).joined(separator: ",") }
+        // BOM so Excel reads Cyrillic notes and pill names as UTF-8.
+        return "\u{FEFF}" + lines.joined(separator: "\r\n")
+    }
+}
+
+extension InsulinKind {
+    var csvName: String {
+        switch self {
+        case .rapid: "Rapid / short-acting"
+        case .basal: "Basal / long-acting"
+        case .other: "Other"
+        }
+    }
+}
+
+extension MealContext {
+    var csvName: String {
+        switch self {
+        case .unspecified: ""
+        case .fasting: "Fasting"
+        case .beforeMeal: "Before meal"
+        case .afterMeal: "After meal"
+        case .bedtime: "Bedtime"
+        }
     }
 }

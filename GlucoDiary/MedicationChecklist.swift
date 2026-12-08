@@ -2,33 +2,69 @@ import SwiftUI
 import Foundation
 import Combine
 
-enum MedicationSlot: String, CaseIterable, Identifiable, Codable {
+/// Up to four check-in slots per day. The raw values are stable storage
+/// keys (`daytime` and `bedtime` are the two fixed slots of 1.0).
+enum MedicationSlot: String, CaseIterable, Identifiable, Codable, CodingKeyRepresentable {
+    case morning
     case daytime
+    case evening
     case bedtime
     var id: String { rawValue }
-    var title: String { self == .daytime ? "Днём" : "Перед сном" }
+
+    var defaultTitle: String {
+        switch self {
+        case .morning: "Утром"
+        case .daytime: "Днём"
+        case .evening: "Вечером"
+        case .bedtime: "Перед сном"
+        }
+    }
+}
+
+/// The user's choice for one slot: shown or hidden, and an optional own name.
+/// Hiding a slot keeps its past marks (they stay in backups and CSV).
+struct MedicationSlotSetting: Codable, Equatable, Identifiable {
+    static let maxNameLength = 30
+
+    let slot: MedicationSlot
+    var enabled: Bool
+    var name: String?
+    var id: MedicationSlot { slot }
+
+    var title: String {
+        let custom = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return custom.isEmpty ? slot.defaultTitle : custom
+    }
+
+    var isValid: Bool { (name?.count ?? 0) <= Self.maxNameLength }
+
+    /// 1.0 had two fixed slots, «Днём» and «Перед сном». They stay on by default.
+    static let defaults: [MedicationSlotSetting] = MedicationSlot.allCases.map {
+        MedicationSlotSetting(slot: $0, enabled: $0 == .daytime || $0 == .bedtime)
+    }
+
+    /// Always all four slots, in the fixed order, with at least one shown.
+    static func isValidSet(_ settings: [MedicationSlotSetting]) -> Bool {
+        settings.map(\.slot) == MedicationSlot.allCases
+            && settings.allSatisfy(\.isValid)
+            && settings.contains(where: \.enabled)
+    }
 }
 
 /// An explicit check-in, not a drug/dose prescription or a claim about
 /// the actual ingestion time. The selected local calendar date is preserved.
 struct MedicationDay: Identifiable, Codable, Equatable {
     let dayKey: String
-    var daytimeMarkedAt: Date?
-    var bedtimeMarkedAt: Date?
+    var marks: [MedicationSlot: Date] = [:]
     var id: String { dayKey }
 
-    func markedAt(_ slot: MedicationSlot) -> Date? {
-        slot == .daytime ? daytimeMarkedAt : bedtimeMarkedAt
-    }
+    func markedAt(_ slot: MedicationSlot) -> Date? { marks[slot] }
 
     mutating func set(_ slot: MedicationSlot, markedAt: Date?) {
-        switch slot {
-        case .daytime: daytimeMarkedAt = markedAt
-        case .bedtime: bedtimeMarkedAt = markedAt
-        }
+        marks[slot] = markedAt
     }
 
-    var isEmpty: Bool { daytimeMarkedAt == nil && bedtimeMarkedAt == nil }
+    var isEmpty: Bool { marks.isEmpty }
     var isValid: Bool {
         guard dayKey.range(of: #"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"#,
                            options: .regularExpression) != nil else { return false }
@@ -37,8 +73,7 @@ struct MedicationDay: Identifiable, Codable, Equatable {
         let calendar = Calendar(identifier: .gregorian)
         guard let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])),
               Self.key(for: date, calendar: calendar) == dayKey else { return false }
-        return [daytimeMarkedAt, bedtimeMarkedAt].compactMap { $0 }
-            .allSatisfy { $0.timeIntervalSince1970.isFinite }
+        return marks.values.allSatisfy { $0.timeIntervalSince1970.isFinite }
     }
 
     static func key(for date: Date, calendar: Calendar = .current) -> String {
@@ -50,14 +85,70 @@ struct MedicationDay: Identifiable, Codable, Equatable {
     }
 }
 
-private struct MedicationArchive: Codable {
-    let version: Int
-    let days: [MedicationDay]
+/// Pill slots and marks together: the medication file, and the pill part of
+/// a backup.
+struct MedicationArchive: Codable, Equatable {
+    /// 1: two fixed slots, `daytimeMarkedAt` / `bedtimeMarkedAt` (1.0).
+    /// 2: four slots with settings, marks keyed by slot. Both are read; 2 is written.
+    static let currentVersion = 2
+
+    var version = currentVersion
+    var slots: [MedicationSlotSetting]
+    var days: [MedicationDay]
+
+    static let empty = MedicationArchive(slots: MedicationSlotSetting.defaults, days: [])
+
+    private struct Version: Decodable { let version: Int }
+    private struct LegacyDay: Decodable {
+        let dayKey: String
+        let daytimeMarkedAt: Date?
+        let bedtimeMarkedAt: Date?
+    }
+    private struct LegacyArchive: Decodable { let days: [LegacyDay] }
+
+    /// Reads version 1 or 2 and validates it. Version 1 becomes version 2
+    /// in memory; the file itself changes only on the next save.
+    static func decode(_ data: Data) throws -> MedicationArchive {
+        let decoder = JSONDecoder()
+        let archive: MedicationArchive
+        switch try decoder.decode(Version.self, from: data).version {
+        case 1:
+            let legacy = try decoder.decode(LegacyArchive.self, from: data)
+            archive = MedicationArchive(slots: MedicationSlotSetting.defaults, days: legacy.days.map {
+                var day = MedicationDay(dayKey: $0.dayKey)
+                day.set(.daytime, markedAt: $0.daytimeMarkedAt)
+                day.set(.bedtime, markedAt: $0.bedtimeMarkedAt)
+                return day
+            }.filter { !$0.isEmpty })
+        case 2:
+            archive = try decoder.decode(MedicationArchive.self, from: data)
+        default:
+            throw StorageError.unsupportedVersion
+        }
+        try archive.validate()
+        return MedicationArchive(slots: archive.slots,
+                                 days: archive.days.sorted { $0.dayKey > $1.dayKey })
+    }
+
+    func validate() throws {
+        guard MedicationSlotSetting.isValidSet(slots),
+              days.allSatisfy(\.isValid),
+              Set(days.map(\.dayKey)).count == days.count else {
+            throw StorageError.invalidEntry
+        }
+    }
+
+    func encoded() throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return try encoder.encode(MedicationArchive(slots: slots, days: days))
+    }
 }
 
 @MainActor
 final class MedicationStore: ObservableObject {
     @Published private(set) var days: [MedicationDay] = []
+    @Published private(set) var slots: [MedicationSlotSetting] = MedicationSlotSetting.defaults
     @Published private(set) var loadError: String?
     private let fileURL: URL
 
@@ -68,6 +159,9 @@ final class MedicationStore: ObservableObject {
         reload()
     }
 
+    var enabledSlots: [MedicationSlotSetting] { slots.filter(\.enabled) }
+    var archive: MedicationArchive { MedicationArchive(slots: slots, days: days) }
+
     func day(for date: Date, calendar: Calendar = .current) -> MedicationDay? {
         let key = MedicationDay.key(for: date, calendar: calendar)
         return days.first { $0.dayKey == key }
@@ -75,18 +169,10 @@ final class MedicationStore: ObservableObject {
 
     func reload() {
         do {
-            if FileManager.default.fileExists(atPath: fileURL.path) {
-                let archive = try JSONDecoder().decode(MedicationArchive.self,
-                                                       from: Data(contentsOf: fileURL))
-                guard archive.version == 1 else { throw StorageError.unsupportedVersion }
-                guard archive.days.allSatisfy(\.isValid),
-                      Set(archive.days.map(\.dayKey)).count == archive.days.count else {
-                    throw StorageError.invalidEntry
-                }
-                days = archive.days.sorted { $0.dayKey > $1.dayKey }
-            } else {
-                days = []
-            }
+            let archive = FileManager.default.fileExists(atPath: fileURL.path)
+                ? try MedicationArchive.decode(Data(contentsOf: fileURL)) : .empty
+            days = archive.days
+            slots = archive.slots
             loadError = nil
         } catch {
             loadError = "Не удалось прочитать отметки таблеток. \(error.localizedDescription)"
@@ -114,14 +200,64 @@ final class MedicationStore: ObservableObject {
         var updated = days.filter { $0.dayKey != key }
         if !record.isEmpty { updated.append(record) }
         updated.sort { $0.dayKey > $1.dayKey }
+        try write(MedicationArchive(slots: slots, days: updated))
+    }
 
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        let data = try encoder.encode(MedicationArchive(version: 1, days: updated))
+    /// Shows or hides a slot. The last shown slot cannot be hidden.
+    func setEnabled(_ enabled: Bool, slot: MedicationSlot) throws {
+        var updated = slots
+        guard let index = updated.firstIndex(where: { $0.slot == slot }) else { return }
+        updated[index].enabled = enabled
+        try updateSlots(updated)
+    }
+
+    /// An empty name goes back to the default name.
+    func rename(_ slot: MedicationSlot, to name: String) throws {
+        var updated = slots
+        guard let index = updated.firstIndex(where: { $0.slot == slot }) else { return }
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        // The default name itself is not stored, so it can follow the app language.
+        updated[index].name = trimmed.isEmpty || trimmed == slot.defaultTitle ? nil
+            : String(trimmed.prefix(MedicationSlotSetting.maxNameLength))
+        try updateSlots(updated)
+    }
+
+    private func updateSlots(_ updated: [MedicationSlotSetting]) throws {
+        guard loadError == nil else { throw StorageError.unavailable }
+        guard updated != slots else { return }
+        guard MedicationSlotSetting.isValidSet(updated) else { throw StorageError.invalidEntry }
+        try write(MedicationArchive(slots: updated, days: days))
+    }
+
+    /// Replaces slots and marks with those from a validated backup. Works
+    /// while the current file is unreadable; the old file is copied aside first.
+    @discardableResult
+    func restore(_ archive: MedicationArchive, now: Date = .now) throws -> URL? {
+        try archive.validate()
+        let manager = FileManager.default
+        let folder = fileURL.deletingLastPathComponent()
+        try manager.createDirectory(at: folder, withIntermediateDirectories: true)
+        var aside: URL?
+        if manager.fileExists(atPath: fileURL.path) {
+            let stamp = Int(now.timeIntervalSince1970)
+            let suffix = UUID().uuidString.prefix(8)
+            let copy = folder.appendingPathComponent("medication-before-restore-\(stamp)-\(suffix).json")
+            try manager.copyItem(at: fileURL, to: copy)
+            aside = copy
+        }
+        try write(archive)
+        loadError = nil
+        return aside
+    }
+
+    private func write(_ archive: MedicationArchive) throws {
+        let data = try archive.encoded()
         try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(),
                                                 withIntermediateDirectories: true)
         try data.write(to: fileURL, options: storageWriteOptions)
-        days = updated
+        // Publish only after a successful disk write.
+        slots = archive.slots
+        days = archive.days.sorted { $0.dayKey > $1.dayKey }
     }
 }
 
@@ -141,7 +277,8 @@ struct MedicationChecklist: View {
                 Text(loadError).font(.footnote).foregroundStyle(.secondary)
                 Button("Повторить загрузку") { medications.reload() }
             } else {
-                ForEach(MedicationSlot.allCases) { slot in
+                ForEach(medications.enabledSlots) { setting in
+                    let slot = setting.slot
                     let markedAt = medications.day(for: date)?.markedAt(slot)
                     Button {
                         if markedAt != nil {
@@ -155,7 +292,7 @@ struct MedicationChecklist: View {
                                 .font(.title2)
                                 .foregroundStyle(markedAt == nil ? Color.secondary : Theme.blue)
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(slot.title).font(.body.weight(.medium))
+                                Text(setting.title).font(.body.weight(.medium))
                                 if let markedAt {
                                     Text("Приём отмечен").font(.caption)
                                     Text("Время отметки: \(markedAt.formatted(.dateTime.day().month().hour().minute().locale(Locale(identifier: "ru_RU"))))")
@@ -175,7 +312,7 @@ struct MedicationChecklist: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("medication.\(slot.rawValue)")
-                    .accessibilityLabel("Таблетки \(slot.title.lowercased()), \(markedAt == nil ? "не отмечено" : "приём отмечен")")
+                    .accessibilityLabel("Таблетки: \(setting.title), \(markedAt == nil ? "не отмечено" : "приём отмечен")")
                     .accessibilityHint(markedAt == nil ? "Отметить уже выполненный приём" : "Снять отметку с подтверждением")
                 }
                 Text("Отмечайте уже выполненный приём по своему назначению. Пустая отметка не означает, что таблетки не приняты.")
@@ -187,7 +324,7 @@ struct MedicationChecklist: View {
             titleVisibility: .visible, presenting: clearing) { slot in
                 Button("Снять отметку", role: .destructive) { setTaken(false, slot: slot) }
             } message: { slot in
-                Text("Будет снята отметка «\(slot.title)» за выбранный день.")
+                Text("Будет снята отметка «\(medications.slots.first { $0.slot == slot }?.title ?? slot.defaultTitle)» за выбранный день.")
             }
         .alert("Не удалось сохранить отметку",
                isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
@@ -201,5 +338,80 @@ struct MedicationChecklist: View {
         } catch {
             self.error = error.localizedDescription
         }
+    }
+}
+
+/// Settings → Таблетки: show 1–4 slots and give each one its own name.
+@MainActor
+struct MedicationSlotsView: View {
+    @EnvironmentObject private var medications: MedicationStore
+    @State private var names: [MedicationSlot: String] = [:]
+    @State private var error: String?
+    @FocusState private var focused: MedicationSlot?
+
+    var body: some View {
+        Form {
+            if let loadError = medications.loadError {
+                Section {
+                    Text(loadError).foregroundStyle(.secondary)
+                    Button("Повторить загрузку") { medications.reload() }
+                }
+            } else {
+                Section {
+                    ForEach(medications.slots) { setting in
+                        HStack(spacing: 12) {
+                            Image(systemName: "pencil")
+                                .font(.footnote).foregroundStyle(.tertiary)
+                                .accessibilityHidden(true)
+                            TextField(setting.slot.defaultTitle, text: Binding(
+                                get: { names[setting.slot] ?? setting.title },
+                                set: { names[setting.slot] = String($0.prefix(MedicationSlotSetting.maxNameLength)) }
+                            ))
+                            .focused($focused, equals: setting.slot)
+                            .submitLabel(.done)
+                            .onSubmit { commitName(setting.slot) }
+                            .foregroundStyle(setting.enabled ? .primary : .secondary)
+                            .accessibilityLabel("Название приёма")
+                            .accessibilityIdentifier("pills.name.\(setting.slot.rawValue)")
+                            Toggle("Показывать «\(setting.title)»", isOn: Binding(
+                                get: { setting.enabled },
+                                set: { enabled in perform { try medications.setEnabled(enabled, slot: setting.slot) } }
+                            ))
+                            .labelsHidden()
+                            // The last shown slot stays on: at least one slot is always visible.
+                            .disabled(setting.enabled && medications.enabledSlots.count == 1)
+                            .accessibilityIdentifier("pills.enabled.\(setting.slot.rawValue)")
+                        }
+                        .frame(minHeight: 44)
+                    }
+                } header: {
+                    Text("Приёмы в день")
+                } footer: {
+                    Text("Включите от одного до четырёх приёмов. Нажмите на название, чтобы изменить его; пустое название возвращает стандартное. Выключенный приём не удаляет прошлые отметки: они остаются в резервной копии и CSV.")
+                }
+            }
+        }
+        .navigationTitle("Таблетки")
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: focused) { previous, _ in
+            if let previous { commitName(previous) }
+        }
+        .onDisappear {
+            for slot in names.keys { commitName(slot) }
+        }
+        .alert("Не удалось сохранить",
+               isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(error ?? "") }
+    }
+
+    private func commitName(_ slot: MedicationSlot) {
+        guard let name = names[slot] else { return }
+        perform { try medications.rename(slot, to: name) }
+        names[slot] = nil
+    }
+
+    private func perform(_ change: () throws -> Void) {
+        do { try change() } catch { self.error = error.localizedDescription }
     }
 }

@@ -1,0 +1,24 @@
+1. SCREEN RECORDING
+A screen recording captured on a physical iPhone running the latest iOS is attached to this submission (App Review Information > Attachment).
+It starts with launching the app and shows the typical flow: adding an entry (glucose, bread units, insulin), editing it, the day summary and pill check-offs, the Reports tab (daily chart, daily profile, measurements in range, average glucose, values outside range), and Settings (glucose range, 3-hour reminder, CSV export, JSON backup and restore).
+The app has no account registration, no login, no user-generated content shared with other users, and no paid content or In-App Purchases.
+
+2. PURPOSE AND AUDIENCE
+GlucoDiary Lite is a personal self-monitoring diary for adults with diabetes, replacing the paper logbook many patients keep for their doctor. The user manually records blood glucose values measured with their own meter, bread units (XE, the carbohydrate unit used in Russian-speaking countries) and insulin doses they have already taken, plus pill check-offs. The app shows daily summaries and simple reports and exports a CSV table to show at a doctor's appointment.
+It is a diary only: it does not measure glucose, does not connect to any sensor or device, does not calculate or recommend insulin doses and gives no treatment advice. This is stated in the app (Settings > "О приложении", and on the entry form next to the insulin field) and in the App Store description. The app does not estimate HbA1c.
+
+3. HOW TO USE / ACCESS FEATURES
+No login, sample files or setup are needed. Open the app:
+- Diary tab: tap "Быстрая запись" (Quick entry), enter any of glucose / XE / insulin, tap "Готово" (Done). Tap an entry to edit or delete it.
+- Reports tab ("Отчёты"): pick a report type at the top and a period (7/14/30/90 days).
+- Settings tab ("Настройки"): glucose range, 3-hour reminder (local notification), CSV export, JSON backup and restore.
+The interface is in Russian.
+
+4. EXTERNAL SERVICES
+None. The app makes no network requests, has no server, no analytics, no advertising, no AI services and no third-party SDKs. All data is stored only on the device (iOS Data Protection). The only notification is an optional local reminder.
+
+5. REGIONAL DIFFERENCES
+None. The app works the same in all regions. The interface language is Russian; units are mmol/L.
+
+6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
+The app is not a medical device: it does not diagnose, measure, monitor via sensors, or calculate doses; it only stores what the user types in, like a paper logbook. It contains no protected third-party material. Privacy policy: [PRIVACY POLICY URL]

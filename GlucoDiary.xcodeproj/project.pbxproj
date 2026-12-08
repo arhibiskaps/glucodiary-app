@@ -11,6 +11,7 @@
 		A10000000000000000000002 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* Models.swift */; };
 		A10000000000000000000003 /* DiaryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* DiaryStore.swift */; };
 		A10000000000000000000004 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004 /* Components.swift */; };
+		D1041660CC40769403A77523 /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1041660CC40769403A77523 /* Backup.swift */; };
 		A10000000000000000000005 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000005 /* RootView.swift */; };
 		A10000000000000000000006 /* EntryEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000006 /* EntryEditor.swift */; };
 		A10000000000000000000007 /* ReportsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000007 /* ReportsView.swift */; };
@@ -37,6 +38,7 @@
 		B10000000000000000000002 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		B10000000000000000000003 /* DiaryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryStore.swift; sourceTree = "<group>"; };
 		B10000000000000000000004 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		C1041660CC40769403A77523 /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
 		B10000000000000000000005 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		B10000000000000000000006 /* EntryEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryEditor.swift; sourceTree = "<group>"; };
 		B10000000000000000000007 /* ReportsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportsView.swift; sourceTree = "<group>"; };
@@ -83,6 +85,7 @@
 				B10000000000000000000001 /* GlucoDiaryApp.swift */,
 				B10000000000000000000002 /* Models.swift */,
 				B10000000000000000000004 /* Components.swift */,
+				C1041660CC40769403A77523 /* Backup.swift */,
 				B10000000000000000000003 /* DiaryStore.swift */,
 				B10000000000000000000005 /* RootView.swift */,
 				B10000000000000000000006 /* EntryEditor.swift */,
@@ -218,6 +221,7 @@
 				A10000000000000000000002 /* Models.swift in Sources */,
 				A10000000000000000000003 /* DiaryStore.swift in Sources */,
 				A10000000000000000000004 /* Components.swift in Sources */,
+				D1041660CC40769403A77523 /* Backup.swift in Sources */,
 				A10000000000000000000005 /* RootView.swift in Sources */,
 				A10000000000000000000006 /* EntryEditor.swift in Sources */,
 				A10000000000000000000007 /* ReportsView.swift in Sources */,
@@ -282,7 +286,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEVELOPMENT_TEAM = VA36V9Z94Y;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = GlucoDiary;
@@ -296,7 +300,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.GlucoDiary;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -312,7 +316,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEVELOPMENT_TEAM = VA36V9Z94Y;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = GlucoDiary;
@@ -326,7 +330,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.GlucoDiary;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

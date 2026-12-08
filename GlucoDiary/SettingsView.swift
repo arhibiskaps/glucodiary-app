@@ -19,6 +19,7 @@ struct CSVDocument: FileDocument {
 struct SettingsView: View {
     @EnvironmentObject private var store: DiaryStore
     @EnvironmentObject private var reminders: ReminderManager
+    @EnvironmentObject private var medications: MedicationStore
     @Environment(\.openURL) private var openURL
     @AppStorage(RangeSettings.lowKey) private var low = RangeSettings.defaultLow
     @AppStorage(RangeSettings.highKey) private var high = RangeSettings.defaultHigh
@@ -93,6 +94,17 @@ struct SettingsView: View {
                     Text("Одно локальное уведомление через 3 часа от времени последней записи. Новая запись переносит напоминание. Если 3 часа уже прошли, старое уведомление не отправляется заново. Текст не содержит глюкозу, ХЕ или дозы. Доставка и звук зависят от настроек iOS; это не медицинская тревога.")
                 }
                 Section {
+                    NavigationLink {
+                        MedicationSlotsView()
+                    } label: {
+                        LabeledContent("Приёмы таблеток",
+                                       value: String(medications.enabledSlots.count))
+                    }
+                    .accessibilityIdentifier("settings.pills")
+                } header: { Text("Таблетки") } footer: {
+                    Text("От одного до четырёх приёмов в день, с вашими названиями.")
+                }
+                Section {
                     LabeledContent("Всего записей", value: String(store.entries.count))
                     Button("Экспортировать дневник в CSV", systemImage: "square.and.arrow.up") {
                         confirmExport = true
@@ -101,7 +113,7 @@ struct SettingsView: View {
                     BackupExportButton()
                     RestoreBackupButton()
                 } header: { Text("Ваши данные") } footer: {
-                    Text("CSV — для просмотра в таблицах. Резервная копия (JSON) — для восстановления дневника на этом или другом устройстве. Обе включают записи показателей, заметки и дозы инсулина; отметки таблеток пока не включены. Файлы не зашифрованы. Вы сами выбираете место сохранения.")
+                    Text("CSV — для просмотра в таблицах. Резервная копия (JSON) — для восстановления дневника на этом или другом устройстве. Обе включают записи показателей, заметки, дозы инсулина и отметки таблеток. Файлы не зашифрованы. Вы сами выбираете место сохранения.")
                 }
                 Section("Конфиденциальность") {
                     Text("Приложение не отправляет данные на сервер, не использует аналитику и не подключается к датчику.")
@@ -121,11 +133,12 @@ struct SettingsView: View {
             .confirmationDialog("Экспорт медицинских данных",
                                 isPresented: $confirmExport, titleVisibility: .visible) {
                 Button("Выбрать место сохранения") {
-                    exportDocument = CSVDocument(text: CSVExport.make(store.entries))
+                    exportDocument = CSVDocument(text: CSVExport.make(store.entries,
+                                                                      medication: medications.loadError == nil ? medications.archive : nil))
                     showExporter = true
                 }
             } message: {
-                Text("В CSV попадут все записи, включая заметки и дозы. Сохранённый файл не зашифрован.")
+                Text("В CSV попадут все записи, включая заметки и дозы, и отметки таблеток. Таблица на английском: точка в числах, запятая между столбцами. Сохранённый файл не зашифрован.")
             }
             .fileExporter(isPresented: $showExporter, document: exportDocument,
                           contentType: .commaSeparatedText,
@@ -161,13 +174,18 @@ struct BackupDocument: FileDocument {
 @MainActor
 private struct BackupExportButton: View {
     @EnvironmentObject private var store: DiaryStore
+    @EnvironmentObject private var medications: MedicationStore
     @State private var document: BackupDocument?
     @State private var error: String?
 
     var body: some View {
         Button("Сохранить резервную копию (JSON)", systemImage: "externaldrive.badge.plus") {
             do {
-                document = BackupDocument(data: try store.backupData())
+                // backupData() refuses while the diary file is unreadable.
+                _ = try store.backupData()
+                guard medications.loadError == nil else { throw StorageError.unavailable }
+                document = BackupDocument(data: try DiaryBackup(entries: store.entries,
+                                                                medication: medications.archive).encoded())
             } catch {
                 self.error = error.localizedDescription
             }
@@ -192,14 +210,15 @@ private struct BackupExportButton: View {
 @MainActor
 struct RestoreBackupButton: View {
     @EnvironmentObject private var store: DiaryStore
+    @EnvironmentObject private var medications: MedicationStore
     @State private var showImporter = false
     @State private var pending: PendingRestore?
     @State private var message: String?
 
     struct PendingRestore: Identifiable {
         let id = UUID()
-        let data: Data
-        let count: Int
+        let backup: DiaryBackup
+        var count: Int { backup.entries.count }
     }
 
     var body: some View {
@@ -213,8 +232,7 @@ struct RestoreBackupButton: View {
                 defer { if scoped { url.stopAccessingSecurityScopedResource() } }
                 do {
                     let data = try Data(contentsOf: url)
-                    let entries = try DiaryStore.decode(data)
-                    pending = PendingRestore(data: data, count: entries.count)
+                    pending = PendingRestore(backup: try DiaryBackup.decode(data))
                 } catch {
                     message = "Файл не является резервной копией дневника или повреждён. \(error.localizedDescription)"
                 }
@@ -229,14 +247,26 @@ struct RestoreBackupButton: View {
             titleVisibility: .visible, presenting: pending) { restore in
                 Button("Заменить (\(restore.count) зап.)", role: .destructive) {
                     do {
-                        try store.restore(from: restore.data)
-                        message = "Восстановлено записей: \(restore.count)."
+                        try store.restore(from: restore.backup.diaryData())
                     } catch {
                         message = "Восстановление не выполнено, дневник не изменён. \(error.localizedDescription)"
+                        return
+                    }
+                    guard let medication = restore.backup.medication else {
+                        message = "Восстановлено записей: \(restore.count). В этой копии нет отметок таблеток, текущие отметки не изменены."
+                        return
+                    }
+                    do {
+                        try medications.restore(medication)
+                        message = "Восстановлено записей: \(restore.count), отметок таблеток: \(restore.backup.pillMarkCount)."
+                    } catch {
+                        message = "Записи восстановлены (\(restore.count)), но отметки таблеток не удалось восстановить; текущие отметки не изменены. \(error.localizedDescription)"
                     }
                 }
             } message: { restore in
-                Text("В копии \(restore.count) зап. Текущий дневник будет заменён; перед заменой его файл копируется внутри приложения и не удаляется.")
+                Text(restore.backup.medication == nil
+                     ? "В копии \(restore.count) зап. и нет отметок таблеток. Текущий дневник будет заменён, отметки таблеток останутся. Перед заменой файл копируется внутри приложения и не удаляется."
+                     : "В копии \(restore.count) зап. и \(restore.backup.pillMarkCount) отметок таблеток. Текущие записи и отметки будут заменены; перед заменой их файлы копируются внутри приложения и не удаляются.")
             }
         .alert("Резервная копия",
                isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {

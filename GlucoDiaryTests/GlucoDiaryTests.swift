@@ -256,16 +256,16 @@ final class GlucoDiaryTests: XCTestCase {
         let now = Date.now
         let yesterday = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -1, to: now))
         try store.setTaken(true, slot: .daytime, date: now, now: now)
-        XCTAssertEqual(store.day(for: now)?.daytimeMarkedAt, now)
-        XCTAssertNil(store.day(for: now)?.bedtimeMarkedAt)
+        XCTAssertEqual(store.day(for: now)?.markedAt(.daytime), now)
+        XCTAssertNil(store.day(for: now)?.markedAt(.bedtime))
         try store.setTaken(true, slot: .bedtime, date: now, now: now)
         try store.setTaken(true, slot: .bedtime, date: yesterday, now: now)
         let loaded = MedicationStore(fileURL: url)
         XCTAssertNil(loaded.loadError)
         XCTAssertEqual(loaded.days.count, 2)
-        XCTAssertEqual(loaded.day(for: now)?.bedtimeMarkedAt, now)
-        XCTAssertNil(loaded.day(for: yesterday)?.daytimeMarkedAt)
-        XCTAssertEqual(loaded.day(for: yesterday)?.bedtimeMarkedAt, now)
+        XCTAssertEqual(loaded.day(for: now)?.markedAt(.bedtime), now)
+        XCTAssertNil(loaded.day(for: yesterday)?.markedAt(.daytime))
+        XCTAssertEqual(loaded.day(for: yesterday)?.markedAt(.bedtime), now)
     }
 
     @MainActor
@@ -278,11 +278,11 @@ final class GlucoDiaryTests: XCTestCase {
         try store.setTaken(true, slot: .daytime, date: now, now: now)
         try store.setTaken(true, slot: .daytime, date: now, now: now.addingTimeInterval(60))
         XCTAssertEqual(store.days.count, 1)
-        XCTAssertEqual(store.day(for: now)?.daytimeMarkedAt, now)
+        XCTAssertEqual(store.day(for: now)?.markedAt(.daytime), now)
         try store.setTaken(true, slot: .bedtime, date: now, now: now)
         try store.setTaken(false, slot: .daytime, date: now, now: now)
-        XCTAssertNil(MedicationStore(fileURL: url).day(for: now)?.daytimeMarkedAt)
-        XCTAssertNotNil(MedicationStore(fileURL: url).day(for: now)?.bedtimeMarkedAt)
+        XCTAssertNil(MedicationStore(fileURL: url).day(for: now)?.markedAt(.daytime))
+        XCTAssertNotNil(MedicationStore(fileURL: url).day(for: now)?.markedAt(.bedtime))
         try store.setTaken(false, slot: .bedtime, date: now, now: now)
         XCTAssertTrue(MedicationStore(fileURL: url).days.isEmpty)
     }
@@ -435,12 +435,102 @@ final class GlucoDiaryTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: url), original)
     }
 
-    func testCSVUsesDecimalCommaForRussianExcel() {
-        let csv = CSVExport.make([entry(glucose: 5.5, carbs: 2.25, insulin: 10)])
-        XCTAssertTrue(csv.contains("\"5,5\";\"2,25\";\"10\""))
-        XCTAssertFalse(csv.contains("5.5"))
-        XCTAssertTrue(csv.contains("Быстрый / короткий"))
-        XCTAssertTrue(csv.contains("Без отметки"))
+    func testCSVIsEnglishWithDecimalPointAndCommas() throws {
+        let utc = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
+        let date = Date(timeIntervalSince1970: 1_796_000_000) // 2026-11-30 00:53:20 UTC
+        let csv = CSVExport.make([entry(glucose: 5.5, carbs: 2.25, insulin: 10, date: date)], timeZone: utc)
+        let lines = csv.dropFirst().components(separatedBy: "\r\n")
+        XCTAssertEqual(lines.first, CSVExport.header.map(CSVExport.cell).joined(separator: ","))
+        XCTAssertTrue(lines[1].hasPrefix("\"entry\","))
+        XCTAssertTrue(lines[1].contains("\"2026-11-30\",\"00:53\",\"5.5\",\"2.25\",\"10\",\"Rapid / short-acting\",\"\""))
+        XCTAssertFalse(csv.contains("5,5"))
+        XCTAssertEqual(CSVExport.number(0.000001), "0.000001")
+        XCTAssertEqual(CSVExport.number(1_000_000), "1000000")
+    }
+
+    func testCSVAddsPillRowsWithSlotNames() throws {
+        let utc = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
+        let markedAt = Date(timeIntervalSince1970: 1_796_100_000)
+        var day = MedicationDay(dayKey: "2026-11-29")
+        day.set(.morning, markedAt: markedAt)
+        var slots = MedicationSlotSetting.defaults
+        slots[0].enabled = true
+        slots[0].name = "Метформин"
+        let csv = CSVExport.make([entry(date: markedAt.addingTimeInterval(-60))],
+                                 medication: MedicationArchive(slots: slots, days: [day]), timeZone: utc)
+        let lines = csv.components(separatedBy: "\r\n")
+        XCTAssertEqual(lines.count, 3)
+        XCTAssertTrue(lines[2].hasPrefix("\"pill\",\"\","))
+        XCTAssertTrue(lines[2].hasSuffix("\"Метформин\""))
+        XCTAssertTrue(lines[2].contains("\"2026-11-29\""))
+    }
+
+    func testMedicationVersion1MigratesToFourSlots() throws {
+        let json = """
+        {"version":1,"days":[{"dayKey":"2026-11-30","daytimeMarkedAt":786000000,"bedtimeMarkedAt":786010000},
+                             {"dayKey":"2026-11-29","bedtimeMarkedAt":785920000}]}
+        """
+        let archive = try MedicationArchive.decode(Data(json.utf8))
+        XCTAssertEqual(archive.slots, MedicationSlotSetting.defaults)
+        XCTAssertEqual(archive.slots.filter(\.enabled).map(\.slot), [.daytime, .bedtime])
+        XCTAssertEqual(archive.days.map(\.dayKey), ["2026-11-30", "2026-11-29"])
+        XCTAssertEqual(archive.days[0].markedAt(.daytime), Date(timeIntervalSinceReferenceDate: 786000000))
+        XCTAssertEqual(archive.days[0].markedAt(.bedtime), Date(timeIntervalSinceReferenceDate: 786010000))
+        XCTAssertNil(archive.days[1].markedAt(.daytime))
+        XCTAssertEqual(try MedicationArchive.decode(archive.encoded()), archive)
+        XCTAssertThrowsError(try MedicationArchive.decode(Data(#"{"version":3,"days":[]}"#.utf8))) {
+            XCTAssertEqual($0 as? StorageError, .unsupportedVersion)
+        }
+    }
+
+    @MainActor
+    func testVersion1PillFileIsReadAndRewrittenOnlyOnChange() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent("medication-v1.json")
+        let original = Data(#"{"version":1,"days":[{"dayKey":"2026-11-30","daytimeMarkedAt":786000000}]}"#.utf8)
+        try original.write(to: url)
+        let store = MedicationStore(fileURL: url)
+        XCTAssertNil(store.loadError)
+        XCTAssertEqual(store.days.first?.markedAt(.daytime), Date(timeIntervalSinceReferenceDate: 786000000))
+        XCTAssertEqual(try Data(contentsOf: url), original)
+        try store.setTaken(true, slot: .evening, date: .now)
+        let reloaded = MedicationStore(fileURL: url)
+        XCTAssertEqual(reloaded.days.count, 2)
+        XCTAssertEqual(reloaded.days.last?.markedAt(.daytime), Date(timeIntervalSinceReferenceDate: 786000000))
+    }
+
+    @MainActor
+    func testSlotSettingsPersistAndKeepOneShown() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("medication-v1.json")
+        let store = MedicationStore(fileURL: url)
+        try store.setEnabled(true, slot: .morning)
+        try store.rename(.morning, to: "  Витамин D  ")
+        try store.rename(.bedtime, to: String(repeating: "я", count: 50))
+        try store.setEnabled(false, slot: .daytime)
+        let loaded = MedicationStore(fileURL: url)
+        XCTAssertEqual(loaded.enabledSlots.map(\.slot), [.morning, .bedtime])
+        XCTAssertEqual(loaded.enabledSlots.first?.title, "Витамин D")
+        XCTAssertEqual(loaded.enabledSlots.last?.title.count, MedicationSlotSetting.maxNameLength)
+        try store.rename(.morning, to: "   ")
+        XCTAssertEqual(store.enabledSlots.first?.title, "Утром")
+        try store.setEnabled(false, slot: .morning)
+        XCTAssertThrowsError(try store.setEnabled(false, slot: .bedtime))
+        XCTAssertEqual(MedicationStore(fileURL: url).enabledSlots.map(\.slot), [.bedtime])
+    }
+
+    @MainActor
+    func testHiddenSlotKeepsItsMarks() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("medication-v1.json")
+        let store = MedicationStore(fileURL: url)
+        try store.setTaken(true, slot: .daytime, date: .now)
+        try store.setEnabled(false, slot: .daytime)
+        XCTAssertNotNil(MedicationStore(fileURL: url).day(for: .now)?.markedAt(.daytime))
     }
 
     func testPlausibilityWarnsOnLikelyTyposOnly() {
@@ -490,6 +580,44 @@ final class GlucoDiaryTests: XCTestCase {
     }
 
     @MainActor
+    func testBackupVersion3CarriesPillsAndRestoresBoth() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let sourcePills = MedicationStore(fileURL: folder.appendingPathComponent("p1.json"))
+        try sourcePills.setEnabled(true, slot: .evening)
+        try sourcePills.rename(.evening, to: "Вечерние")
+        try sourcePills.setTaken(true, slot: .evening, date: .now)
+        let records = [entry(glucose: 7.4, note: "x")]
+        let data = try DiaryBackup(entries: records, medication: sourcePills.archive).encoded()
+        XCTAssertEqual(try JSONDecoder().decode([String: AnyDecodableVersion].self, from: data)["version"]?.value, 3)
+
+        let backup = try DiaryBackup.decode(data)
+        XCTAssertEqual(backup.entries, records)
+        XCTAssertEqual(backup.medication, sourcePills.archive)
+        XCTAssertEqual(backup.pillMarkCount, 1)
+
+        let diary = DiaryStore(fileURL: folder.appendingPathComponent("d.json"))
+        let pills = MedicationStore(fileURL: folder.appendingPathComponent("p2.json"))
+        try pills.setTaken(true, slot: .daytime, date: .now)
+        try diary.restore(from: backup.diaryData())
+        XCTAssertNotNil(try pills.restore(try XCTUnwrap(backup.medication)))
+        XCTAssertEqual(diary.entries, records)
+        XCTAssertEqual(MedicationStore(fileURL: folder.appendingPathComponent("p2.json")).archive, sourcePills.archive)
+        // The diary file inside the app keeps its own version-2 format.
+        XCTAssertEqual(try DiaryStore.decode(Data(contentsOf: folder.appendingPathComponent("d.json"))), records)
+    }
+
+    func testOldBackupsStillRestoreWithoutPills() throws {
+        let records = [entry(glucose: 5.1)]
+        let backup = try DiaryBackup.decode(DiaryStore.encode(records))
+        XCTAssertEqual(backup.entries, records)
+        XCTAssertNil(backup.medication)
+        XCTAssertThrowsError(try DiaryBackup.decode(Data(#"{"version":4,"entries":[]}"#.utf8))) {
+            XCTAssertEqual($0 as? StorageError, .unsupportedVersion)
+        }
+    }
+
+    @MainActor
     func testRestoreRecoversCorruptDiaryAndKeepsOriginalCopy() throws {
         let folder = tempFolder()
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -511,5 +639,13 @@ final class GlucoDiaryTests: XCTestCase {
         XCTAssertNil(store.loadError)
         XCTAssertEqual(store.entries.first?.glucose, 6.1)
         XCTAssertEqual(try Data(contentsOf: aside), corrupt)
+    }
+}
+
+/// Reads only the integer "version" field of a JSON object.
+private struct AnyDecodableVersion: Decodable {
+    let value: Int?
+    init(from decoder: Decoder) throws {
+        value = try? decoder.singleValueContainer().decode(Int.self)
     }
 }

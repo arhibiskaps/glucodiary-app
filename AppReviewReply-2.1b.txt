@@ -1,0 +1,19 @@
+Hello,
+
+Thank you for the review. GlucoDiary Lite has no paid content, services, subscriptions or In-App Purchases of any kind. The app is completely free, and all of its features are available to every user from the first launch. It contains no StoreKit code, no purchase or "unlock" screens, no account or login, and no links to buy anything outside the app.
+
+1. Who are the users that will use the paid content and services in the app?
+None. There is no paid content or service in the app. All users get the full app for free.
+
+2. Where can users purchase the content and services that can be accessed in the app?
+Nowhere. Nothing can be purchased, either in the app or outside it.
+
+3. What specific types of previously purchased content and services can a user access in the app?
+None. The app does not access any previously purchased content or services. It only shows the diary entries the user types in, stored on the device.
+
+4. What paid content, subscriptions, or features are unlocked within the app that do not use In-App Purchase?
+None. No content, subscriptions or features are locked or unlocked. There is no other version of the app that unlocks additional features; "Lite" in the name only means it is a simple manual diary.
+
+Business model: the app is free, has no ads and no analytics, and makes no network requests. It is a personal project.
+
+Best regards
