@@ -134,52 +134,19 @@ struct MedicationChecklist: View {
 
     var body: some View {
         Panel {
-            Text("Таблетки").font(.headline)
-            Text(date, format: .dateTime.day().month(.wide).year())
-                .font(.caption).foregroundStyle(.secondary)
+            Text("Таблетки").font(.title3.bold())
             if let loadError = medications.loadError {
-                Text(loadError).font(.footnote).foregroundStyle(.secondary)
+                Text(loadError).font(.footnote).foregroundStyle(Theme.secondaryText)
                 Button("Повторить загрузку") { medications.reload() }
             } else {
-                ForEach(MedicationSlot.allCases) { slot in
-                    let markedAt = medications.day(for: date)?.markedAt(slot)
-                    Button {
-                        if markedAt != nil {
-                            clearing = slot
-                        } else {
-                            setTaken(true, slot: slot)
-                        }
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: markedAt == nil ? "circle" : "checkmark.circle.fill")
-                                .font(.title2)
-                                .foregroundStyle(markedAt == nil ? Color.secondary : Theme.blue)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(slot.title).font(.body.weight(.medium))
-                                if let markedAt {
-                                    Text("Приём отмечен").font(.caption)
-                                    Text("Время отметки: \(markedAt.formatted(.dateTime.day().month().hour().minute()))")
-                                        .font(.caption).foregroundStyle(.secondary)
-                                } else {
-                                    Text("Не отмечено").font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        .foregroundStyle(.primary)
-                        .padding(12)
-                        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                        .background(Theme.blue.opacity(markedAt == nil ? 0.04 : 0.09),
-                                    in: RoundedRectangle(cornerRadius: 12))
-                        .contentShape(Rectangle())
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 2),
+                          spacing: 10) {
+                    ForEach(MedicationSlot.allCases) { slot in
+                        slotButton(slot)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("medication.\(slot.rawValue)")
-                    .accessibilityLabel(markedAt == nil ? "Таблетки \(slot.title.lowercased()), не отмечено" : "Таблетки \(slot.title.lowercased()), приём отмечен")
-                    .accessibilityHint(markedAt == nil ? "Отметить уже выполненный приём" : "Снять отметку с подтверждением")
                 }
                 Text("Отмечайте уже выполненный приём по своему назначению. Пустая отметка не означает, что таблетки не приняты.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Theme.secondaryText)
             }
         }
         .confirmationDialog("Снять отметку о приёме?",
@@ -193,6 +160,39 @@ struct MedicationChecklist: View {
                isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(error ?? "") }
+    }
+
+    private func slotButton(_ slot: MedicationSlot) -> some View {
+        let markedAt = medications.day(for: date)?.markedAt(slot)
+        let taken = markedAt != nil
+        return Button {
+            if taken { clearing = slot } else { setTaken(true, slot: slot) }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: taken ? "checkmark" : "circle")
+                    .font(.body.weight(taken ? .heavy : .regular))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(slot.title).font(.body.weight(.semibold))
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                    Text(markedAt.map { String(localized: "в \($0.formatted(.dateTime.hour().minute()))") } ?? String(localized: "не отмечено"))
+                        .font(.footnote)
+                        .foregroundStyle(taken ? Theme.greenText : Theme.secondaryText)
+                }
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(taken ? Theme.greenText : Color.primary)
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .background(taken ? Theme.greenTint : Theme.surface,
+                        in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(taken ? Color.clear : Theme.buttonBorder, lineWidth: 1.5))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("medication.\(slot.rawValue)")
+        .accessibilityLabel(taken ? "Таблетки \(slot.title.lowercased()), приём отмечен" : "Таблетки \(slot.title.lowercased()), не отмечено")
+        .accessibilityHint(taken ? "Снять отметку с подтверждением" : "Отметить уже выполненный приём")
     }
 
     private func setTaken(_ taken: Bool, slot: MedicationSlot) {

@@ -144,85 +144,140 @@ struct EntryEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    numericField("Глюкоза", unit: "ммоль/л", placeholder: NumberInput.placeholder(5.5),
-                                 value: $glucose, identifier: "entry.glucose")
-                    if glucoseOrigin == .sensor {
-                        Label(autofilledAt.map { "С сенсора, \($0.formatted(date: .omitted, time: .shortened)). Не проверено глюкометром; можно изменить." }
-                              ?? "С сенсора. Не проверено глюкометром; можно изменить.",
-                              systemImage: "sensor.tag.radiowaves.forward")
-                            .font(.footnote).foregroundStyle(Theme.sensor)
-                            .accessibilityIdentifier("entry.glucoseFromSensor")
-                    } else if let autofillNote {
-                        Text(autofillNote).font(.footnote).foregroundStyle(.secondary)
-                    }
-                    numericField("Съедено", unit: "ХЕ", placeholder: NumberInput.placeholder(2),
-                                 value: $breadUnits, identifier: "entry.breadUnits")
-                    numericField("Инсулин введён", unit: "ед.", placeholder: NumberInput.placeholder(1.5),
-                                 value: $insulin, identifier: "entry.insulin")
-                } header: { Text("Показатели") } footer: {
-                    Text("Можно заполнить одно, два или три поля. Пустое поле означает «не указано», а не ноль. Допустимы запятая и точка, до 6 знаков после разделителя.")
-                }
-                if calculatorEnabled, let liveCalculation {
-                    calculatorSection(liveCalculation)
-                }
-                if !insulin.isEmpty {
-                    Section("Инсулин") {
-                        Picker("Тип", selection: $kind) {
-                            ForEach(InsulinKind.allCases) { value in Text(value.title).tag(value) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack {
+                            fieldHeader("Глюкоза")
+                            Spacer()
+                            if glucoseOrigin == .sensor {
+                                Label("С сенсора", systemImage: "sensor.tag.radiowaves.forward")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(Theme.sensorText)
+                                    .padding(.horizontal, 10).padding(.vertical, 4)
+                                    .background(Theme.sensorTint, in: Capsule())
+                            }
                         }
-                        if let savedCalculation {
-                            LabeledContent("Расчёт", value: savedCalculation.formula)
-                                .font(.footnote)
+                        numberRow(unit: "ммоль/л", placeholder: NumberInput.placeholder(5.5), value: $glucose,
+                                  label: String(localized: "Глюкоза, ммоль/л"), identifier: "entry.glucose", size: 52)
+                        if glucoseOrigin == .sensor {
+                            Text(autofilledAt.map { "С сенсора, \($0.formatted(date: .omitted, time: .shortened)). Не проверено глюкометром; можно изменить." }
+                                 ?? "С сенсора. Не проверено глюкометром; можно изменить.")
+                                .font(.footnote).foregroundStyle(Theme.secondaryText)
+                                .accessibilityIdentifier("entry.glucoseFromSensor")
+                        } else if let autofillNote {
+                            Text(autofillNote).font(.footnote).foregroundStyle(Theme.secondaryText)
                         }
-                        Text("Укажите фактически введённую дозу. Приложение не рекомендует дозы: калькулятор только применяет ваш коэффициент и вашу коррекцию.")
-                            .font(.footnote).foregroundStyle(.secondary)
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)],
+                                  spacing: 8) {
+                            ForEach(MealContext.allCases.filter { $0 != .unspecified }) { value in
+                                ChoiceChip(title: value.title, selected: context == value) {
+                                    context = context == value ? .unspecified : value
+                                }
+                            }
+                        }
+                        .accessibilityElement(children: .contain)
+                        .accessibilityLabel("Когда измерено")
+                    }
+                    .card()
+
+                    HStack(alignment: .top, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            fieldHeader("Съедено")
+                            numberRow(unit: "ХЕ", placeholder: NumberInput.placeholder(2), value: $breadUnits,
+                                      label: String(localized: "Съедено, ХЕ"), identifier: "entry.breadUnits", size: 34)
+                        }
+                        .card()
+                        VStack(alignment: .leading, spacing: 8) {
+                            fieldHeader("Введено")
+                            numberRow(unit: "ед.", placeholder: NumberInput.placeholder(1.5), value: $insulin,
+                                      label: String(localized: "Инсулин введён, единиц"), identifier: "entry.insulin", size: 34)
+                        }
+                        .card()
+                    }
+
+                    if calculatorEnabled, let liveCalculation {
+                        calculatorCard(liveCalculation)
+                    }
+
+                    if !insulin.isEmpty {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack(spacing: 8) {
+                                ForEach(InsulinKind.allCases) { value in
+                                    ChoiceChip(title: value.shortTitle.prefix(1).uppercased() + value.shortTitle.dropFirst(),
+                                               selected: kind == value) { kind = value }
+                                        .frame(maxWidth: .infinity)
+                                }
+                            }
+                            .accessibilityElement(children: .contain)
+                            .accessibilityLabel("Тип инсулина")
+                            if let savedCalculation {
+                                Text("Расчёт: \(savedCalculation.formula)")
+                                    .font(.subheadline).monospacedDigit()
+                            }
+                            Text("Укажите фактически введённую дозу. Приложение не рекомендует дозы: калькулятор только применяет ваш коэффициент и вашу коррекцию.")
+                                .font(.footnote).foregroundStyle(Theme.secondaryText)
+                        }
+                        .padding(.horizontal, 4)
+                    }
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        DatePicker("Дата и время", selection: $date, in: ...Date.now)
+                            .font(.body)
+                        Divider()
+                        TextField("Заметка: еда, активность, самочувствие",
+                                  text: $note, axis: .vertical)
+                            .lineLimit(2...6)
+                    }
+                    .card()
+
+                    Text(validationError ?? "Можно заполнить одно, два или три поля. Пустое поле означает «не указано», а не ноль.")
+                        .font(.footnote).foregroundStyle(Theme.secondaryText)
+                        .padding(.horizontal, 4)
+
+                    if existing != nil {
+                        Button(role: .destructive) { showDelete = true } label: {
+                            Label("Удалить запись", systemImage: "trash")
+                                .font(.body.weight(.semibold))
+                                .frame(maxWidth: .infinity, minHeight: 52)
+                                .foregroundStyle(Theme.red)
+                                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .strokeBorder(Theme.border, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, 8)
                     }
                 }
-                Section("Подробности") {
-                    DatePicker("Дата и время", selection: $date, in: ...Date.now)
-                    Picker("Контекст", selection: $context) {
-                        ForEach(MealContext.allCases) { value in Text(value.title).tag(value) }
-                    }
-                    TextField("Заметка: еда, активность, самочувствие",
-                              text: $note, axis: .vertical)
-                        .lineLimit(3...6)
-                }
-                Section {
-                    if let validationError {
-                        Text(validationError).font(.footnote).foregroundStyle(.secondary)
-                    }
-                    Button {
-                        save()
-                    } label: {
-                        Text(existing == nil ? "Сохранить запись" : "Сохранить изменения")
-                            .font(.headline).frame(maxWidth: .infinity, minHeight: 36)
-                    }
-                    .disabled(validationError != nil)
-                }
-                if existing != nil {
-                    Section {
-                        Button("Удалить запись", role: .destructive) { showDelete = true }
-                    }
-                }
+                .padding(16)
             }
             .scrollDismissesKeyboard(.interactively)
+            .background(Theme.background)
             .onAppear(perform: autofillIfNeeded)
             .onChange(of: glucose) { _, newValue in
                 if glucoseOrigin == .sensor, newValue != autofilledText { glucoseOrigin = nil }
             }
             .onChange(of: date) { _, newValue in followDate(newValue) }
-            .navigationTitle(existing == nil ? "Быстрая запись" : "Изменить запись")
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 8) {
+                    Text("Запись сохранится только после нажатия кнопки")
+                        .font(.footnote).foregroundStyle(Theme.secondaryText)
+                    Button(existing == nil ? "Сохранить" : "Сохранить изменения") { save() }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(validationError != nil)
+                        .accessibilityIdentifier("entry.save")
+                }
+                .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 8)
+                .background(Theme.background.opacity(0.97).ignoresSafeArea(edges: .bottom))
+                .overlay(alignment: .top) { Theme.border.frame(height: 1) }
+            }
+            .navigationTitle(existing == nil ? "Новая запись" : "Изменить запись")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Отмена") {
                         if hasChanges { showDiscard = true } else { dismiss() }
                     }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Готово") { save() }.disabled(validationError != nil)
                 }
             }
             .interactiveDismissDisabled(hasChanges)
@@ -259,38 +314,54 @@ struct EntryEditor: View {
     /// dose = ХЕ × coefficient ± correction. Nothing reaches "Инсулин введён"
     /// until "Подставить" is pressed, and nothing is stored until "Сохранить".
     @ViewBuilder
-    private func calculatorSection(_ live: Result<InsulinCalculation, CalculatorError>) -> some View {
-        Section {
-            LabeledContent("Базовая доза") {
+    private func calculatorCard(_ live: Result<InsulinCalculation, CalculatorError>) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Расчёт инсулина").font(.title3.bold())
+                Spacer()
                 Text("\(NumberInput.display(NumberInput.parse(breadUnits))) ед. (= ХЕ)")
+                    .font(.subheadline).foregroundStyle(Theme.secondaryText)
+                    .accessibilityLabel("Базовая доза: \(NumberInput.display(NumberInput.parse(breadUnits))) ед. (= ХЕ)")
             }
-            numericField("Коэффициент (необязательно)", unit: "×", placeholder: NumberInput.placeholder(1, fractionDigits: 0),
-                         value: $coefficient, identifier: "calc.coefficient")
-            VStack(alignment: .leading, spacing: 8) {
-                Picker("Коррекция", selection: $correctionIsNegative) {
-                    Text("+ добавить").tag(false)
-                    Text("− убавить").tag(true)
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 6) {
+                    fieldHeader("Коэффициент")
+                    numberRow(unit: "×", placeholder: NumberInput.placeholder(1, fractionDigits: 0), value: $coefficient,
+                              label: String(localized: "Коэффициент (необязательно)"), identifier: "calc.coefficient", size: 28)
                 }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("calc.correctionSign")
-                numericField("Коррекция (необязательно)", unit: "ед.", placeholder: NumberInput.placeholder(0, fractionDigits: 0),
-                             value: $correction, identifier: "calc.correction")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 6) {
+                    fieldHeader("Коррекция")
+                    numberRow(unit: "ед.", placeholder: NumberInput.placeholder(0, fractionDigits: 0), value: $correction,
+                              label: String(localized: "Коррекция (необязательно)"), identifier: "calc.correction", size: 28)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            HStack(spacing: 8) {
+                ChoiceChip(title: String(localized: "+ добавить"), selected: !correctionIsNegative) { correctionIsNegative = false }
+                    .frame(maxWidth: .infinity)
+                ChoiceChip(title: String(localized: "− убавить"), selected: correctionIsNegative) { correctionIsNegative = true }
+                    .frame(maxWidth: .infinity)
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Коррекция")
+            .accessibilityIdentifier("calc.correctionSign")
             switch live {
             case .failure(let error):
-                Text(error.message).font(.footnote).foregroundStyle(.red)
+                Text(error.message).font(.footnote).foregroundStyle(Theme.redText)
             case .success(let calculation):
+                Divider()
                 Text(calculation.formula)
-                    .font(.title3.weight(.semibold)).monospacedDigit()
+                    .font(Theme.number(24)).monospacedDigit()
                     .accessibilityIdentifier("calc.formula")
                 if calculation.isClampedToZero {
                     Label("Коррекция больше базовой дозы. Доза не может быть меньше 0, показан 0.",
                           systemImage: "exclamationmark.triangle")
-                        .font(.footnote).foregroundStyle(.orange)
+                        .font(.footnote).foregroundStyle(Theme.orangeText)
                 }
                 if let applied, applied != calculation {
                     Text("Подставлен прежний расчёт (\(applied.formula)). После изменения нажмите «Подставить» ещё раз или исправьте дозу вручную.")
-                        .font(.footnote).foregroundStyle(.orange)
+                        .font(.footnote).foregroundStyle(Theme.orangeText)
                 }
                 Button {
                     insulin = NumberInput.editable(calculation.result)
@@ -298,27 +369,34 @@ struct EntryEditor: View {
                 } label: {
                     Label("Подставить \(NumberInput.display(calculation.result)) ед.",
                           systemImage: "arrow.up.doc")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Theme.blueText)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Theme.blueTint, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("calc.apply")
             }
-        } header: { Text("Расчёт инсулина") } footer: {
             Text("ХЕ × коэффициент ± коррекция. Коэффициент и коррекцию задаёте вы; приложение их не подбирает и не рассчитывает по глюкозе. Доза попадает в запись только после «Подставить» и «Сохранить». Перед введением проверьте дозу сами.")
+                .font(.footnote).foregroundStyle(Theme.secondaryText)
         }
+        .card()
     }
 
-    private func numericField(_ title: LocalizedStringResource, unit: LocalizedStringResource, placeholder: String,
-                              value: Binding<String>, identifier: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.subheadline).foregroundStyle(.secondary)
-            HStack(alignment: .center) {
-                NativeDecimalField(text: value, placeholder: placeholder,
-                                   label: "\(String(localized: title)), \(String(localized: unit))", identifier: identifier)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .id(identifier)
-                Text(unit).font(.body).foregroundStyle(.secondary)
-            }
+    private func fieldHeader(_ title: LocalizedStringKey) -> some View {
+        Text(title).font(.body).foregroundStyle(Theme.secondaryText)
+    }
+
+    private func numberRow(unit: LocalizedStringKey, placeholder: String, value: Binding<String>,
+                           label: String, identifier: String, size: CGFloat) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            NativeDecimalField(text: value, placeholder: placeholder, label: label,
+                               identifier: identifier, pointSize: size)
+                .frame(maxWidth: .infinity, minHeight: size * 1.25)
+                .id(identifier)
+            Text(unit).font(.title3).foregroundStyle(Theme.secondaryText)
+                .fixedSize()
         }
-        .padding(.vertical, 6)
     }
 
     /// Unusual values (likely typos such as 55 instead of 5,5) are allowed,
@@ -354,6 +432,7 @@ struct NativeDecimalField: UIViewRepresentable {
     let placeholder: String
     let label: String
     let identifier: String
+    var pointSize: CGFloat = 34
 
     func makeCoordinator() -> Coordinator { Coordinator(text: $text) }
 
@@ -361,10 +440,13 @@ struct NativeDecimalField: UIViewRepresentable {
         let field = UITextField()
         field.keyboardType = .decimalPad
         field.borderStyle = .none
-        field.font = UIFont.preferredFont(forTextStyle: .title1)
+        // Big rounded numerals (design v2), scaled with Dynamic Type.
+        let base = UIFont.systemFont(ofSize: pointSize, weight: .heavy)
+        let rounded = base.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: pointSize) } ?? base
+        field.font = UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: rounded)
         field.adjustsFontForContentSizeCategory = true
         field.textColor = .label
-        field.tintColor = .systemBlue
+        field.tintColor = UIColor(Theme.blue)
         field.autocorrectionType = .no
         field.spellCheckingType = .no
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
@@ -392,5 +474,15 @@ struct NativeDecimalField: UIViewRepresentable {
         var text: Binding<String>
         init(text: Binding<String>) { self.text = text }
         @objc func changed(_ sender: UITextField) { text.wrappedValue = sender.text ?? "" }
+    }
+}
+
+private extension View {
+    func card() -> some View {
+        padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .strokeBorder(Theme.border, lineWidth: 1))
     }
 }

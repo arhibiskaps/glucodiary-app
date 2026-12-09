@@ -1,6 +1,5 @@
 {
   "sourceLanguage": "ru",
-  "version": "1.0",
   "strings": {
     "%@\nДанные не будут перезаписаны.": {
       "localizations": {
@@ -12,12 +11,86 @@
         }
       }
     },
+    "%@ %%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %%"
+          }
+        }
+      }
+    },
     "%@ · %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ · %@%@"
+          }
+        }
+      }
+    },
+    "%@ · %lld мин назад": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld min ago"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld мин назад"
+          }
+        }
+      }
+    },
+    "%@ · %lld ч %lld мин назад": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld h %lld min ago"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld ч %lld мин назад"
+          }
+        }
+      }
+    },
+    "%@ · %lld ч назад": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld h ago"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld ч назад"
+          }
+        }
+      }
+    },
+    "%@ · только что": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · just now"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · только что"
           }
         }
       }
@@ -102,6 +175,16 @@
         }
       }
     },
+    "%lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        }
+      }
+    },
     "%lld дн.": {
       "localizations": {
         "en": {
@@ -142,6 +225,58 @@
         }
       }
     },
+    "%lld дней подряд": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day in a row"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days in a row"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld дня подряд"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld дней подряд"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld день подряд"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld дня подряд"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld зам.": {
       "localizations": {
         "en": {
@@ -158,6 +293,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld entries"
+          }
+        }
+      }
+    },
+    "%lld из %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld из %lld"
           }
         }
       }
@@ -338,6 +489,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Base dose"
+          }
+        }
+      }
+    },
+    "Базовая доза: %@ ед. (= ХЕ)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base dose: %@ U (= BU)"
           }
         }
       }
@@ -542,6 +703,22 @@
         }
       }
     },
+    "Все записи (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All entries (%lld)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все записи (%lld)"
+          }
+        }
+      }
+    },
     "Все сохранённые записи появятся здесь.": {
       "localizations": {
         "en": {
@@ -572,12 +749,44 @@
         }
       }
     },
+    "Выберите день": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a day"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите день"
+          }
+        }
+      }
+    },
     "Выберите другую дату или добавьте показатель в дневнике. Пропуски не считаются нулём.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Choose another date or add a value in the diary. Gaps are not counted as zero."
+          }
+        }
+      }
+    },
+    "Выбранный день: %@. Выбрать другой день": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected day: %@. Choose another day"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбранный день: %@. Выбрать другой день"
           }
         }
       }
@@ -688,6 +897,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "Glucose must be greater than zero."
+          }
+        }
+      }
+    },
+    "Глюкоза за день": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glucose for the day"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Глюкоза за день"
+          }
+        }
+      }
+    },
+    "Глюкоза за день: замеров %lld, в диапазоне %lld, выше %lld, ниже %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glucose for the day: %lld readings, %lld in range, %lld above, %lld below"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Глюкоза за день: замеров %lld, в диапазоне %lld, выше %lld, ниже %lld"
+          }
+        }
+      }
+    },
+    "Глюкоза, ммоль/л": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glucose, mmol/L"
           }
         }
       }
@@ -832,6 +1083,22 @@
         }
       }
     },
+    "Дни": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дни"
+          }
+        }
+      }
+    },
     "Дни с замерами: %lld из %lld": {
       "localizations": {
         "en": {
@@ -972,6 +1239,22 @@
         }
       }
     },
+    "За этот день записей нет.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No entries for this day."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За этот день записей нет."
+          }
+        }
+      }
+    },
     "Заменить (%lld зап.)": {
       "localizations": {
         "en": {
@@ -1002,12 +1285,76 @@
         }
       }
     },
+    "Замеры в диапазоне": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Readings in range"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Замеры в диапазоне"
+          }
+        }
+      }
+    },
     "Заметка: еда, активность, самочувствие": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Note: food, activity, how you feel"
+          }
+        }
+      }
+    },
+    "Записи за день": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entries for the day"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записи за день"
+          }
+        }
+      }
+    },
+    "Записи за сегодня": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's entries"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записи за сегодня"
+          }
+        }
+      }
+    },
+    "Запись сохранится только после нажатия кнопки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The entry is saved only when you tap the button"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запись сохранится только после нажатия кнопки"
           }
         }
       }
@@ -1132,6 +1479,22 @@
         }
       }
     },
+    "Инсулин введён, единиц": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insulin taken, units"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Инсулин введён, единиц"
+          }
+        }
+      }
+    },
     "Исправить": {
       "localizations": {
         "en": {
@@ -1162,12 +1525,38 @@
         }
       }
     },
+    "Каждая точка — отдельный ручной замер; между точками данных нет. Зелёная полоса — ваш диапазон из настроек (%@–%@ ммоль/л). Цвет точки повторяет подпись: зелёный — в диапазоне, оранжевый — выше, красный — ниже.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each dot is a separate manual reading; there is no data between dots. The green band is your range from Settings (%@–%@ mmol/L). The dot colour matches its label: green is in range, orange above, red below."
+          }
+        }
+      }
+    },
     "Каждые %lld мин": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Every %lld min"
+          }
+        }
+      }
+    },
+    "Как читать график": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to read the chart"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как читать график"
           }
         }
       }
@@ -1188,6 +1577,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Category"
+          }
+        }
+      }
+    },
+    "Когда измерено": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When measured"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Когда измерено"
           }
         }
       }
@@ -1408,6 +1813,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connected, no value"
+          }
+        }
+      }
+    },
+    "Нажмите «Новая запись», чтобы добавить первый замер.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap \"New entry\" to add your first reading."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите «Новая запись», чтобы добавить первый замер."
           }
         }
       }
@@ -1722,6 +2143,22 @@
         }
       }
     },
+    "Нет замеров глюкозы за этот день.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No glucose readings for this day."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет замеров глюкозы за этот день."
+          }
+        }
+      }
+    },
     "Нет записей": {
       "localizations": {
         "en": {
@@ -1858,6 +2295,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Low glucose (sensor)"
+          }
+        }
+      }
+    },
+    "Новая запись": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New entry"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новая запись"
           }
         }
       }
@@ -2252,12 +2705,48 @@
         }
       }
     },
+    "Пока нет замеров": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No readings yet"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока нет замеров"
+          }
+        }
+      }
+    },
     "Пока нет записей": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "No entries yet"
+          }
+        }
+      }
+    },
+    "Пока нет записей. Добавьте глюкозу, съеденные ХЕ или уже введённый инсулин.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No entries yet. Add glucose, bread units eaten or insulin already taken."
+          }
+        }
+      }
+    },
+    "Показаний": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Readings"
           }
         }
       }
@@ -2278,6 +2767,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sensor readings"
+          }
+        }
+      }
+    },
+    "Показаний сенсора: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensor readings: %lld"
+          }
+        }
+      }
+    },
+    "Показания в диапазоне": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensor readings in range"
           }
         }
       }
@@ -2358,6 +2867,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recent entries"
+          }
+        }
+      }
+    },
+    "Последний замер": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last reading"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последний замер"
+          }
+        }
+      }
+    },
+    "Последняя запись: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last entry: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последняя запись: %@"
+          }
+        }
+      }
+    },
+    "Последняя запись: %@. В ней нет глюкозы.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last entry: %@. It has no glucose."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последняя запись: %@. В ней нет глюкозы."
           }
         }
       }
@@ -2517,7 +3074,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manual measurement"
+            "value": "Manual reading"
           }
         }
       }
@@ -2548,6 +3105,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "3 hours have passed since your last entry. Open the diary if you want to add a new entry."
+          }
+        }
+      }
+    },
+    "С сенсора": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From sensor"
           }
         }
       }
@@ -2598,6 +3165,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "No entry yet today. The streak continues if you add one before the end of the day."
+          }
+        }
+      }
+    },
+    "Сегодня, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today, %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодня, %@"
           }
         }
       }
@@ -2982,6 +3565,22 @@
         }
       }
     },
+    "Съедено, ХЕ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eaten, BU"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Съедено, ХЕ"
+          }
+        }
+      }
+    },
     "Таблетки": {
       "localizations": {
         "en": {
@@ -3038,6 +3637,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Type"
+          }
+        }
+      }
+    },
+    "Тип инсулина": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insulin type"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тип инсулина"
           }
         }
       }
@@ -3212,6 +3827,16 @@
         }
       }
     },
+    "Фиолетовая линия — показания сенсора (не проверены глюкометром); разрыв линии — нет данных. Точки — ваши ручные замеры, цвет точки повторяет подпись: зелёный — в диапазоне, оранжевый — выше, красный — ниже. Зелёная полоса — ваш диапазон из настроек (%@–%@ ммоль/л).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The purple line shows sensor values (not checked with a meter); a break in the line means no data. Dots are your manual readings; the dot colour matches its label: green is in range, orange above, red below. The green band is your range from Settings (%@–%@ mmol/L)."
+          }
+        }
+      }
+    },
     "ХЕ": {
       "localizations": {
         "en": {
@@ -3248,6 +3873,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "BU (bread units) are entered directly. Grams of carbohydrate are not converted to BU automatically."
+          }
+        }
+      }
+    },
+    "ХЕ — среднее за приём пищи (записи с ХЕ больше нуля). Инсулин — сумма за день.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BU: average per meal (entries with more than zero BU). Insulin: total for the day."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ХЕ — среднее за приём пищи (записи с ХЕ больше нуля). Инсулин — сумма за день."
           }
         }
       }
@@ -3352,6 +3993,22 @@
         }
       }
     },
+    "базальный": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "basal"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "базальный"
+          }
+        }
+      }
+    },
     "быстро растёт": {
       "localizations": {
         "en": {
@@ -3368,6 +4025,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "falling quickly"
+          }
+        }
+      }
+    },
+    "быстрый": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rapid"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "быстрый"
+          }
+        }
+      }
+    },
+    "в %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "at %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "в %@"
           }
         }
       }
@@ -3392,12 +4081,60 @@
         }
       }
     },
+    "другой": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "other"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "другой"
+          }
+        }
+      }
+    },
     "ед.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "U"
+          }
+        }
+      }
+    },
+    "ед. · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U · %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ед. · %@"
+          }
+        }
+      }
+    },
+    "ед. за день": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U per day"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ед. за день"
           }
         }
       }
@@ -3422,12 +4159,164 @@
         }
       }
     },
+    "за день": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "per day"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "за день"
+          }
+        }
+      }
+    },
+    "за период": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in period"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "за период"
+          }
+        }
+      }
+    },
+    "за приём": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "per meal"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "за приём"
+          }
+        }
+      }
+    },
     "зам.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "meas."
+          }
+        }
+      }
+    },
+    "из %lld замеров": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "of %lld reading"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "of %lld readings"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "из %lld замеров"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "из %lld замеров"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "из %lld замера"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "из %lld замера"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "из %lld показаний": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "of %lld sensor reading"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "of %lld sensor readings"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "из %lld показаний"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "из %lld показаний"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "из %lld показания"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "из %lld показания"
+                }
+              }
+            }
           }
         }
       }
@@ -3462,6 +4351,22 @@
         }
       }
     },
+    "не отмечено": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not checked"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не отмечено"
+          }
+        }
+      }
+    },
     "ошибка сенсора": {
       "localizations": {
         "en": {
@@ -3492,6 +4397,22 @@
         }
       }
     },
+    "с замерами": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "with readings"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "с замерами"
+          }
+        }
+      }
+    },
     "с кодом %@": {
       "localizations": {
         "en": {
@@ -3508,6 +4429,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "from the sensor"
+          }
+        }
+      }
+    },
+    "с сенсором": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "with sensor"
           }
         }
       }
@@ -3622,5 +4553,6 @@
         }
       }
     }
-  }
+  },
+  "version": "1.0"
 }

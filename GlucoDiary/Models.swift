@@ -18,6 +18,13 @@ enum InsulinKind: String, CaseIterable, Identifiable {
 
     /// Russian name for the CSV export, whose format does not follow the app language.
     var csvTitle: String { Self.legacyValues.first { $0.value == self }?.key ?? rawValue }
+    var shortTitle: String {
+        switch self {
+        case .rapid: String(localized: "быстрый")
+        case .basal: String(localized: "базальный")
+        case .other: String(localized: "другой")
+        }
+    }
 
     /// Frozen: the exact strings written by versions up to 1.3. Never edit.
     fileprivate static let legacyValues: [String: InsulinKind] = [

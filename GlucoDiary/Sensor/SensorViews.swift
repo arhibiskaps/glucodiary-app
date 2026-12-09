@@ -1,11 +1,5 @@
 import SwiftUI
 
-extension Theme {
-    /// Sensor data is always drawn in this colour, so it is never mistaken
-    /// for a manual measurement.
-    static let sensor = Color.purple
-}
-
 enum SensorSettings {
     /// New diary entries take the current sensor value as "Глюкоза".
     static let autofillKey = "sensorAutofillGlucose"
@@ -79,45 +73,62 @@ struct SensorCurrentPanel: View {
                                                     to: $0.date.addingTimeInterval(1)) } ?? []
         let trend = SensorStats.trend(recent, now: now)
         return Panel {
-            HStack {
+            HStack(spacing: 8) {
                 Label("Сенсор", systemImage: "sensor.tag.radiowaves.forward")
-                    .font(.headline).foregroundStyle(Theme.sensor)
-                Spacer()
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.sensorText)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(Theme.sensorTint, in: Capsule())
+                Spacer(minLength: 0)
                 Text(SensorTexts.state(sensor.state))
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    .font(.subheadline).foregroundStyle(Theme.secondaryText)
+                    .lineLimit(1).minimumScaleFactor(0.8)
             }
             if let latest {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(SensorStats.display(latest))
-                        .font(.system(size: 44, weight: .bold, design: .rounded)).monospacedDigit()
-                        .foregroundStyle(stale ? Color.secondary : Theme.glucoseColor(latest.mmol, low: low, high: high))
+                        .font(Theme.number(68)).monospacedDigit()
+                        .foregroundStyle(stale ? Theme.secondaryText : Color.primary)
                         .strikethrough(stale)
-                    Text("ммоль/л").foregroundStyle(.secondary)
-                    if let trend {
-                        Text(trend.arrow).font(.system(size: 34, weight: .semibold))
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                    Text("ммоль/л").font(.title3).foregroundStyle(Theme.secondaryText)
+                    Spacer(minLength: 0)
+                    if let trend, !stale {
+                        Text(trend.arrow)
+                            .font(.system(size: 40, weight: .bold, design: .rounded))
+                            .foregroundStyle(Theme.sensorText)
                             .accessibilityLabel(trend.title)
                     }
-                    Spacer()
                 }
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("sensor.current")
                 if stale {
                     Label("Данные устарели: последнее значение \(SensorTexts.minutesAgo(latest.date, now: now)) (\(latest.date.formatted(date: .omitted, time: .shortened))).",
                           systemImage: "exclamationmark.triangle.fill")
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(.orange)
+                        .font(.body.weight(.semibold)).foregroundStyle(Theme.orangeText)
                 } else {
-                    Text("\(SensorTexts.minutesAgo(latest.date, now: now)) · \(latest.date.formatted(date: .omitted, time: .shortened))\(trend.map { " · \($0.title)" } ?? "")")
-                        .font(.subheadline).foregroundStyle(.secondary)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) { readingFooter(latest, trend: trend, now: now) }
+                        VStack(alignment: .leading, spacing: 8) { readingFooter(latest, trend: trend, now: now) }
+                    }
                 }
             } else {
-                Text("Показаний пока нет.").foregroundStyle(.secondary)
+                Text("Показаний пока нет.").font(Theme.number(34))
             }
             if sensor.state == .connectedNoValue {
                 Label(SensorTexts.noValue, systemImage: "hourglass")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(Theme.secondaryText)
             }
             gapFill(now: now, stale: stale)
             InfoNote(verbatim: SensorTexts.unverified)
         }
+    }
+
+    @ViewBuilder
+    private func readingFooter(_ latest: SensorReading, trend: SensorStats.Trend?, now: Date) -> some View {
+        RangeChip(value: latest.mmol, low: low, high: high)
+        Text("\(SensorTexts.minutesAgo(latest.date, now: now)) · \(latest.date.formatted(date: .omitted, time: .shortened))\(trend.map { " · \($0.title)" } ?? "")")
+            .font(.body).foregroundStyle(Theme.secondaryText)
     }
 
     /// Offers an NFC read of the sensor's memory when data is missing that the
@@ -140,13 +151,17 @@ struct SensorCurrentPanel: View {
                         } label: {
                             Label("Заполнить пропуск (NFC)", systemImage: "wave.3.right")
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.plain)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Theme.sensorText)
+                        .padding(.horizontal, 16).frame(minHeight: 44)
+                        .background(Theme.sensorTint, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .disabled(sensor.isReadingHistory)
                         .accessibilityIdentifier("sensor.fillGaps")
                     }
                     if let historyResult {
                         Text(SensorTexts.historyResult(historyResult)).font(.footnote)
-                            .foregroundStyle(historyResult.isFailure ? Color.red : Color.secondary)
+                            .foregroundStyle(historyResult.isFailure ? Theme.redText : Theme.secondaryText)
                     }
                 }
             }
