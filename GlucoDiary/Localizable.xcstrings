@@ -3477,6 +3477,22 @@
         }
       }
     },
+    "Сайт": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Website"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сайт"
+          }
+        }
+      }
+    },
     "Сегодня": {
       "localizations": {
         "en": {

@@ -125,6 +125,11 @@ struct SettingsView: View {
                 }
                 Section("О приложении") {
                     LabeledContent("GlucoDiary", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.4")
+                    // A plain link: opens Safari, the app itself makes no request.
+                    Link(destination: URL(string: "https://glucodiary.eu")!) {
+                        LabeledContent("Сайт", value: "glucodiary.eu")
+                    }
+                    .accessibilityIdentifier("settings.website")
                     Text("Личный дневник ручных записей, не медицинское изделие. Нет расчёта доз, тревог об опасной глюкозе, фонового мониторинга и экстренных уведомлений.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
