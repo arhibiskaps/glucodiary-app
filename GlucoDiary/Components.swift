@@ -8,6 +8,21 @@ enum RangeSettings {
     static let highKey = "rangeHigh"
     static let defaultLow = 3.9
     static let defaultHigh = 10.0
+
+    /// In mg/dL readings and limits are compared as the whole numbers the user
+    /// sees, so a typed 70 is not "below" a limit shown as 70 (3,9 mmol/L).
+    private static func shown(_ mmol: Double, _ unit: GlucoseUnit) -> Double {
+        unit == .mgdl ? unit.value(mmol).rounded() : mmol
+    }
+    static func isBelow(_ value: Double, _ low: Double, unit: GlucoseUnit = .current) -> Bool {
+        shown(value, unit) < shown(low, unit)
+    }
+    static func isAbove(_ value: Double, _ high: Double, unit: GlucoseUnit = .current) -> Bool {
+        shown(value, unit) > shown(high, unit)
+    }
+    static func isInRange(_ value: Double, _ low: Double, _ high: Double, unit: GlucoseUnit = .current) -> Bool {
+        !isBelow(value, low, unit: unit) && !isAbove(value, high, unit: unit)
+    }
 }
 
 /// Design v2: warm off-white, bordered cards, big rounded numerals.
@@ -47,11 +62,11 @@ enum Theme {
     }
 
     static func glucoseColor(_ value: Double, low: Double, high: Double) -> Color {
-        value < low ? red : value > high ? orange : green
+        RangeSettings.isBelow(value, low) ? red : RangeSettings.isAbove(value, high) ? orange : green
     }
 
     static func glucoseLabel(_ value: Double, low: Double, high: Double) -> String {
-        value < low ? String(localized: "Ниже диапазона") : value > high ? String(localized: "Выше диапазона") : String(localized: "В диапазоне")
+        RangeSettings.isBelow(value, low) ? String(localized: "Ниже диапазона") : RangeSettings.isAbove(value, high) ? String(localized: "Выше диапазона") : String(localized: "В диапазоне")
     }
 }
 
@@ -61,7 +76,7 @@ struct RangeChip: View {
     let low: Double
     let high: Double
     var body: some View {
-        let below = value < low, above = value > high
+        let below = RangeSettings.isBelow(value, low), above = RangeSettings.isAbove(value, high)
         Label(Theme.glucoseLabel(value, low: low, high: high),
               systemImage: below ? "arrow.down" : above ? "arrow.up" : "checkmark")
             .font(.body.weight(.semibold))

@@ -305,7 +305,7 @@ struct RestoreBackupButton: View {
 
     private func open(with password: String) {
         guard let data = encrypted else { return }
-        isWorking = true
+        isWorking = true // Set first, so the closing sheet does not clear `encrypted`.
         Task {
             let result: Result<DiaryBackup, Error> = await Task.detached {
                 Result { try DiaryBackup.decode(BackupCrypto.decrypt(data, password: password)) }
@@ -344,6 +344,7 @@ private struct RangeEditor: View {
     @AppStorage(RangeSettings.highKey) private var savedHigh = RangeSettings.defaultHigh
     @State private var lowStep: Int
     @State private var highStep: Int
+    private let startSteps: (low: Int, high: Int)
     private let unit = GlucoseUnit.current
 
     /// mmol/L: tenths (1 = 0,1 … 1000 = 100,0). mg/dL: whole numbers (2 … 1800).
@@ -362,7 +363,9 @@ private struct RangeEditor: View {
         }
         let startLow = min(step(low), range.upperBound - 1)
         _lowStep = State(initialValue: startLow)
-        _highStep = State(initialValue: max(startLow + 1, step(high)))
+        let startHigh = max(startLow + 1, step(high))
+        _highStep = State(initialValue: startHigh)
+        startSteps = (startLow, startHigh)
     }
 
     var body: some View {
@@ -398,8 +401,9 @@ private struct RangeEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Сохранить") {
                         guard lowStep < highStep else { return }
-                        savedLow = unit.mmol(value(lowStep))
-                        savedHigh = unit.mmol(value(highStep))
+                        // Unchanged wheels keep the exact stored limits.
+                        if lowStep != startSteps.low { savedLow = unit.mmol(value(lowStep)) }
+                        if highStep != startSteps.high { savedHigh = unit.mmol(value(highStep)) }
                         dismiss()
                     }.disabled(lowStep >= highStep)
                 }

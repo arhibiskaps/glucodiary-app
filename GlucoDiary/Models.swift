@@ -115,7 +115,7 @@ enum GlucoseUnit: String, CaseIterable, Identifiable {
         return self == .mmol ? NumberInput.editable(mmol) : NumberInput.editable(value(mmol).rounded())
     }
 
-    var placeholder: String { self == .mmol ? NumberInput.display(5.5) : "100" }
+    var placeholder: String { self == .mmol ? NumberInput.editable(5.5) : "100" }
 }
 
 /// How carbohydrates are typed. Each entry keeps the unit it was typed in
@@ -165,7 +165,12 @@ enum NumberInput {
     /// No exponent, grouping separator, sign or mixed decimal separators.
     /// Both the Russian decimal comma and decimal point are accepted.
     static func parse(_ text: String) -> Double? {
-        let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Digits from any script (e.g. Arabic ٥٫٥) are read as 0–9.
+        let value = String(text.trimmingCharacters(in: .whitespacesAndNewlines).map { c -> Character in
+            if c == "٫" { return "." }
+            if c.isNumber, let digit = c.wholeNumberValue, (0...9).contains(digit) { return Character(String(digit)) }
+            return c
+        })
         guard value.range(of: #"^[0-9]+([.,][0-9]{1,6})?$"#,
                           options: .regularExpression) != nil,
               let number = Double(value.replacingOccurrences(of: ",", with: ".")),
@@ -180,10 +185,13 @@ enum NumberInput {
             .precision(.fractionLength(0...digits)))
     }
 
+    /// Text put into an input field: digits 0–9 and the region's decimal
+    /// separator (comma or point), so it always parses back.
     static func editable(_ value: Double?, locale: Locale = .autoupdatingCurrent) -> String {
         guard let value else { return "" }
-        return value.formatted(.number.locale(locale)
+        let plain = value.formatted(.number.locale(Locale(identifier: "en_US_POSIX"))
             .grouping(.never).precision(.fractionLength(0...6)))
+        return locale.decimalSeparator == "," ? plain.replacingOccurrences(of: ".", with: ",") : plain
     }
 }
 
@@ -213,7 +221,8 @@ enum Plausibility {
         }
         guard !unusual.isEmpty else { return nil }
         let example = GlucoseUnit.current == .mmol ? String(localized: "55 вместо 5,5") : String(localized: "1000 вместо 100")
-        return String(localized: "Необычное значение: \(unusual.joined(separator: "), String(localized: ")). Проверьте, нет ли опечатки (например, \(example)).")
+        let values = unusual.joined(separator: ", ")
+        return String(localized: "Необычное значение (\(values)). Проверьте, нет ли опечатки, например \(example).")
     }
 }
 
@@ -316,8 +325,8 @@ enum DiaryStats {
                              calendar: Calendar = .current) -> [OutsideRangeBucket] {
         buckets(entries, calendar: calendar).map {
             OutsideRangeBucket(hour: $0.hour,
-                               below: $0.values.filter { $0 < low }.count,
-                               above: $0.values.filter { $0 > high }.count)
+                               below: $0.values.filter { RangeSettings.isBelow($0, low) }.count,
+                               above: $0.values.filter { RangeSettings.isAbove($0, high) }.count)
         }
     }
 
@@ -360,11 +369,11 @@ enum DiaryStats {
         let values = entries.compactMap(\.glucose)
         return [
             RangeCount(id: 0, label: String(localized: "Ниже \(GlucoseUnit.current.display(low, digits: 1))"),
-                       count: values.filter { $0 < low }.count, total: values.count),
+                       count: values.filter { RangeSettings.isBelow($0, low) }.count, total: values.count),
             RangeCount(id: 1, label: "\(GlucoseUnit.current.display(low, digits: 1))–\(GlucoseUnit.current.display(high, digits: 1))",
-                       count: values.filter { $0 >= low && $0 <= high }.count, total: values.count),
+                       count: values.filter { RangeSettings.isInRange($0, low, high) }.count, total: values.count),
             RangeCount(id: 2, label: String(localized: "Выше \(GlucoseUnit.current.display(high, digits: 1))"),
-                       count: values.filter { $0 > high }.count, total: values.count)
+                       count: values.filter { RangeSettings.isAbove($0, high) }.count, total: values.count)
         ]
     }
 }

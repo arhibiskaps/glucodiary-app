@@ -69,7 +69,9 @@ enum WTheme {
     static func number(_ size: CGFloat) -> Font { .system(size: size, weight: .heavy, design: .rounded) }
 
     static func glucoseColor(_ mmol: Double, _ s: WidgetSnapshot) -> Color {
-        mmol < s.low ? red : mmol > s.high ? orange : green
+        // Same rule as the app: in mg/dL compare the whole numbers shown.
+        func shown(_ v: Double) -> Double { s.mgdl ? (v * 18.016).rounded() : v }
+        return shown(mmol) < shown(s.low) ? red : shown(mmol) > shown(s.high) ? orange : green
     }
 }
 
@@ -120,7 +122,7 @@ struct TodayView: View {
             default: small
             }
         }
-        .widgetURL(WidgetShared.newEntryURL)
+        .widgetURL(snapshot.locked ? WidgetShared.diaryURL : WidgetShared.newEntryURL)
     }
 
     @ViewBuilder private var inline: some View {
@@ -202,6 +204,7 @@ struct TodayView: View {
                             .privacySensitive(!snapshot.showWhenLocked)
                         Circle().fill(WTheme.glucoseColor(value, snapshot)).frame(width: 9, height: 9)
                             .accessibilityHidden(true)
+                            .privacySensitive(!snapshot.showWhenLocked)
                     }
                     HStack(spacing: 4) {
                         Text(snapshot.unitLabel)
@@ -318,6 +321,7 @@ struct PillButton: View {
                 HStack(spacing: 5) {
                     Image(systemName: icon).font(.caption.weight(.bold))
                     Text(pill.title).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                        .privacySensitive(!showWhenLocked)
                     Spacer(minLength: 2)
                     if pill.takenAt != nil { detail.font(.caption2).privacySensitive(!showWhenLocked) }
                 }
@@ -326,6 +330,7 @@ struct PillButton: View {
                     HStack(spacing: 4) {
                         Image(systemName: icon).font(.caption.weight(.bold))
                         Text(pill.title).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                            .privacySensitive(!showWhenLocked)
                     }
                     detail.font(.caption2).privacySensitive(!showWhenLocked)
                 }

@@ -14,6 +14,10 @@ struct GlucoDiaryApp: App {
     @AppStorage(RangeSettings.highKey) private var high = RangeSettings.defaultHigh
     @AppStorage(WidgetShared.showWhenLockedKey) private var showWhenLocked = false
 
+    private var lockMode: LockWindowPresenter.Mode {
+        lock.isLocked ? .locked : lock.isEnabled && scenePhase != .active ? .cover : .none
+    }
+
     private var widgetSnapshot: WidgetSnapshot {
         WidgetSync.snapshot(entries: store.loadError == nil ? store.entries : [], medications: medications,
                             locked: lock.isEnabled, unit: unit, carbUnit: carbUnit, low: low, high: high,
@@ -23,6 +27,7 @@ struct GlucoDiaryApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .accessibilityHidden(lockMode != .none)
                 .environmentObject(store)
                 .environmentObject(reminders)
                 .environmentObject(medications)
@@ -38,13 +43,16 @@ struct GlucoDiaryApp: App {
                 .onChange(of: store.entries, initial: true) { _, entries in
                     reminders.update(entries: entries, storageAvailable: store.loadError == nil)
                 }
+                .onChange(of: lockMode, initial: true) { _, mode in
+                    LockWindowPresenter.shared.show(mode, lock: lock)
+                }
                 .onChange(of: widgetSnapshot, initial: true) { _, snapshot in
                     WidgetSync.publish(snapshot)
                 }
                 .onChange(of: store.loadError) { _, error in
                     reminders.update(entries: store.entries, storageAvailable: error == nil)
                 }
-                .onChange(of: scenePhase) { _, phase in
+                .onChange(of: scenePhase, initial: true) { _, phase in
                     if phase == .active {
                         WidgetSync.takeInbox(into: medications)
                         reminders.update(entries: store.entries, storageAvailable: store.loadError == nil)

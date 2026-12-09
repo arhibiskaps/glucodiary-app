@@ -770,6 +770,38 @@ final class GlucoDiaryTests: XCTestCase {
         XCTAssertEqual(pills.days.count, 1)
     }
 
+    func testUnusualValueWarningListsValuesCleanly() throws {
+        var e = entry(glucose: 55, carbs: 40)
+        e.insulin = 150
+        let text = try XCTUnwrap(Plausibility.warning(for: e))
+        XCTAssertFalse(text.contains("String(localized"))
+        XCTAssertTrue(text.contains("55"), text)
+        XCTAssertTrue(text.contains("40"), text)
+        XCTAssertFalse(text.contains(".."), text)
+    }
+
+    func testRangeLimitsInMgdlMatchWhatTheUserSees() {
+        let low = RangeSettings.defaultLow, high = RangeSettings.defaultHigh // shown as 70–180
+        let typed70 = GlucoseUnit.mgdl.mmol(70), typed180 = GlucoseUnit.mgdl.mmol(180)
+        XCTAssertFalse(RangeSettings.isBelow(typed70, low, unit: .mgdl))
+        XCTAssertFalse(RangeSettings.isAbove(typed180, high, unit: .mgdl))
+        XCTAssertTrue(RangeSettings.isBelow(GlucoseUnit.mgdl.mmol(69), low, unit: .mgdl))
+        XCTAssertTrue(RangeSettings.isAbove(GlucoseUnit.mgdl.mmol(181), high, unit: .mgdl))
+        // mmol/L keeps the exact 1.0 rule.
+        XCTAssertTrue(RangeSettings.isBelow(3.8, low, unit: .mmol))
+        XCTAssertTrue(RangeSettings.isInRange(3.9, low, high, unit: .mmol))
+        XCTAssertTrue(RangeSettings.isAbove(10.1, high, unit: .mmol))
+    }
+
+    func testEditableNumbersAlwaysParseInAnyRegion() {
+        for id in ["ar_EG", "fa_IR", "hi_IN_u_nu_deva", "ru_RU", "en_US", "de_DE"] {
+            let text = NumberInput.editable(5.5, locale: Locale(identifier: id))
+            XCTAssertEqual(NumberInput.parse(text), 5.5, id)
+        }
+        XCTAssertEqual(NumberInput.parse("٥٫٥"), 5.5) // typed on an Arabic keypad
+        XCTAssertEqual(NumberInput.parse("۱۲"), 12)
+    }
+
     func testOldBackupsStillRestoreWithoutPills() throws {
         let records = [entry(glucose: 5.1)]
         let backup = try DiaryBackup.decode(DiaryStore.encode(records))

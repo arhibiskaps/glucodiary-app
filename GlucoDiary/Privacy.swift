@@ -134,6 +134,17 @@ final class AppLock: ObservableObject {
 
     func unlock() async {
         guard isLocked, !isAuthenticating else { return }
+        // Passcode turned off in iOS after the lock was on: nothing could
+        // ever unlock the diary, so the lock switches itself off.
+        var check: NSError?
+        if !LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &check),
+           check?.domain == LAErrorDomain, check?.code == LAError.passcodeNotSet.rawValue {
+            isEnabled = false
+            UserDefaults.standard.set(false, forKey: Self.key)
+            isLocked = false
+            error = String(localized: "На iPhone выключен код-пароль, поэтому блокировка дневника отключена.")
+            return
+        }
         if await authenticate(reason: String(localized: "Открыть дневник")) { isLocked = false }
     }
 
@@ -192,6 +203,39 @@ struct LockScreen: View {
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.background)
+    }
+}
+
+/// Shows the lock screen or the cover in its own window above everything
+/// the app presents (sheets, file pickers), so nothing shows through.
+@MainActor
+final class LockWindowPresenter {
+    enum Mode: Equatable { case none, locked, cover }
+    static let shared = LockWindowPresenter()
+    private var window: UIWindow?
+    private var mode = Mode.none
+
+    func show(_ mode: Mode, lock: AppLock) {
+        guard mode != self.mode || (mode != .none && window == nil) else { return }
+        guard mode != .none else {
+            window?.isHidden = true
+            window = nil
+            self.mode = .none
+            return
+        }
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else { return }
+        let content: AnyView = mode == .locked
+            ? AnyView(LockScreen().environmentObject(lock).tint(Theme.blue))
+            : AnyView(PrivacyCover())
+        let host = UIHostingController(rootView: content)
+        host.view.accessibilityViewIsModal = true
+        let window = self.window ?? UIWindow(windowScene: scene)
+        window.windowLevel = .alert + 1
+        window.rootViewController = host
+        window.isHidden = false
+        self.window = window
+        self.mode = mode
     }
 }
 
@@ -365,8 +409,8 @@ struct BackupPasswordSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(mode == .create ? "Сохранить" : "Открыть") {
                         let value = password
-                        dismiss()
                         onDone(value)
+                        dismiss()
                     }
                     .disabled(!isValid)
                 }

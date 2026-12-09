@@ -49,6 +49,7 @@ struct RootView: View {
             }
         }
         // Widget taps: glucodiary://new opens a new entry, anything else the diary.
+        // While the diary is locked the editor opens under the lock screen.
         .onOpenURL { url in
             guard url.scheme == WidgetShared.newEntryURL.scheme, store.loadError == nil else { return }
             tab = .diary
@@ -409,9 +410,9 @@ private struct DayChartCard: View {
 
     private var summary: String {
         let values = readings.compactMap(\.glucose)
-        let inRange = values.filter { $0 >= low && $0 <= high }.count
-        let above = values.filter { $0 > high }.count
-        let below = values.filter { $0 < low }.count
+        let inRange = values.filter { RangeSettings.isInRange($0, low, high) }.count
+        let above = values.filter { RangeSettings.isAbove($0, high) }.count
+        let below = values.filter { RangeSettings.isBelow($0, low) }.count
         return String(localized: "Глюкоза за день: замеров \(values.count), в диапазоне \(inRange), выше \(above), ниже \(below)")
     }
 }

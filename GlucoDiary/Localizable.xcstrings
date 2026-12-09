@@ -2069,6 +2069,22 @@
         }
       }
     },
+    "На iPhone выключен код-пароль, поэтому блокировка дневника отключена.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The iPhone passcode is turned off, so the diary lock has been switched off."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На iPhone выключен код-пароль, поэтому блокировка дневника отключена."
+          }
+        }
+      }
+    },
     "На iPhone не настроен код-пароль, поэтому блокировку включить нельзя.": {
       "localizations": {
         "en": {
@@ -2453,18 +2469,18 @@
         }
       }
     },
-    "Необычное значение: %@. Проверьте, нет ли опечатки (например, %@).": {
+    "Необычное значение (%@). Проверьте, нет ли опечатки, например %@.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unusual value: %@. Check for a typo (for example, %@)."
+            "value": "Unusual value (%@). Check for a typo, for example %@."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Необычное значение: %@. Проверьте, нет ли опечатки (например, %@)."
+            "value": "Необычное значение (%@). Проверьте, нет ли опечатки, например %@."
           }
         }
       }
