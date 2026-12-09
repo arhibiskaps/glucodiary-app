@@ -178,20 +178,37 @@ final class AppLock: ObservableObject {
     }
 }
 
+/// "Good morning" and friends, by the iPhone's clock.
+enum Greeting {
+    static func now(_ date: Date = .now, calendar: Calendar = .current) -> String {
+        switch calendar.component(.hour, from: date) {
+        case 5..<12: String(localized: "Доброе утро")
+        case 12..<17: String(localized: "Добрый день")
+        case 17..<23: String(localized: "Добрый вечер")
+        default: String(localized: "Доброй ночи")
+        }
+    }
+}
+
 /// Covers the whole app while locked, and in the app switcher.
 struct LockScreen: View {
     @EnvironmentObject private var lock: AppLock
     var body: some View {
         VStack(spacing: 20) {
-            Spacer()
+            // Kept in the upper part: the Face ID panel appears mid-screen.
+            Spacer().frame(maxHeight: 90)
             Image(systemName: "lock.fill")
                 .font(.system(size: 44, weight: .semibold))
                 .foregroundStyle(Theme.blue)
-            Text("Дневник закрыт").font(.title.bold())
+            VStack(spacing: 6) {
+                Text(Greeting.now()).font(.title.bold())
+                Text("Дневник закрыт").font(.headline).foregroundStyle(Theme.secondaryText)
+            }
+            .multilineTextAlignment(.center)
+            Spacer()
             Text("Ваши данные хранятся только на этом iPhone.")
                 .font(.body).foregroundStyle(Theme.secondaryText)
                 .multilineTextAlignment(.center)
-            Spacer()
             Button {
                 Task { await lock.unlock() }
             } label: {
@@ -244,8 +261,13 @@ struct PrivacyCover: View {
     var body: some View {
         ZStack {
             Theme.background
-            Image(systemName: "lock.fill").font(.system(size: 44, weight: .semibold))
-                .foregroundStyle(Theme.blue)
+            VStack(spacing: 20) {
+                Image(systemName: "lock.fill").font(.system(size: 44, weight: .semibold))
+                    .foregroundStyle(Theme.blue)
+                Text(Greeting.now()).font(.title.bold())
+                Spacer()
+            }
+            .padding(.top, 150)
         }
         .ignoresSafeArea()
     }

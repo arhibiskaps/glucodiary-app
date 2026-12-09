@@ -232,7 +232,27 @@ struct RestoreBackupButton: View {
     @State private var encrypted: Data?
     @State private var isWorking = false
     @State private var pending: PendingRestore?
-    @State private var message: String?
+    @State private var outcome: Outcome?
+
+    struct Outcome: Identifiable {
+        let id = UUID()
+        let success: Bool
+        let text: String
+        var title: String {
+            partial ? String(localized: "Восстановлено частично")
+                : success ? String(localized: "Готово! Копия восстановлена") : String(localized: "Не удалось восстановить")
+        }
+        var partial = false
+    }
+
+    /// Shown a moment later, after the closing dialog or sheet is gone;
+    /// otherwise iOS can drop the alert.
+    private func report(_ text: String, success: Bool, partial: Bool = false) {
+        Task {
+            try? await Task.sleep(for: .milliseconds(500))
+            outcome = Outcome(success: success, text: text, partial: partial)
+        }
+    }
 
     struct PendingRestore: Identifiable {
         let id = UUID()
@@ -260,11 +280,11 @@ struct RestoreBackupButton: View {
                         pending = PendingRestore(backup: try DiaryBackup.decode(data))
                     }
                 } catch {
-                    message = String(localized: "Файл не является резервной копией дневника или повреждён. \(error.localizedDescription)")
+                    report(String(localized: "Файл не является резервной копией дневника или повреждён. \(error.localizedDescription)"), success: false)
                 }
             case .failure(let error):
                 if (error as NSError).code != NSUserCancelledError {
-                    message = error.localizedDescription
+                    report(error.localizedDescription, success: false)
                 }
             }
         }
@@ -278,18 +298,18 @@ struct RestoreBackupButton: View {
                     do {
                         try store.restore(from: restore.backup.diaryData())
                     } catch {
-                        message = String(localized: "Восстановление не выполнено, дневник не изменён. \(error.localizedDescription)")
+                        report(String(localized: "Восстановление не выполнено, дневник не изменён. \(error.localizedDescription)"), success: false)
                         return
                     }
                     guard let medication = restore.backup.medication else {
-                        message = String(localized: "Восстановлено записей: \(restore.count). В этой копии нет отметок таблеток, текущие отметки не изменены.")
+                        report(String(localized: "Восстановлено записей: \(restore.count). В этой копии нет отметок таблеток, текущие отметки не изменены."), success: true)
                         return
                     }
                     do {
                         try medications.restore(medication)
-                        message = String(localized: "Восстановлено записей: \(restore.count), отметок таблеток: \(restore.backup.pillMarkCount).")
+                        report(String(localized: "Восстановлено записей: \(restore.count), отметок таблеток: \(restore.backup.pillMarkCount)."), success: true)
                     } catch {
-                        message = String(localized: "Записи восстановлены (\(restore.count)), но отметки таблеток не удалось восстановить; текущие отметки не изменены. \(error.localizedDescription)")
+                        report(String(localized: "Записи восстановлены (\(restore.count)), но отметки таблеток не удалось восстановить; текущие отметки не изменены. \(error.localizedDescription)"), success: false, partial: true)
                     }
                 }
             } message: { restore in
@@ -297,10 +317,14 @@ struct RestoreBackupButton: View {
                      ? String(localized: "В копии \(restore.count) зап. и нет отметок таблеток. Текущий дневник будет заменён, отметки таблеток останутся. Перед заменой файл копируется внутри приложения и не удаляется.")
                      : String(localized: "В копии \(restore.count) зап. и \(restore.backup.pillMarkCount) отметок таблеток. Текущие записи и отметки будут заменены; перед заменой их файлы копируются внутри приложения и не удаляются."))
             }
-        .alert("Резервная копия",
-               isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+        .alert(outcome?.title ?? "",
+               isPresented: Binding(get: { outcome != nil }, set: { if !$0 { outcome = nil } }),
+               presenting: outcome) { _ in
             Button("OK", role: .cancel) {}
-        } message: { Text(message ?? "") }
+        } message: { Text($0.text) }
+        .sensoryFeedback(trigger: outcome?.id) { _, _ in
+            outcome.map { $0.success ? .success : .error }
+        }
     }
 
     private func open(with password: String) {
@@ -315,7 +339,7 @@ struct RestoreBackupButton: View {
             encrypted = nil
             switch result {
             case .success(let backup): pending = PendingRestore(backup: backup)
-            case .failure(let error): message = error.localizedDescription
+            case .failure(let error): report(error.localizedDescription, success: false)
             }
         }
     }

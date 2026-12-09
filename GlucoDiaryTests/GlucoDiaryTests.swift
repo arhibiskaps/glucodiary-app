@@ -802,6 +802,19 @@ final class GlucoDiaryTests: XCTestCase {
         XCTAssertEqual(NumberInput.parse("۱۲"), 12)
     }
 
+    func testGreetingFollowsTheClock() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        func at(_ hour: Int) -> String {
+            Greeting.now(calendar.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: hour))!, calendar: calendar)
+        }
+        XCTAssertEqual(Set([at(5), at(11)]).count, 1)
+        XCTAssertEqual(Set([at(12), at(16)]).count, 1)
+        XCTAssertEqual(Set([at(17), at(22)]).count, 1)
+        XCTAssertEqual(Set([at(23), at(0), at(4)]).count, 1)
+        XCTAssertEqual(Set([at(8), at(13), at(19), at(2)]).count, 4)
+    }
+
     func testOldBackupsStillRestoreWithoutPills() throws {
         let records = [entry(glucose: 5.1)]
         let backup = try DiaryBackup.decode(DiaryStore.encode(records))

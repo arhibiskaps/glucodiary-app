@@ -757,6 +757,22 @@
         }
       }
     },
+    "Восстановлено частично": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partly restored"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановлено частично"
+          }
+        }
+      }
+    },
     "Время": {
       "localizations": {
         "en": {
@@ -1141,6 +1157,22 @@
         }
       }
     },
+    "Готово! Копия восстановлена": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done! Backup restored"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово! Копия восстановлена"
+          }
+        }
+      }
+    },
     "Граммы углеводов": {
       "localizations": {
         "en": {
@@ -1361,6 +1393,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "До еды"
+          }
+        }
+      }
+    },
+    "Доброе утро": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good morning"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доброе утро"
+          }
+        }
+      }
+    },
+    "Доброй ночи": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good night"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доброй ночи"
+          }
+        }
+      }
+    },
+    "Добрый вечер": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good evening"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добрый вечер"
+          }
+        }
+      }
+    },
+    "Добрый день": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good afternoon"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добрый день"
           }
         }
       }
@@ -2305,6 +2401,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не сохранять изменения?"
+          }
+        }
+      }
+    },
+    "Не удалось восстановить": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't restore"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось восстановить"
           }
         }
       }
